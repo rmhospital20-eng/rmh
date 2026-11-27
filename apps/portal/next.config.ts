@@ -1,3 +1,4 @@
+// Staging deployment trigger: no behavior change.
 import type { NextConfig } from 'next';
 const config: NextConfig = {
   transpilePackages: ['@hms/ui', '@hms/types', '@hms/validation'],
