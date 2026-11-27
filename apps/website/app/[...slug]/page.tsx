@@ -6,6 +6,9 @@ import { doctors, services, articles } from '@hms/types';
 import { Button, Icon, Notice, Badge, L } from '@hms/ui';
 import { DoctorsGrid, ServicesGrid, ArticlesGrid, DoctorPortrait, FAQ } from '../../components/catalog';
 import { portalUrl } from '../../lib/config';
+// Live mode reads published content per request (fetch cache: 'no-store'). generateStaticParams returns [] in live mode,
+// so without this the route is treated as static and every sub-page fails with DYNAMIC_SERVER_USAGE (HTTP 500).
+export const dynamic = 'force-dynamic';
 const policies: Record<string, { title: string; sections: [string, string][] }> = {
   privacy: {
     title: 'Privacy notice',
