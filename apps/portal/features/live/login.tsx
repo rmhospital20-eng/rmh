@@ -44,11 +44,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
   return (
     <main id="main" className="login-shell">
       <div className="login-art">
-        <Brand
-          name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'}
-          href={websiteUrl}
-          sub="Hospital management"
-        />
+        <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} tone="white" />
         <div className="login-message">
           <span className="eyebrow">
             <L en="Secure workforce portal" />

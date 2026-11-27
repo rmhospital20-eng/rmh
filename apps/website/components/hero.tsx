@@ -33,7 +33,7 @@ export function HospitalIllustration() {
         <rect x="185" y="138" width="27" height="27" rx="7" fill="#0a7469" />
         <path d="M198.5 144v15M191 151.5h15" stroke="white" strokeWidth="4" strokeLinecap="round" />
         <text x="224" y="157" fill="#165b55" fontFamily="Arial" fontWeight="700" fontSize="16">
-          aarogya care
+          RM Hospital
         </text>
         <path d="M456 167h29v169h-29z" fill="url(#glass)" />
         <path d="M132 342h304v44H132z" fill="#d6eae1" />

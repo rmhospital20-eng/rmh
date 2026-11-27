@@ -26,7 +26,7 @@ export default function Login() {
   return (
     <main id="main" className="login-shell">
       <div className="login-art">
-        <Brand href={websiteUrl} sub="Hospital management" />
+        <Brand href={websiteUrl} tone="white" />
         <div className="login-message animate-in">
           <span className="eyebrow">One connected workspace</span>
           <h1>Better care starts with a better workflow.</h1>

@@ -104,7 +104,7 @@ export async function generateMetadata({
   return {
     title: title ?? 'Page not found',
     description: title
-      ? `${title} — Aarogya Care hospital website preview. Fictional content for review.`
+      ? `${title} — RM Hospital website preview. Sample content for review.`
       : 'Page not found',
     alternates: { canonical: `/${parts.join('/')}` },
     robots: { index: false, follow: false },
@@ -144,7 +144,7 @@ function InnerHero({ title, description, parts }: { title: string; description: 
           )}
           <span>{title}</span>
         </nav>
-        <span className="eyebrow">Aarogya Care</span>
+        <span className="eyebrow">RM Hospital</span>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -275,8 +275,8 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
           <article className="surface detail-card">
             <h2>A connected care journey</h2>
             <p>
-              Aarogya Care is the fictional brand used to demonstrate a modern hospital website and connected
-              management portal. Replace this content with approved hospital information before launch.
+              This page demonstrates a modern hospital website and connected management portal. Replace this
+              content with approved hospital information before launch.
             </p>
             <h3>Our proposed approach</h3>
             <p>

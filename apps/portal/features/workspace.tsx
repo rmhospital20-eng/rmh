@@ -259,7 +259,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     contentStates: {},
     staffStates: {},
     schedule: { Mon: true, Tue: true, Wed: true, Thu: true, Fri: true, Sat: true, Sun: false },
-    settings: { name: 'Aarogya Care (demo)', timezone: 'Asia/Kolkata', slot: '30', email: true, sms: false },
+    settings: { name: 'RM Hospital (demo)', timezone: 'Asia/Kolkata', slot: '30', email: true, sms: false },
   };
   modalRef: { current: HTMLDivElement | null } = { current: null };
   previousFocus: HTMLElement | null = null;
@@ -1703,7 +1703,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               <Icon name="building" size={18} />
             </span>
             <div className="grow">
-              <strong>Aarogya Care</strong>
+              <strong>RM Hospital</strong>
               <small>Main branch · Demo</small>
             </div>
             <Icon name="down" size={15} />
@@ -1830,7 +1830,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
             )}
             <div className="page-content">{pages[section]?.()}</div>
             <footer className="work-footer">
-              Aarogya HMS · UI preview <span>Privacy-first architecture · Demo data</span>
+              RM HMS · UI preview <span>Privacy-first architecture · Demo data</span>
             </footer>
           </main>
         </div>

@@ -321,11 +321,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
     <div className="booking-page">
       <header className="booking-header">
         <div className="booking-header-inner">
-          <Brand
-            name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Aarogya Care'}
-            href={websiteUrl}
-            sub="Patient services"
-          />
+          <Brand name={'RM Hospital'} href={websiteUrl} sub="Patient services" />
           <LanguageLink href={websiteUrl}>
             <L en="Website" />
           </LanguageLink>

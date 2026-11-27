@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { L, Localized, LanguageLink } from './locale';
+import { brand } from './brand';
 export { L, Localized, LanguageSwitch, LanguageLink, useLanguage, translate, changeLanguage } from './locale';
 const paths: Record<string, React.ReactNode> = {
   cross: (
@@ -228,32 +229,49 @@ export function Icon({
     </svg>
   );
 }
+export { brand, faviconLinks } from './brand';
+type BrandVariant = 'horizontal' | 'stacked' | 'symbol';
+// Approved RM Hospital logo. `tone="white"` is for dark backgrounds only. The logo is never redrawn or recoloured.
+// The default horizontal logo omits the tagline (brand guide: use no-tagline where space is constrained); pass `tagline`
+// where there is room for the full logo (>= 280px wide). `name`/`sub` are accepted for backwards compatibility only.
 export function Brand({
   href = '/',
-  sub = 'Care & wellness',
-  name,
+  variant = 'horizontal',
+  tone = 'color',
+  tagline = false,
+  className = '',
 }: {
   href?: string;
-  sub?: string;
+  variant?: BrandVariant;
+  tone?: 'color' | 'white';
+  tagline?: boolean;
+  className?: string;
   name?: string;
+  sub?: string;
 }) {
+  const white = tone === 'white';
+  const src =
+    variant === 'symbol'
+      ? white
+        ? brand.logos.symbolWhite
+        : brand.logos.symbol
+      : variant === 'stacked'
+        ? white
+          ? brand.logos.stackedWhite
+          : brand.logos.stacked
+        : white
+          ? brand.logos.horizontalWhite
+          : tagline
+            ? brand.logos.horizontal
+            : brand.logos.horizontalCompact;
+  const size = variant === 'symbol' ? [750, 440] : variant === 'stacked' ? [1200, 491] : [1200, 336];
+  const full = tagline || white;
   return (
-    <a className="brand" href={href} aria-label={`${name || 'Aarogya Care'} home`}>
-      <span className="brand-mark">
-        <Icon name="logo" size={26} />
-      </span>
-      <span>
-        <strong>
-          {name || (
-            <>
-              aarogya<span className="brand-accent">care.</span>
-            </>
-          )}
-        </strong>
-        <small>
-          <L en={sub} />
-        </small>
-      </span>
+    <a
+      className={`brand brand-${variant}${full ? ' brand-full' : ''}${white ? ' brand-on-dark' : ''} ${className}`.trim()}
+      href={href}
+    >
+      <img src={src} alt={brand.officialName} width={size[0]} height={size[1]} decoding="async" />
     </a>
   );
 }
