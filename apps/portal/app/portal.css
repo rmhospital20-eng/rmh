@@ -2143,7 +2143,7 @@ body {
   font-weight: 600;
   min-height: 36px;
 }
-.pwa-strip button,
+.pwa-strip-actions > button,
 .pwa-help button {
   border: 1px solid #8ac4b5;
   color: #095b50;
@@ -2152,6 +2152,15 @@ body {
   padding: 6px 11px;
   cursor: pointer;
   font: inherit;
+}
+/* One top bar: status on the left, language + install on the right. The standalone language row is hidden when this bar is present. */
+.pwa-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body:has(.pwa-strip) .portal-language-bar {
+  display: none;
 }
 .pwa-help {
   padding: 16px;

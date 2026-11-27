@@ -1,5 +1,5 @@
 'use client';
-import { L } from '@hms/ui';
+import { L, LanguageSwitch } from '@hms/ui';
 import { useEffect, useState } from 'react';
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function PortalPWA() {
@@ -52,20 +52,23 @@ export function PortalPWA() {
             }
           />
         </span>
-        {!standalone && (
-          <button
-            type="button"
-            onClick={async () => {
-              if (prompt) {
-                await prompt.prompt();
-                await prompt.userChoice;
-                setPrompt(null);
-              } else setHelp((v) => !v);
-            }}
-          >
-            Install app
-          </button>
-        )}
+        <div className="pwa-strip-actions">
+          <LanguageSwitch />
+          {!standalone && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (prompt) {
+                  await prompt.prompt();
+                  await prompt.userChoice;
+                  setPrompt(null);
+                } else setHelp((v) => !v);
+              }}
+            >
+              Install app
+            </button>
+          )}
+        </div>
       </div>
       {help && (
         <div className="pwa-help" role="status">

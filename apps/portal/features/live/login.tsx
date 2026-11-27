@@ -78,7 +78,9 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
             void submit();
           }}
         >
-          <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
+          <div className="mobile-login-brand">
+            <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
+          </div>
           <h2>{factor ? 'Verify your identity' : 'Welcome back.'}</h2>
           {!factor ? (
             <>
