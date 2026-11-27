@@ -1,6 +1,6 @@
 # RM Hospital brand assets: mapping and policy
 
-Source package: `RM_Hospital_Media_Assets` (version 1.0, provisional identity, 421 files, kept outside the repository).
+Source package: `RM_Hospital_Media_Assets` (version 2.0 "refined vector identity", 424 files, `CHECKSUMS.sha256` verified, kept outside the repository).
 Only runtime assets are committed. Print masters, editable document templates, stamps, ID cards, source boards and raster size variants stay in the package (or an internal drive) and are **not** served publicly.
 
 ## Committed runtime assets
@@ -33,7 +33,7 @@ Splash screens (`03_pwa/splash-*`, optional and OS-dependent; iOS needs per-devi
 - The package `INTEGRATION.md` and `manifest.webmanifest` assume the portal lives at `/portal/`. The real portal serves `/login` and `/doctor|staff|admin`, so the repo keeps `start_url: '/login'` and `scope: '/'` (enforced by `tests/security-static.test.cjs`).
 - Brand guide recommends Lato; the existing app uses system Arial and `Noto Sans Devanagari` for Hindi. Typography is unchanged (no new font dependency).
 - Hindi name in the package is `रजनीश मेमोरियल हॉस्पिटल`; the project brief wrote `राजनीश`. Neither is confirmed. It stays configurable through `NEXT_PUBLIC_HOSPITAL_NAME_HI`.
-- SVG masters are traced paths (about 40 KB each for horizontal logos). A scan of all 71 SVGs found no scripts, `foreignObject`, event handlers or external references.
+- v2.0 SVG masters are hand-built geometric shapes and font outlines (not auto-traced; 15 to 22 KB for the horizontal logos). A scan of all 71 SVGs found no scripts, `foreignObject`, event handlers or external references.
 
 ## Replacing branding later
 

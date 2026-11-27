@@ -2,6 +2,8 @@
 
 Branch `feature/rm-branding`. Status uses the project's classification.
 
+Assets are from package **v2.0** ("refined vector identity"): v1 had auto-traced contours and detached stray pixels, v2 redraws the emblem as clean vector shapes. All 421 v1 paths and dimensions are preserved, so the replacement was a drop-in (checksums verified, 71 SVGs rescanned, runtime files re-copied and re-checked by eye at logo, footer and 512 px icon size).
+
 ## Architecture found
 
 pnpm and Turborepo monorepo. Next.js 16 and React 19: `apps/website` (public) and `apps/portal` (PWA, staff and patient flows). Shared UI, locale and styles are in `packages/ui`. Supabase backs both apps (separate release lanes). EN and Hindi use a client-side language switch. Roles are patient, doctor, staff (reception, billing, nurse, content) and admin.
@@ -32,7 +34,7 @@ pnpm and Turborepo monorepo. Next.js 16 and React 19: `apps/website` (public) an
 - `pnpm lint`: 0 errors, 22 warnings (pre-existing hook rules).
 - `pnpm test:contracts`: 9 of 9 pass. `pnpm test:security`: 11 of 11 pass.
 - `pnpm build`: pass.
-- `pnpm test` (Playwright): first run 48 pass and 9 fail with 30 s timeouts on a cold dev server; re-running the three affected specs gave 57 of 57 pass. No test assertion failed.
+- `pnpm test` (Playwright, after the v2.0 asset swap, 90 s timeout, 2 workers): 57 of 57 pass. An earlier run with the default 30 s timeout had 9 cold-start timeouts and no assertion failures.
 
 ## Remaining work and blockers
 

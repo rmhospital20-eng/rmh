@@ -264,7 +264,7 @@ export function Brand({
           : tagline
             ? brand.logos.horizontal
             : brand.logos.horizontalCompact;
-  const size = variant === 'symbol' ? [750, 440] : variant === 'stacked' ? [1200, 491] : [1200, 336];
+  const size = variant === 'symbol' ? [750, 440] : variant === 'stacked' ? [1536, 628] : [1500, 420];
   const full = tagline || white;
   return (
     <a
