@@ -29,9 +29,9 @@ export function WebsiteHeader() {
               <L en="Request callback" />
             </a>{' '}
             ·{' '}
-            <LanguageLink href={`${portalUrl}/login`}>
+            <a href={`${portalUrl}/login`}>
               <Icon name="lock" size={13} /> <L en="Staff login" />
-            </LanguageLink>
+            </a>
           </span>
         </div>
       </div>
@@ -60,9 +60,9 @@ export function WebsiteHeader() {
                     <L en={label} />
                   </a>
                 ))}
-                <LanguageLink href={`${portalUrl}/login`}>
+                <a href={`${portalUrl}/login`}>
                   <L en="Staff login" />
-                </LanguageLink>
+                </a>
                 <LanguageLink href={`${portalUrl}/manage-booking`}>
                   <L en="Manage booking" />
                 </LanguageLink>

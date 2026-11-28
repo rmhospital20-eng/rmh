@@ -27,7 +27,6 @@ export function WhatsAppContact() {
           fill="currentColor"
         />
       </svg>
-      <span>WhatsApp</span>
     </a>
   );
 }

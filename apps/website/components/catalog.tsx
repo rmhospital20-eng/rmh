@@ -1,40 +1,12 @@
+import { Photo } from './photo';
+import type { PhotoKey } from '../lib/photos';
 import { doctors, services, articles, type Doctor, type Service } from '@hms/types';
 import { Icon, Button, Badge, SectionHeading, L } from '@hms/ui';
 import { portalUrl } from '../lib/config';
 export function DoctorPortrait({ doctor }: { doctor: Doctor }) {
   return (
-    <div
-      className={`portrait portrait-${doctor.color}`}
-      role="img"
-      aria-label={`Illustrated placeholder for ${doctor.name}`}
-    >
-      <div className="portrait-circle" />
-      <svg width="240" height="190" viewBox="0 0 240 190" fill="none" aria-hidden="true">
-        <circle cx="120" cy="82" r="66" fill="white" opacity=".5" />
-        <path d="M39 190c7-41 35-62 65-68h32c30 6 58 27 65 68" fill="#fff" />
-        <path d="m104 122 16 25 16-25-16-10z" fill="#d6a58a" />
-        <path d="m104 122 16 25-16 43H73l11-57zM136 122l-16 25 16 43h31l-11-57z" fill="#e9f0ee" />
-        <path d="M107 142h26l12 48H95z" fill="#177d75" />
-        <path
-          d="M87 138v16a13 13 0 0 0 26 0v-11m40-5v18"
-          stroke="#597a78"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx="153" cy="160" r="5" fill="#597a78" />
-        <rect x="92" y="42" width="56" height="78" rx="27" fill="#dcb098" />
-        <path
-          d={
-            doctor.color === 'blue'
-              ? 'M92 77V60a29 29 0 0 1 56 0v14l-7-15c-15 6-28 1-39 0z'
-              : 'M83 101V66a37 37 0 0 1 74 0v35l-10-10V63c-9 0-19-5-26-12-7 10-17 15-28 16v25z'
-          }
-          fill="#354847"
-        />
-        <path d="M105 84h1m28 0h1M114 101q6 4 12 0" stroke="#6c493c" strokeWidth="2" strokeLinecap="round" />
-        <path d="M120 88v6" stroke="#b57964" strokeWidth="1.5" strokeLinecap="round" />
-        <rect x="153" y="173" width="17" height="9" rx="2" fill="#c5ded7" />
-      </svg>
+    <div className={`portrait portrait-${doctor.color}`}>
+      <Photo name={doctor.slug as PhotoKey} className="doctor-photo" sizes="(max-width: 760px) 100vw, 33vw" />
       <span className="portrait-tag">
         <span className="live-dot" /> Demo profile
       </span>
@@ -93,8 +65,17 @@ export function ArticleCard({ article }: { article: (typeof articles)[number] })
   return (
     <a className="article-card" href={`/health-library/${article.slug}`}>
       <div className={`article-art art-${article.icon}`}>
-        <div className="art-orbit" />
-        <Icon name={article.icon} size={52} />
+        <Photo
+          name={
+            article.slug === 'understanding-follow-ups'
+              ? 'consultation'
+              : article.slug === 'booking-guide'
+                ? 'reception'
+                : 'guide'
+          }
+          className="article-photo"
+          sizes="(max-width: 760px) 100vw, 33vw"
+        />
         <span className="article-tag">{article.category}</span>
       </div>
       <div className="article-body">

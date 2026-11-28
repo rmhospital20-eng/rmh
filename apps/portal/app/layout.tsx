@@ -1,4 +1,6 @@
-import { LanguageSwitch, L, brand, faviconLinks } from '@hms/ui';
+import { PatientLanguageBar } from '../components/patient-language';
+import { ImageGuard } from '@hms/ui/image-guard';
+import { brand, faviconLinks } from '@hms/ui';
 import type { Metadata, Viewport } from 'next';
 import '@hms/ui/styles.css';
 import './portal.css';
@@ -13,15 +15,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN">
       <body>
+        <ImageGuard />
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <div className="portal-language-bar">
-          <small>
-            <L en="Language" hi="भाषा" />
-          </small>
-          <LanguageSwitch />
-        </div>
+        <PatientLanguageBar />
         {children}
       </body>
     </html>

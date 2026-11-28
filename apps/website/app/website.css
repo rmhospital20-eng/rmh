@@ -1206,3 +1206,190 @@
     height: 38px;
   }
 }
+
+/* Photographic care identity */
+.care-photo {
+  position: relative;
+  overflow: hidden;
+  background: #dceae6;
+  border-radius: 22px;
+  isolation: isolate;
+}
+.care-photo img {
+  transition: transform 0.45s ease;
+}
+.photo-caption {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #ffffffed;
+  color: #355752;
+  font-size: 10px;
+  line-height: 1.5;
+  z-index: 1;
+}
+.home-hero-photo {
+  aspect-ratio: 1.12;
+  box-shadow: 0 24px 60px #153e3c20;
+}
+.hero {
+  padding-block: clamp(35px, 5vw, 78px) 80px;
+}
+.hero-grid {
+  gap: clamp(28px, 5vw, 76px);
+  align-items: center;
+}
+.hero h1 {
+  font-size: clamp(42px, 4.5vw, 70px);
+}
+.hero-visual {
+  margin: 0;
+}
+.float-card {
+  animation: none;
+}
+.float-bottom {
+  bottom: 12%;
+  left: -18px;
+}
+.photographic-hero {
+  padding-block: 30px;
+  background: linear-gradient(110deg, #f2f8f7, #e2f0ec);
+}
+.inner-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 54px;
+}
+.inner-hero-copy {
+  padding-block: 12px;
+  min-width: 0;
+}
+.inner-hero-copy h1 {
+  font-size: clamp(32px, 3.5vw, 52px);
+  line-height: 1.12;
+  max-width: 780px;
+}
+.inner-hero-copy p {
+  max-width: 640px;
+  margin-top: 16px;
+  line-height: 1.7;
+}
+.inner-hero-photo {
+  height: clamp(220px, 22vw, 300px);
+  border-radius: 20px 60px 20px 20px;
+}
+.compact-hero .inner-hero-photo {
+  height: 180px;
+}
+.portrait {
+  position: relative;
+  height: auto;
+  aspect-ratio: 1.65;
+  padding: 0;
+  overflow: hidden;
+}
+.portrait .doctor-photo {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.portrait .photo-caption {
+  bottom: 9px;
+  font-size: 9px;
+}
+.portrait-tag {
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+}
+.article-art {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  height: 210px;
+}
+.article-photo {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.article-tag {
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+}
+.article-card:hover .care-photo img,
+.doctor-card:hover .care-photo img {
+  transform: scale(1.025);
+}
+.live-card-photo {
+  height: 190px;
+  margin-bottom: 20px;
+  border-radius: 13px;
+}
+.whatsapp-float {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+.whatsapp-float:focus-visible {
+  outline: 3px solid #0a3054;
+  outline-offset: 4px;
+}
+@media (max-width: 760px) {
+  .hero-grid,
+  .inner-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+  }
+  .hero {
+    padding: 32px 0 65px;
+  }
+  .home-hero-photo {
+    aspect-ratio: 1.5;
+  }
+  .float-bottom {
+    left: 10px;
+    bottom: 38px;
+  }
+  .photographic-hero {
+    padding: 20px 0 26px;
+  }
+  .inner-hero-photo {
+    height: 210px;
+    border-radius: 18px;
+  }
+  .compact-hero .inner-hero-photo {
+    height: 150px;
+  }
+  .inner-hero-copy {
+    padding: 0;
+  }
+  .portrait {
+    aspect-ratio: 1.5;
+  }
+  .whatsapp-float {
+    width: 52px;
+    height: 52px;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

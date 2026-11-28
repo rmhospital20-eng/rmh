@@ -1,0 +1,80 @@
+{
+  "method": "Built-in image_gen",
+  "prompts": {
+    "care-team": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Three Indian healthcare professionals, a woman physician in white coat foreground, male doctor and female nurse slightly behind, welcoming expressions in a bright contemporary clinic. Waist-up environmental portrait, spacious composition.",
+    "ananya-sharma": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Single fictional Indian woman physician age 38, shoulder-length dark hair, white coat over muted teal blouse, stethoscope, confident gentle smile, looking at camera. Waist-up portrait with head fully visible, pale sage clinic background. Portrait used for a fictional demo profile.",
+    "arjun-mehta": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Single fictional Indian man orthopaedic physician age 43, short dark hair, neatly trimmed beard, white coat over pale blue shirt, stethoscope, calm warm smile looking at camera. Waist-up portrait with head fully visible, pale blue clinic background. Fictional demo profile.",
+    "meera-rao": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Single fictional Indian woman paediatric physician age 45, dark hair neatly tied back, thin glasses, white coat over soft peach blouse, stethoscope, warm friendly smile looking at camera. Waist-up portrait with head fully visible, warm neutral clinic background. Fictional demo profile.",
+    "consultation": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Indian woman doctor seated at consultation desk listening attentively to an older Indian woman patient, side three-quarter view, comfortable bright clinic, a closed folder on desk, no invasive procedure.",
+    "reception": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Friendly Indian woman receptionist in navy uniform welcoming an Indian adult couple at an elegant airy hospital reception desk, pale stone and oak finishes, indoor plants, no signs or branding.",
+    "patient-guide": "Photorealistic editorial healthcare photograph for an Indian community hospital website. Warm clinical aesthetic, natural window light, navy and teal accents, authentic skin texture, realistic anatomy, calm welcoming mood. No text, logos, watermark or readable patient information. Landscape 3:2 framing, subjects safely within central crop. Indian adult woman in a comfortable bright home reviewing a blank appointment notebook beside a laptop, natural candid composition, screen not readable, healthy calm everyday scene."
+  },
+  "sources": [
+    {
+      "name": "care-team",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-5e6489f1-e1a8-45ff-95ac-e5cf598702b5.png"
+    },
+    {
+      "name": "ananya-sharma",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-35a008eb-992d-457e-8345-4e706f04bf9b.png"
+    },
+    {
+      "name": "arjun-mehta",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-72e3d7e1-188a-4256-84b1-d397a8fdca67.png"
+    },
+    {
+      "name": "meera-rao",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-2c1f4f0a-6798-45f5-b144-d43c24c60673.png"
+    },
+    {
+      "name": "consultation",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-89f499b8-190d-499a-9003-76154b17ee7f.png"
+    },
+    {
+      "name": "reception",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-430e3378-a8d1-4534-bc7c-4c985f5ed784.png"
+    },
+    {
+      "name": "patient-guide",
+      "path": "C:\\Users\\Vikas\\.codex\\generated_images\\01a21d98-043a-7221-a531-c36b414a7cb1\\exec-99076049-bbc7-44c9-9c1f-b4133cfc2242.png"
+    }
+  ],
+  "assets": [
+    {
+      "name": "care-team",
+      "website": "apps/website/public/images/care-team.webp",
+      "portal": "apps/portal/public/images/care-team.webp"
+    },
+    {
+      "name": "ananya-sharma",
+      "website": "apps/website/public/images/ananya-sharma.webp"
+    },
+    {
+      "name": "arjun-mehta",
+      "website": "apps/website/public/images/arjun-mehta.webp"
+    },
+    {
+      "name": "meera-rao",
+      "website": "apps/website/public/images/meera-rao.webp"
+    },
+    {
+      "name": "consultation",
+      "website": "apps/website/public/images/consultation.webp"
+    },
+    {
+      "name": "reception",
+      "website": "apps/website/public/images/reception.webp"
+    },
+    {
+      "name": "patient-guide",
+      "website": "apps/website/public/images/patient-guide.webp"
+    }
+  ],
+  "encoding": {
+    "format": "WebP",
+    "quality": 83,
+    "maximum_width": 1536,
+    "source_files_preserved": true
+  },
+  "replacement_map": "apps/website/lib/photos.ts"
+}

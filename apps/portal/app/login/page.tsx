@@ -1,5 +1,6 @@
+import { LoginVisual } from '../../components/login-visual';
 import { LiveLogin } from '../../features/live/login';
-import { Brand, Icon, Notice } from '@hms/ui';
+import { Brand, Icon, Notice } from '@hms/ui/english';
 import { demoEnabled, websiteUrl } from '../../lib/config';
 const roles = [
   {
@@ -29,41 +30,11 @@ export default function Login() {
         <Brand href={websiteUrl} tone="white" />
         <div className="login-message animate-in">
           <span className="eyebrow">One connected workspace</span>
-          <h1>Better care starts with a better workflow.</h1>
+          <h1>Connected teams. Better care.</h1>
           <p>
             Manage appointments, patient care and hospital operations in one thoughtfully designed platform.
           </p>
-          <div className="login-illustration" aria-hidden="true">
-            <div className="login-grid-art">
-              <div className="glass-tile">
-                <Icon name="calendar" size={29} />
-                <span>Appointments</span>
-                <div className="fake-line" />
-                <div className="fake-line short" />
-              </div>
-              <div className="glass-tile">
-                <Icon name="users" size={29} />
-                <span>Care team</span>
-                <div className="fake-line" />
-                <div className="fake-line short" />
-              </div>
-              <div className="glass-tile wide">
-                <div className="flex">
-                  <Icon name="pulse" size={26} />
-                  <span>Connected care</span>
-                </div>
-                <svg viewBox="0 0 250 62" width="100%">
-                  <path
-                    d="M0 37H52L65 20 82 48 103 10 125 38h35l12-16 13 18h65"
-                    fill="none"
-                    stroke="#a6e5cc"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
+          <LoginVisual />
         </div>
         <small>UI preview • No live authentication or medical data</small>
       </div>
@@ -96,8 +67,7 @@ export default function Login() {
             ))}
           </div>
           <Notice tone="warning">
-            Demo role selection is not authentication. Real login, MFA and RBAC enforcement will be added with
-            Supabase.
+            Demo preview only. Role selection does not sign you into a live hospital account.
           </Notice>
           <div className="login-foot">
             <span>Looking to book a visit?</span>

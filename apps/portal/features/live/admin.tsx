@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { Button, Field, Notice, Badge } from '@hms/ui';
+import { Button, Field, Notice, Badge } from '@hms/ui/english';
 import { api, human, message, rupees } from './client';
 type Entry = {
   id: string;

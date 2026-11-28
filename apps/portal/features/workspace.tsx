@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, L } from '@hms/ui';
+import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, L } from '@hms/ui/english';
 import {
   doctors,
   articles,
@@ -602,15 +602,10 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               )}
             </div>
           </div>
-          <div className="welcome-visual" aria-hidden="true">
-            <div className="welcome-orbit" />
-            <Icon
-              name={this.role === 'doctor' ? 'stethoscope' : this.role === 'staff' ? 'calendar' : 'chart'}
-              size={94}
-            />
-            <span className="mini-visual">
-              <Icon name="check" size={23} />
-            </span>
+          <div className="welcome-summary">
+            <strong>{t.length}</strong>
+            <span>visits today</span>
+            <small>{completed} completed</small>
           </div>
         </div>
         <div className="metrics-grid">

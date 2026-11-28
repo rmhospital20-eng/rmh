@@ -1,3 +1,5 @@
+import { PageHero as SharedPageHero } from './page-hero';
+import { Photo } from './photo';
 import { Button, Icon, SectionHeading, Notice, L } from '@hms/ui';
 import {
   publicCatalog,
@@ -80,9 +82,7 @@ function DoctorCards({ doctors }: { doctors: PublicDoctor[] }) {
     <div className="info-grid">
       {doctors.map((d) => (
         <article className="surface info-card" key={d.id}>
-          <span className="icon-tile">
-            <Icon name="stethoscope" size={26} />
-          </span>
+          <Photo name="consultation" className="live-card-photo" sizes="(max-width: 760px) 100vw, 33vw" />
           <h3>{d.name}</h3>
           <p>{d.specialty}</p>
           <p>
@@ -107,9 +107,11 @@ function ContentCards({ entries }: { entries: PublicEntry[] }) {
     <div className="info-grid">
       {entries.map((c) => (
         <article className="surface info-card" key={`${c.kind}/${c.slug}`}>
-          <span className="icon-tile">
-            <Icon name={c.kind === 'service' ? 'heart' : 'book'} />
-          </span>
+          <Photo
+            name={c.kind === 'service' ? 'consultation' : 'guide'}
+            className="live-card-photo"
+            sizes="(max-width: 760px) 100vw, 33vw"
+          />
           <h3>{c.title}</h3>
           <p>{c.summary || ''}</p>
           <a className="learn-link" href={contentPath(c)}>
@@ -123,22 +125,22 @@ function ContentCards({ entries }: { entries: PublicEntry[] }) {
     <Notice>More information will be available after publication.</Notice>
   );
 }
-function PageHero({ title, description }: { title: string; description?: string | null }) {
+function PageHero({
+  title,
+  description,
+  parts,
+}: {
+  title: string;
+  description?: string | null;
+  parts?: string[];
+}) {
   return (
-    <section className="inner-hero">
-      <div className="site-container animate-in">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">
-            <L en="Home" />
-          </a>
-          <Icon name="chevron" size={13} />
-          <span>{title}</span>
-        </nav>
-        <span className="eyebrow">{hospitalName}</span>
-        <h1>{title}</h1>
-        {description && <p>{description}</p>}
-      </div>
-    </section>
+    <SharedPageHero
+      title={title}
+      description={description}
+      parts={parts || ['about']}
+      eyebrow={hospitalName}
+    />
   );
 }
 export async function LiveHome() {
@@ -180,27 +182,7 @@ export async function LiveHome() {
               </Button>
             </div>
           </div>
-          <div className="live-public-art animate-in delay-1" aria-hidden="true">
-            <div className="live-public-orb">
-              <Icon name="stethoscope" size={76} />
-            </div>
-            <div className="live-public-art-card">
-              <span className="icon-tile">
-                <Icon name="calendar" />
-              </span>
-              <strong>
-                <L en="Schedule a visit" />
-              </strong>
-            </div>
-            <div className="live-public-art-card secondary">
-              <span className="icon-tile">
-                <Icon name="heart" />
-              </span>
-              <strong>
-                <L en="Patient care" />
-              </strong>
-            </div>
-          </div>
+          <Photo name="team" className="home-hero-photo animate-in delay-1" priority />
         </div>
       </section>
       <section className="site-container site-section">
@@ -247,7 +229,7 @@ export async function LivePage({ parts }: { parts: string[] }) {
   if (section === 'contact' && !slug)
     return (
       <>
-        <PageHero title="Contact & directions" />
+        <PageHero title="Contact & directions" parts={parts} />
         <div className="site-container site-section">
           <PublicContact />
         </div>
@@ -257,7 +239,7 @@ export async function LivePage({ parts }: { parts: string[] }) {
     if (!slug)
       return (
         <>
-          <PageHero title="Our doctors" />
+          <PageHero title="Our doctors" parts={parts} />
           <div className="site-container site-section">
             <DoctorCards doctors={catalog?.doctors || []} />
           </div>
@@ -267,7 +249,7 @@ export async function LivePage({ parts }: { parts: string[] }) {
     if (!d) notFound();
     return (
       <>
-        <PageHero title={d.name} description={d.specialty} />
+        <PageHero title={d.name} description={d.specialty} parts={[section]} />
         <div className="site-container site-section detail-grid">
           <article className="surface detail-card">
             <h2>
@@ -305,6 +287,7 @@ export async function LivePage({ parts }: { parts: string[] }) {
     return (
       <>
         <PageHero
+          parts={parts}
           title={
             section === 'health-library'
               ? 'Health library'
@@ -324,7 +307,7 @@ export async function LivePage({ parts }: { parts: string[] }) {
   if (!entry) notFound();
   return (
     <>
-      <PageHero title={entry.title} description={entry.summary} />
+      <PageHero title={entry.title} description={entry.summary} parts={parts} />
       <div className="site-container site-section detail-grid">
         <article className="surface detail-card public-copy">
           {entry.body

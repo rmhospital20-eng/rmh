@@ -1,3 +1,4 @@
+import { PageHero as InnerHero } from '../../components/page-hero';
 import { publicLive, indexLive, hospitalName, publicCatalog, publicContent } from '../../lib/live';
 import { LivePage } from '../../components/live';
 import type { Metadata } from 'next';
@@ -126,30 +127,6 @@ export function generateStaticParams() {
     ...articles.map((d) => ['health-library', d.slug]),
     ...Object.keys(policies).map((s) => ['policies', s]),
   ].map((slug) => ({ slug }));
-}
-function InnerHero({ title, description, parts }: { title: string; description: string; parts: string[] }) {
-  return (
-    <section className="inner-hero">
-      <div className="site-container animate-in">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">
-            <L en="Home" />
-          </a>
-          <Icon name="chevron" size={13} />
-          {parts.length > 1 && (
-            <>
-              <a href={parts[0] === 'policies' ? '/contact' : `/${parts[0]}`}>{parts[0].replace('-', ' ')}</a>
-              <Icon name="chevron" size={13} />
-            </>
-          )}
-          <span>{title}</span>
-        </nav>
-        <span className="eyebrow">RM Hospital</span>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
-    </section>
-  );
 }
 export default async function PublicPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const parts = (await params).slug ?? [];

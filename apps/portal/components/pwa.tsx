@@ -1,5 +1,5 @@
 'use client';
-import { L, LanguageSwitch } from '@hms/ui';
+import { Brand, Icon, L } from '@hms/ui/english';
 import { useEffect, useState } from 'react';
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function PortalPWA() {
@@ -40,8 +40,13 @@ export function PortalPWA() {
   }, []);
   return (
     <>
-      <div className="pwa-strip">
-        <span>
+      <header className="pwa-strip">
+        <div className="portal-brand-lockup">
+          <Brand href="/login" />
+          <span className="portal-product-name">Hospital workspace</span>
+        </div>
+        <span className="portal-connection">
+          <Icon name={offline ? 'alert' : 'shield'} size={15} />
           <L
             en={
               offline
@@ -53,7 +58,6 @@ export function PortalPWA() {
           />
         </span>
         <div className="pwa-strip-actions">
-          <LanguageSwitch />
           {!standalone && (
             <button
               type="button"
@@ -69,7 +73,7 @@ export function PortalPWA() {
             </button>
           )}
         </div>
-      </div>
+      </header>
       {help && (
         <div className="pwa-help" role="status">
           <strong>Install on your device</strong>

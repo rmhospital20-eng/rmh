@@ -1,3 +1,4 @@
+import { ImageGuard } from '@hms/ui/image-guard';
 import { publicLive, indexLive, hospitalName, hospitalDescription } from '../lib/live';
 import { WhatsAppContact } from '../components/whatsapp';
 import type { Metadata } from 'next';
@@ -38,6 +39,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN">
       <body>
+        <ImageGuard />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

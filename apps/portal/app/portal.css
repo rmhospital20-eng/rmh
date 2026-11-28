@@ -2548,3 +2548,570 @@ body:has(.pwa-strip) .portal-language-bar {
     grid-template-columns: 1fr;
   }
 }
+
+/* Unified workforce chrome and compact authentication */
+:root {
+  --portal-header-height: 66px;
+}
+.pwa-strip {
+  min-height: var(--portal-header-height);
+  height: var(--portal-header-height);
+  padding: 10px clamp(16px, 2.3vw, 34px);
+  background: #fff;
+  border-bottom: 1px solid #dce8e5;
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  gap: 20px;
+}
+.portal-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+.portal-brand-lockup .brand {
+  width: 220px;
+  flex-shrink: 0;
+}
+.portal-product-name {
+  padding-left: 22px;
+  border-left: 1px solid #dae5e1;
+  font-size: 13px;
+  letter-spacing: 0.015em;
+  color: #55716a;
+}
+.portal-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: #486b61;
+  font-weight: 500;
+}
+.pwa-strip-actions > button {
+  padding: 8px 13px;
+  border-color: #c5dcd5;
+  border-radius: 9px;
+}
+.pwa-help {
+  position: relative;
+  z-index: 46;
+}
+body:has(.pwa-strip) .portal-language-bar {
+  display: flex;
+}
+.login-shell {
+  min-height: calc(100dvh - var(--portal-header-height));
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+.login-art {
+  min-height: 0;
+  padding: clamp(24px, 3vw, 48px);
+  gap: 16px;
+  background: linear-gradient(145deg, #0a3054, #075e67);
+}
+.login-art > .brand {
+  display: none;
+}
+.login-message {
+  max-width: 580px;
+  width: 100%;
+  margin: auto;
+}
+.login-message h1 {
+  font-size: clamp(32px, 3.4vw, 50px);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.login-message > p {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 510px;
+}
+.login-message .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  margin-bottom: 14px;
+}
+.login-photo {
+  position: relative;
+  width: 100%;
+  height: clamp(185px, 29dvh, 340px);
+  margin-top: 26px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #c5dcd5;
+}
+.login-photo::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, #062f48b8);
+  pointer-events: none;
+}
+.login-photo-note {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  bottom: 30px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+}
+.login-photo > small {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 8px;
+  font-size: 9px;
+  color: #fff;
+}
+.login-art > small {
+  font-size: 10px;
+}
+.login-art::before {
+  animation: login-ambient 14s ease-in-out infinite alternate;
+}
+.login-form-wrap {
+  padding: 24px clamp(24px, 4vw, 72px);
+  background: radial-gradient(ellipse at 100% 0, #eff7f4, transparent 65%), #fff;
+}
+.login-form {
+  max-width: 470px;
+  padding: 26px;
+  border: 1px solid #e0eae6;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 65px #133b3520;
+}
+.login-form .back-link {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+.login-form > .eyebrow {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 10px;
+}
+.login-form h2 {
+  font-size: clamp(27px, 2.7vw, 36px);
+  margin-bottom: 10px;
+}
+.login-form > p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.login-form.stack {
+  gap: 14px;
+}
+.login-form .field {
+  gap: 6px;
+}
+.role-options {
+  gap: 10px;
+  margin: 20px 0;
+}
+.role-card {
+  padding: 12px;
+  border-radius: 12px;
+  gap: 12px;
+}
+.role-card strong {
+  font-size: 15px;
+}
+.role-card p {
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.role-card .icon-tile {
+  width: 43px;
+  height: 43px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+.role-card:hover {
+  transform: translateX(3px);
+  border-color: #6bad9c;
+  box-shadow: 0 6px 16px #0a615810;
+}
+.role-card:focus-visible {
+  outline: 3px solid #017478;
+  outline-offset: 3px;
+}
+.login-form .notice {
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.6;
+  gap: 8px;
+}
+.login-foot {
+  margin-top: 16px;
+  padding-top: 14px;
+  font-size: 11px;
+  gap: 8px;
+}
+.login-form .mobile-login-brand {
+  display: none;
+}
+.workspace,
+.live-shell {
+  min-height: calc(100dvh - var(--portal-header-height));
+  background: #f4f7f8;
+}
+.sidebar,
+.live-sidebar {
+  top: var(--portal-header-height);
+  height: calc(100dvh - var(--portal-header-height));
+  border-color: #dce6e2;
+  scrollbar-width: thin;
+  scrollbar-color: #c6d6d0 transparent;
+}
+.sidebar-brand {
+  padding-bottom: 12px;
+}
+.sidebar-brand .brand,
+.live-sidebar > .brand {
+  display: none;
+}
+.work-header {
+  top: var(--portal-header-height);
+  height: 60px;
+  background: #ffffffed;
+  backdrop-filter: blur(12px);
+}
+.work-content {
+  padding-top: 24px;
+}
+.welcome-panel {
+  padding: 18px 22px;
+  background: #eaf3f0;
+  border-color: #d5e5dd;
+  gap: 24px;
+}
+.welcome-panel h2 {
+  font-size: clamp(22px, 2vw, 28px);
+  margin-bottom: 6px;
+}
+.welcome-panel .eyebrow {
+  display: none;
+}
+.welcome-panel p {
+  font-size: 12px;
+}
+.welcome-panel .btn {
+  min-height: 38px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+.welcome-summary {
+  flex-shrink: 0;
+  padding-left: 25px;
+  border-left: 1px solid #c9ddd3;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  color: #527266;
+  font-size: 11px;
+}
+.welcome-summary strong {
+  font-size: 38px;
+  line-height: 1.1;
+  color: #0a6158;
+  font-variant-numeric: tabular-nums;
+}
+.metric,
+.live-kpi {
+  box-shadow: 0 3px 12px #183b3505;
+  border-color: #dce7e2;
+  border-radius: 15px;
+}
+.metric {
+  padding: 18px;
+}
+.metric > strong,
+.live-kpi strong {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.metric-top {
+  font-size: 12px;
+}
+.work-card,
+.ops-panel,
+.live-panel {
+  border-color: #dce7e2;
+  border-radius: 15px;
+  box-shadow: 0 4px 18px #193b3505;
+}
+.card-head {
+  padding-block: 19px;
+}
+.toolbar,
+.live-filter {
+  background: #fbfdfc;
+  gap: 12px;
+}
+.table-wrap th,
+.live-table-scroll th {
+  background: #f5f9f7;
+  font-size: 11px;
+  letter-spacing: 0.025em;
+  color: #536e65;
+}
+.table-wrap td,
+.live-table-scroll td {
+  padding-block: 14px;
+}
+.table-wrap tbody tr:hover,
+.live-table-scroll tbody tr:hover {
+  background: #f6faf8;
+}
+.table-wrap td .btn,
+.live-table-scroll td .btn {
+  min-height: 32px;
+}
+.live-main {
+  gap: 18px;
+}
+.live-top {
+  padding: 18px 22px;
+  border: 1px solid #dce7e2;
+  border-radius: 14px;
+  background: #fff;
+}
+.live-main > .live-card-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid #dce7e2;
+}
+.live-main h1 {
+  font-size: clamp(24px, 2.7vw, 33px);
+}
+.live-sidebar nav a {
+  border-radius: 9px;
+  transition: background 0.18s ease;
+}
+.live-sidebar nav a.active {
+  box-shadow: inset 3px 0 #017478;
+}
+.ops-panel .field input,
+.ops-panel .field select,
+.ops-panel .field textarea {
+  border-radius: 9px;
+}
+.ops-item {
+  background: #fcfefd;
+}
+.notification-pop,
+.modal,
+.cancel-dialog {
+  animation: portal-enter 0.18s ease-out;
+}
+.recovery-page {
+  padding-top: 32px;
+}
+@keyframes portal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes login-ambient {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-35px, -25px);
+  }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .login-art {
+    padding: 22px 34px;
+  }
+  .login-photo {
+    height: 24dvh;
+    margin-top: 18px;
+  }
+  .login-message h1 {
+    font-size: 34px;
+  }
+  .login-form-wrap {
+    padding: 16px 28px;
+  }
+  .login-form {
+    padding: 22px;
+  }
+  .login-form.stack {
+    gap: 11px;
+  }
+}
+@media (max-width: 1100px) {
+  .portal-product-name {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .login-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-art {
+    display: none;
+  }
+  .login-form-wrap {
+    min-height: calc(100dvh - var(--portal-header-height));
+    padding: 22px;
+  }
+  .live-sidebar {
+    position: relative;
+    top: 0;
+    height: auto;
+  }
+  .live-sidebar > .eyebrow {
+    display: block;
+    margin: 0;
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --portal-header-height: 60px;
+  }
+  .pwa-strip {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .portal-brand-lockup .brand {
+    width: 175px;
+  }
+  .portal-connection {
+    display: none;
+  }
+  .pwa-strip-actions {
+    margin-left: auto;
+  }
+  .pwa-strip-actions > button {
+    font-size: 10px;
+    padding: 7px 9px;
+    white-space: nowrap;
+  }
+  .sidebar {
+    position: fixed;
+    top: var(--portal-header-height);
+    height: calc(100dvh - var(--portal-header-height));
+  }
+  .sidebar-brand {
+    justify-content: flex-end;
+  }
+  .welcome-summary {
+    display: none;
+  }
+  .welcome-panel {
+    padding: 16px;
+  }
+  .work-header {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .login-form-wrap {
+    padding: 16px;
+    align-content: center;
+  }
+  .login-form {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  .login-form .back-link {
+    margin-bottom: 14px;
+  }
+  .login-form h2 {
+    font-size: 28px;
+  }
+  .login-form > p {
+    font-size: 12px;
+  }
+  .login-form .role-options {
+    margin: 16px 0;
+    gap: 9px;
+  }
+  .role-card {
+    padding: 11px;
+    gap: 10px;
+  }
+  .role-card .icon-tile {
+    width: 37px;
+    height: 37px;
+  }
+  .role-card strong {
+    font-size: 14px;
+  }
+  .role-card p {
+    font-size: 10px;
+  }
+  .login-form .notice {
+    font-size: 10px;
+    padding: 9px;
+  }
+  .login-form.stack {
+    gap: 12px;
+  }
+  .login-foot {
+    flex-wrap: wrap;
+    font-size: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}
+@media (max-width: 520px) and (max-height: 740px) {
+  .login-form-wrap {
+    padding: 12px;
+  }
+  .login-form {
+    padding: 16px;
+  }
+  .login-form.stack {
+    gap: 9px;
+  }
+  .login-form .back-link {
+    margin-bottom: 10px;
+  }
+  .login-form > .eyebrow {
+    margin-bottom: 5px;
+  }
+  .login-form h2 {
+    margin-bottom: 6px;
+  }
+  .role-options {
+    margin: 12px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.portal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--portal-header-height);
+  padding: 10px clamp(16px, 2.3vw, 34px);
+  background: #fff;
+  border-bottom: 1px solid #dce8e5;
+}

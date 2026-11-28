@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./index.tsx",
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./english": "./english.tsx",
+    "./image-guard": "./image-guard.tsx"
   },
   "peerDependencies": {
     "react": "^19.2.0"
