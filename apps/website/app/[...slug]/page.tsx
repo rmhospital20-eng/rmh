@@ -1,3 +1,4 @@
+import { PageHero as InnerHero } from '../../components/page-hero';
 import { publicLive, indexLive, hospitalName, publicCatalog, publicContent } from '../../lib/live';
 import { LivePage } from '../../components/live';
 import type { Metadata } from 'next';
@@ -6,6 +7,9 @@ import { doctors, services, articles } from '@hms/types';
 import { Button, Icon, Notice, Badge, L } from '@hms/ui';
 import { DoctorsGrid, ServicesGrid, ArticlesGrid, DoctorPortrait, FAQ } from '../../components/catalog';
 import { portalUrl } from '../../lib/config';
+// Live mode reads published content per request (fetch cache: 'no-store'). generateStaticParams returns [] in live mode,
+// so without this the route is treated as static and every sub-page fails with DYNAMIC_SERVER_USAGE (HTTP 500).
+export const dynamic = 'force-dynamic';
 const policies: Record<string, { title: string; sections: [string, string][] }> = {
   privacy: {
     title: 'Privacy notice',
@@ -101,7 +105,7 @@ export async function generateMetadata({
   return {
     title: title ?? 'Page not found',
     description: title
-      ? `${title} — Aarogya Care hospital website preview. Fictional content for review.`
+      ? `${title} — RM Hospital website preview. Sample content for review.`
       : 'Page not found',
     alternates: { canonical: `/${parts.join('/')}` },
     robots: { index: false, follow: false },
@@ -123,30 +127,6 @@ export function generateStaticParams() {
     ...articles.map((d) => ['health-library', d.slug]),
     ...Object.keys(policies).map((s) => ['policies', s]),
   ].map((slug) => ({ slug }));
-}
-function InnerHero({ title, description, parts }: { title: string; description: string; parts: string[] }) {
-  return (
-    <section className="inner-hero">
-      <div className="site-container animate-in">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">
-            <L en="Home" />
-          </a>
-          <Icon name="chevron" size={13} />
-          {parts.length > 1 && (
-            <>
-              <a href={parts[0] === 'policies' ? '/contact' : `/${parts[0]}`}>{parts[0].replace('-', ' ')}</a>
-              <Icon name="chevron" size={13} />
-            </>
-          )}
-          <span>{title}</span>
-        </nav>
-        <span className="eyebrow">Aarogya Care</span>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
-    </section>
-  );
 }
 export default async function PublicPage({ params }: { params: Promise<{ slug: string[] }> }) {
   const parts = (await params).slug ?? [];
@@ -272,8 +252,8 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
           <article className="surface detail-card">
             <h2>A connected care journey</h2>
             <p>
-              Aarogya Care is the fictional brand used to demonstrate a modern hospital website and connected
-              management portal. Replace this content with approved hospital information before launch.
+              This page demonstrates a modern hospital website and connected management portal. Replace this
+              content with approved hospital information before launch.
             </p>
             <h3>Our proposed approach</h3>
             <p>

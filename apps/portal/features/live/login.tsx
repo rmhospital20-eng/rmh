@@ -1,6 +1,7 @@
 'use client';
+import { LoginVisual } from '../../components/login-visual';
 import { useState } from 'react';
-import { Brand, Button, Field, Notice, Icon, L } from '@hms/ui';
+import { Brand, Button, Field, Notice, L } from '@hms/ui/english';
 import { api, message } from './client';
 import { Captcha } from './captcha';
 export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
@@ -44,27 +45,18 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
   return (
     <main id="main" className="login-shell">
       <div className="login-art">
-        <Brand
-          name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'}
-          href={websiteUrl}
-          sub="Hospital management"
-        />
+        <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} tone="white" />
         <div className="login-message">
           <span className="eyebrow">
             <L en="Secure workforce portal" />
           </span>
           <h1>
-            <L en="Better care starts with a better workflow." />
+            <L en="Connected teams. Better care." />
           </h1>
           <p>
             <L en="Sign in with your hospital-issued account. Access is determined by your assigned role and branch." />
           </p>
-          <div className="glass-tile">
-            <Icon name="shield" size={30} />
-            <span>
-              <L en="Private and permission-controlled workspace" />
-            </span>
-          </div>
+          <LoginVisual />
         </div>
         <small>
           <L en="For authorized hospital personnel only" />
@@ -78,13 +70,22 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
             void submit();
           }}
         >
-          <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
+          <div className="mobile-login-brand">
+            <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
+          </div>
+          <span className="eyebrow">Secure staff sign-in</span>
           <h2>{factor ? 'Verify your identity' : 'Welcome back.'}</h2>
+          <p>
+            {factor
+              ? 'Enter the code from your authenticator app to continue.'
+              : 'Use your hospital-issued account to access your workspace.'}
+          </p>
           {!factor ? (
             <>
               <Field label="Work email">
                 <input
                   type="email"
+                  placeholder="you@hospital.org"
                   autoComplete="username"
                   required
                   value={email}
@@ -94,6 +95,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
               <Field label="Password">
                 <input
                   type="password"
+                  placeholder="Enter your password"
                   autoComplete="current-password"
                   required
                   value={password}

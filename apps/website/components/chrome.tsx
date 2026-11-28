@@ -29,9 +29,9 @@ export function WebsiteHeader() {
               <L en="Request callback" />
             </a>{' '}
             ·{' '}
-            <LanguageLink href={`${portalUrl}/login`}>
+            <a href={`${portalUrl}/login`}>
               <Icon name="lock" size={13} /> <L en="Staff login" />
-            </LanguageLink>
+            </a>
           </span>
         </div>
       </div>
@@ -60,9 +60,9 @@ export function WebsiteHeader() {
                     <L en={label} />
                   </a>
                 ))}
-                <LanguageLink href={`${portalUrl}/login`}>
+                <a href={`${portalUrl}/login`}>
                   <L en="Staff login" />
-                </LanguageLink>
+                </a>
                 <LanguageLink href={`${portalUrl}/manage-booking`}>
                   <L en="Manage booking" />
                 </LanguageLink>
@@ -81,10 +81,7 @@ export function WebsiteFooter() {
       <div className="site-container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Brand
-              name={publicLive ? hospitalName : undefined}
-              sub={publicLive ? 'Patient services' : 'A hospital website demo'}
-            />
+            <Brand name={publicLive ? hospitalName : undefined} tagline />
             <p>
               {publicLive
                 ? hospitalAddress || 'Contact reception for information.'
@@ -145,7 +142,7 @@ export function WebsiteFooter() {
         </div>
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} {publicLive ? hospitalName : 'Aarogya Care • Demo'}
+            © {new Date().getFullYear()} {publicLive ? hospitalName : 'RM Hospital • Preview'}
           </span>
           <span>
             {publicLive

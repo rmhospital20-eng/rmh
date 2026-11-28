@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { Brand, Button, Field, Notice, Badge, Icon, L } from '@hms/ui';
+import { Brand, brand, Button, Field, Notice, Badge, Icon, L } from '@hms/ui';
 import { api, localDay, when, rupees, human, message } from './client';
 import { PatientTimeline, PrescriptionRegister, CancellationPolicySettings } from './patient-history';
 import { v2 } from './v2-client';
@@ -173,7 +173,7 @@ function PrintPrescription({ rx, demo = false }: { rx: Rx; demo?: boolean }) {
       <span className="eyebrow">
         {demo ? 'Fictional sample · not for medical use' : 'Clinical record · clinician attestation'}
       </span>
-      <h2>{process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Aarogya Care'}</h2>
+      <h2>{brand.shortName}</h2>
       <p>
         Prescription · version {rx.version} · {rx.id}
       </p>
@@ -250,7 +250,7 @@ export function InvoiceButton({ id, demo = false }: { id: string; demo?: boolean
       {a.feedback}
       {invoice && (
         <div className="ops-print">
-          <h2>{process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Aarogya Care'}</h2>
+          <h2>{brand.shortName}</h2>
           <p>
             {demo ? 'Sample invoice' : 'Invoice'} · {invoice.number}
           </p>
@@ -1011,7 +1011,7 @@ function Reports({ demo }: { demo: boolean }) {
                 <progress
                   value={v.completed}
                   max={Math.max(1, v.visits)}
-                  style={{ width: '100%', accentColor: '#096b66' }}
+                  style={{ width: '100%', accentColor: '#017478' }}
                 />
               </div>
             ))}

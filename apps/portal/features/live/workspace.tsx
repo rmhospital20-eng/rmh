@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui';
+import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui/english';
 import { api, localDay, when, rupees, human, message } from './client';
 import type { StaffContext } from '../../lib/server/supabase';
 import { MoveAppointment, InvoiceButton } from './extended';

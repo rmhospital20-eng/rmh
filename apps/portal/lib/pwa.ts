@@ -6,6 +6,6 @@ export const pwaRoles = ['doctor', 'staff', 'admin'] as const;
 export const isPwaRole = (role: string) => (pwaRoles as readonly string[]).includes(role);
 export const pwaMetadata: Metadata = {
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'HMS' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'RM HMS' },
+  icons: { apple: '/branding/pwa/apple-touch-icon.png' },
 };

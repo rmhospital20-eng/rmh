@@ -1,5 +1,5 @@
 'use client';
-import { L } from '@hms/ui';
+import { Brand, Icon, L } from '@hms/ui/english';
 import { useEffect, useState } from 'react';
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 export function PortalPWA() {
@@ -40,8 +40,13 @@ export function PortalPWA() {
   }, []);
   return (
     <>
-      <div className="pwa-strip">
-        <span>
+      <header className="pwa-strip">
+        <div className="portal-brand-lockup">
+          <Brand href="/login" />
+          <span className="portal-product-name">Hospital workspace</span>
+        </div>
+        <span className="portal-connection">
+          <Icon name={offline ? 'alert' : 'shield'} size={15} />
           <L
             en={
               offline
@@ -52,21 +57,23 @@ export function PortalPWA() {
             }
           />
         </span>
-        {!standalone && (
-          <button
-            type="button"
-            onClick={async () => {
-              if (prompt) {
-                await prompt.prompt();
-                await prompt.userChoice;
-                setPrompt(null);
-              } else setHelp((v) => !v);
-            }}
-          >
-            Install app
-          </button>
-        )}
-      </div>
+        <div className="pwa-strip-actions">
+          {!standalone && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (prompt) {
+                  await prompt.prompt();
+                  await prompt.userChoice;
+                  setPrompt(null);
+                } else setHelp((v) => !v);
+              }}
+            >
+              Install app
+            </button>
+          )}
+        </div>
+      </header>
       {help && (
         <div className="pwa-help" role="status">
           <strong>Install on your device</strong>

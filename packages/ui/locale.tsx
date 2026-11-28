@@ -1,5 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+const FixedLanguage = createContext<Language | null>(null);
+export function EnglishScope({ children }: { children: React.ReactNode }) {
+  return <FixedLanguage.Provider value="en">{children}</FixedLanguage.Provider>;
+}
 export type Language = 'en' | 'hi';
 // Only reviewed static UI phrases. Never translate names, diagnoses, medication or notes automatically.
 const hindi: Record<string, string> = {
@@ -351,8 +355,10 @@ function readLanguage(): Language {
   }
 }
 export function useLanguage() {
+  const fixed = useContext(FixedLanguage);
   const [language, setLanguage] = useState<Language>('en');
   useEffect(() => {
+    if (fixed) return;
     const sync = () => {
       const value = readLanguage();
       try {
@@ -370,8 +376,8 @@ export function useLanguage() {
       window.removeEventListener(eventName, sync);
       window.removeEventListener('storage', sync);
     };
-  }, []);
-  return language;
+  }, [fixed]);
+  return fixed || language;
 }
 export function changeLanguage(language: Language) {
   volatileLanguage = language;
@@ -430,6 +436,7 @@ export function LanguageLink({
   className?: string;
 }) {
   const language = useLanguage();
+  const fixed = useContext(FixedLanguage);
   let target = href;
   try {
     const url = new URL(
@@ -447,7 +454,10 @@ export function LanguageLink({
           return false;
         }
       });
-    if (href.startsWith('/') || known) {
+    const workforce = /^\/(?:login|forgot-password|reset-password|doctor|staff|admin)(?:\/|$)/.test(
+      url.pathname,
+    );
+    if (!fixed && !workforce && (href.startsWith('/') || known)) {
       url.searchParams.set('lang', language);
       target = href.startsWith('/') ? url.pathname + url.search + url.hash : url.toString();
     }

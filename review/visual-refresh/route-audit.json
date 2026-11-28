@@ -1,0 +1,562 @@
+[
+  {
+    "width": 1440,
+    "path": "/doctor",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/appointments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/patients",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/consultations",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/prescriptions",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/schedule",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/settings",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/care",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/opd",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/leave",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/doctor/history",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/appointments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/patients",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/queue",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/billing",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/payments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/settings",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/opd",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/patient-edit",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/inquiries",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/analytics",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/staff/prescription-register",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/appointments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/doctors",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/staff",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/roles",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/finance",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/reports",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/content",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/audit",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/settings",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/team-management",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/leave",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/analytics",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/communications",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/inquiries",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/opd",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 1440,
+    "path": "/admin/cancellation-policy",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/appointments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/patients",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/consultations",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/prescriptions",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/schedule",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/settings",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/care",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/opd",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/leave",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/doctor/history",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/appointments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/patients",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/queue",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/billing",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/payments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/settings",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/opd",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/patient-edit",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/inquiries",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/analytics",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/staff/prescription-register",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/appointments",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/doctors",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/staff",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/roles",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/finance",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/reports",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/content",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/audit",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/settings",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/team-management",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/leave",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/analytics",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/communications",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/inquiries",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/opd",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  },
+  {
+    "width": 390,
+    "path": "/admin/cancellation-policy",
+    "status": 200,
+    "overflow": false,
+    "hasHindi": false
+  }
+]

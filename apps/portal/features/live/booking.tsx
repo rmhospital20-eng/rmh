@@ -51,7 +51,7 @@ async function checkout(id: string, onUpdate: () => Promise<void>, onError: (m: 
       currency: order.currency,
       name: 'Hospital appointment',
       description: 'Consultation fee',
-      theme: { color: '#096b66' },
+      theme: { color: '#017478' },
       handler: async (r: CheckoutResult) => {
         try {
           await api('payments/verify', {
