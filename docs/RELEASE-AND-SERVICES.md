@@ -37,6 +37,9 @@ Branch protection (GitHub rulesets, manual): on `staging` and `main` require a p
 
 ### Promoting staging to production
 
+> **Pre-launch checklist (before final staging sign-off & production promotion):**
+> - Remove `HMS_PUBLIC_SHOWCASE` from `hms-website-stg` and remove `HMS_STAGING_DEMO` (set `HMS_DEMO_MODE=false`) on `hms-portal-stg` so live Supabase auth and **TOTP authenticator (`aal2` MFA)** are verified end-to-end before launch. The database (`hms_private.staff_permission`, `hms_private.staff_session_ok`, `hms_staff_context`) still enforces `aal2` in live mode.
+
 1. Everything you want to ship is merged to `staging`, deployed, tested and signed off on the staging URLs. Run the **Post-deploy smoke** workflow against staging.
 2. If the range contains database migrations: back up production, apply them to the **production Supabase** in order, run `supabase/tests/verify_*.sql`.
 3. Actions > **Promote staging to production** > Run workflow (`sha` empty = current head of staging; tick `migrations_applied` if step 2 applied). It refuses unless:
