@@ -18,9 +18,10 @@ const localBackendConfigured = (() => {
   }
 })();
 export const demoPublic =
-  process.env.NODE_ENV !== 'production' &&
-  (process.env.HMS_DEMO_MODE === 'true' ||
-    (!localBackendConfigured && process.env.HMS_PUBLIC_SHOWCASE !== 'false'));
+  process.env.HMS_PUBLIC_SHOWCASE === 'true' ||
+  (process.env.NODE_ENV !== 'production' &&
+    (process.env.HMS_DEMO_MODE === 'true' ||
+      (!localBackendConfigured && process.env.HMS_PUBLIC_SHOWCASE !== 'false')));
 export const publicLive = !demoPublic;
 export const hospitalName = 'Rajneesh Memorial Hospital';
 export const hospitalDescription =

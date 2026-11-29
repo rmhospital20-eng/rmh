@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { publicSettings, canIndex } from '../lib/live';
+import { publicSettings, canIndex, demoPublic } from '../lib/live';
 import { ImageGuard } from '@hms/ui/image-guard';
 import { hospitalName, hospitalDescription } from '../lib/live';
 import { WhatsAppContact } from '../components/whatsapp';
@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const language = (await headers()).get('x-hms-language') === 'hi' ? 'hi-IN' : 'en-IN';
   const settings = await publicSettings();
-  const launchBlocked = process.env.NODE_ENV === 'production' && !settings.launchReady;
+  const launchBlocked = !demoPublic && process.env.NODE_ENV === 'production' && !settings.launchReady;
   return (
     <html lang={language}>
       <body>
