@@ -2,6 +2,8 @@ import { LoginVisual } from '../../components/login-visual';
 import { LiveLogin } from '../../features/live/login';
 import { Brand, Icon, Notice } from '@hms/ui';
 import { demoEnabled, websiteUrl } from '../../lib/config';
+
+export const dynamic = 'force-dynamic';
 const roles = [
   {
     role: 'doctor',

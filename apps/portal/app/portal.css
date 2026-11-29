@@ -1996,7 +1996,9 @@ body {
 .captcha-wrap {
   max-width: 100%;
   overflow: auto;
-  min-height: 65px;
+}
+.captcha-wrap:empty {
+  display: none;
 }
 .setup-secret {
   display: block;
