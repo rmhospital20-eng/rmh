@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-const portal = 'http://localhost:3001';
+const portal = `http://localhost:${process.env.HMS_E2E_PORTAL_PORT ?? '3001'}`;
 const pwaPages = ['/login', '/doctor', '/staff/appointments', '/admin'];
 const plainPages = [
   '/book',

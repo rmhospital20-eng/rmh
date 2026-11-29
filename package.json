@@ -18,7 +18,10 @@
     "test:security": "node --experimental-strip-types --test tests/security-static.test.cjs",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:db:setup": "node tests/db/setup.cjs",
+    "test:db": "node tests/db/setup.cjs && node tests/db/run-suites.cjs",
+    "test:db:defects": "node tests/db/setup.cjs && node tests/db/run-defects.cjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

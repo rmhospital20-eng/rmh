@@ -1,5 +1,7 @@
-export function WhatsAppContact() {
-  const phone = (process.env.NEXT_PUBLIC_HOSPITAL_WHATSAPP || '').replace(/^\+/, '');
+import { publicSettings } from '../lib/live';
+export async function WhatsAppContact() {
+  const settings = await publicSettings();
+  const phone = (settings.whatsapp || '').replace(/^\+/, '');
   const valid = /^[1-9]\d{7,14}$/.test(phone);
   return (
     <a

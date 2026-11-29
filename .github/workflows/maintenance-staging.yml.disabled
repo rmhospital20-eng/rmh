@@ -1,0 +1,46 @@
+# PREPARED, NOT ACTIVE. The `.disabled` suffix keeps GitHub from loading this file.
+# To activate for STAGING only (owner action, after the Phase 0 review):
+#   1. rename to maintenance-staging.yml and merge to the default branch of the repository that owns staging;
+#   2. create a GitHub Environment named `staging` holding ONLY staging values (secrets below);
+#   3. set repository variable HMS_STAGING_SCHEDULER_ENABLED=true;
+#   4. make sure NO other scheduler (Vercel Cron, another workflow) targets the same environment.
+# Production uses Vercel Cron instead (see docs/audits/2026-11-28-phase-0/SCHEDULER-DESIGN.md). Never point this
+# workflow at production.
+name: HMS staging maintenance
+on:
+  schedule:
+    - cron: '*/10 * * * *' # best effort: GitHub may delay or skip scheduled runs under load
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time per environment; a run that is still going is never cancelled by the next tick.
+concurrency:
+  group: hms-staging-maintenance
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    if: vars.HMS_STAGING_SCHEDULER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    steps:
+      - name: Call the authenticated maintenance endpoint
+        env:
+          PORTAL_URL: ${{ secrets.STAGING_PORTAL_URL }} # https://... staging portal origin
+          CRON_SECRET: ${{ secrets.STAGING_CRON_SECRET }} # at least 32 characters, staging only
+          PRODUCTION_PORTAL_URL: ${{ vars.PRODUCTION_PORTAL_URL }} # optional guard
+        run: |
+          set -euo pipefail
+          case "$PORTAL_URL" in https://*) ;; *) echo "STAGING_PORTAL_URL must be https"; exit 1;; esac
+          if [ -n "${PRODUCTION_PORTAL_URL:-}" ] && [ "$PORTAL_URL" = "$PRODUCTION_PORTAL_URL" ]; then
+            echo "Refusing: target equals the production portal"; exit 1
+          fi
+          status=$(curl -sS -o result.json -w '%{http_code}' --max-time 70 --retry 2 --retry-delay 5 \
+            -H "Authorization: Bearer ${CRON_SECRET}" "${PORTAL_URL%/}/api/internal/maintenance" || true)
+          echo "maintenance HTTP ${status}" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Result carries counts only (see route); it is safe to show.
+          cat result.json >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          [ "$status" = "200" ]

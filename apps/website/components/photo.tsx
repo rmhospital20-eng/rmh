@@ -1,3 +1,4 @@
+import { L } from '@hms/ui';
 import Image from 'next/image';
 import { photos, type PhotoKey } from '../lib/photos';
 
@@ -25,7 +26,11 @@ export function Photo({
         priority={priority}
         style={{ objectFit: 'cover', objectPosition: photo.position }}
       />
-      {caption && <span className="photo-caption">AI-generated · Illustrative</span>}
+      {caption && (
+        <span className="photo-caption">
+          <L en={'AI-generated · Illustrative'} />
+        </span>
+      )}
     </div>
   );
 }

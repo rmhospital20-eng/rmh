@@ -1,16 +1,17 @@
 import { test, expect } from '@playwright/test';
-const portal = 'http://localhost:3001';
+const portal = `http://localhost:${process.env.HMS_E2E_PORTAL_PORT ?? '3001'}`;
 test('public homepage and doctor directory', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Care that feels closer to home.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your care. One clear next step.' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
   await page.goto('/doctors');
-  await expect(page.getByRole('heading', { name: 'Our doctors' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find a doctor' })).toBeVisible();
   await page.getByRole('link', { name: 'View profile' }).first().click();
   await expect(page.getByRole('heading', { name: 'Dr. Ananya Sharma', exact: true })).toBeVisible();
 });
 test('booking validates, selects slot, completes simulated payment', async ({ page }) => {
   await page.goto(`${portal}/book`);
+  await expect(page.locator('.date-btn').first()).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Choose an available date' })).toBeVisible();
   await page.locator('.date-btn').first().click();

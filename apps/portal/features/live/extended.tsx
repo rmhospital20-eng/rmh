@@ -1,4 +1,17 @@
 'use client';
+import { HospitalStructure } from './structure';
+import { FamilyBookingGrants } from './family-grants';
+import { PatientNotifications } from './patient-notifications';
+import { PatientOverview } from './patient-overview';
+import { ClinicalLetters } from './clinical-documents';
+import {
+  PolicyManagement,
+  HospitalPublicSettings,
+  DoctorManagement,
+  DisplayCredentials,
+  IntegrationStatus,
+  RecordsCustodian,
+} from './product';
 import { useEffect, useState, useRef } from 'react';
 import { Brand, brand, Button, Field, Notice, Badge, Icon, L } from '@hms/ui';
 import { api, localDay, when, rupees, human, message } from './client';
@@ -7,6 +20,10 @@ import { v2 } from './v2-client';
 import type { StaffContext } from '../../lib/server/supabase';
 import type { Role } from '@hms/types';
 import { extendedNav } from '../../lib/extended-nav';
+import { ConsultationDesk, RxLifecycle, RxStatusBadge } from './consultation';
+import { OpdBoard, ReceptionDesk, ReviewDesk, ScheduleAdmin } from './opd';
+import { BillingDesk, MyBills } from './billing';
+import { DocumentsDesk, PrivacyCenter, PrivacyAdmin, NotificationCenter, ReportsCenter } from './ops3';
 type Item = { medicine: string; dose: string; frequency: string; duration: string; instructions: string };
 type Rx = {
   id: string;
@@ -20,6 +37,12 @@ type Rx = {
   followUp: string | null;
   released: boolean;
   items: Item[];
+  // lifecycle (Phase 1C): only an issued prescription is 'current'
+  current?: boolean;
+  statusReason?: string | null;
+  statusChangedAt?: string | null;
+  supersededBy?: string | null;
+  replacesId?: string | null;
 };
 type Visit = {
   reference: string;
@@ -174,6 +197,22 @@ function PrintPrescription({ rx, demo = false }: { rx: Rx; demo?: boolean }) {
         {demo ? 'Fictional sample · not for medical use' : 'Clinical record · clinician attestation'}
       </span>
       <h2>{brand.shortName}</h2>
+      {rx.status === 'void' && (
+        <Notice tone="warning">
+          <L
+            en="WITHDRAWN: this prescription is no longer valid. Do not dispense."
+            hi="वापस लिया गया: यह पर्चा अब मान्य नहीं है। दवा न दें।"
+          />
+        </Notice>
+      )}
+      {rx.status === 'superseded' && (
+        <Notice tone="warning">
+          <L
+            en="REPLACED: a newer prescription has been issued. This one is not current."
+            hi="बदला गया: नया पर्चा जारी हो चुका है। यह वर्तमान नहीं है।"
+          />
+        </Notice>
+      )}
       <p>
         Prescription · version {rx.version} · {rx.id}
       </p>
@@ -185,10 +224,18 @@ function PrintPrescription({ rx, demo = false }: { rx: Rx; demo?: boolean }) {
       <table>
         <thead>
           <tr>
-            <th>Medicine</th>
-            <th>Dose</th>
-            <th>Frequency</th>
-            <th>Duration</th>
+            <th>
+              <L en={'Medicine'} />
+            </th>
+            <th>
+              <L en={'Dose'} />
+            </th>
+            <th>
+              <L en={'Frequency'} />
+            </th>
+            <th>
+              <L en={'Duration'} />
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -207,12 +254,17 @@ function PrintPrescription({ rx, demo = false }: { rx: Rx; demo?: boolean }) {
       </table>
       <p>Follow-up: {rx.followUp || 'Not scheduled'}</p>
       <p className="ops-muted">
-        Authenticated clinician attestation; not a certified digital signature. Follow the hospital's approved
-        signing and issuance procedure.
+        <L
+          en={
+            "Authenticated clinician attestation; not a certified digital signature. Follow the hospital's approved signing and issuance procedure."
+          }
+        />
       </p>
-      <Button variant="secondary" onClick={() => window.print()}>
-        Print / save as PDF
-      </Button>
+      {(rx.status === 'signed' || rx.status === undefined) && (
+        <Button variant="secondary" onClick={() => window.print()}>
+          <L en={'Print / save as PDF'} />
+        </Button>
+      )}
     </div>
   );
 }
@@ -260,9 +312,15 @@ export function InvoiceButton({ id, demo = false }: { id: string; demo?: boolean
           <table>
             <thead>
               <tr>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Amount</th>
+                <th>
+                  <L en={'Item'} />
+                </th>
+                <th>
+                  <L en={'Qty'} />
+                </th>
+                <th>
+                  <L en={'Amount'} />
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -277,7 +335,7 @@ export function InvoiceButton({ id, demo = false }: { id: string; demo?: boolean
           </table>
           <h3>Total: {rupees(invoice.totalPaise)}</h3>
           <Button variant="secondary" onClick={() => window.print()}>
-            Print / save as PDF
+            <L en={'Print / save as PDF'} />
           </Button>
         </div>
       )}
@@ -331,11 +389,13 @@ export function MoveAppointment({
               }, 'Available times loaded.')
             }
           >
-            Find times
+            <L en={'Find times'} />
           </Button>
           <Field label="Same doctor, new time">
             <select value={slot} onChange={(e) => setSlot(e.target.value)}>
-              <option value="">Select time</option>
+              <option value="">
+                <L en={'Select time'} />
+              </option>
               {slots.map((s) => (
                 <option key={s.id} value={s.id}>
                   {when(s.startsAt)}
@@ -361,7 +421,7 @@ export function MoveAppointment({
               )
             }
           >
-            Confirm new time
+            <L en={'Confirm new time'} />
           </Button>
           {a.feedback}
         </div>
@@ -407,7 +467,11 @@ function Documents({
   return (
     <Panel title="Medical documents">
       <p>
-        Private, access-controlled patient documents. PDF, PNG or JPG, up to 4 MB; malware screening required.
+        <L
+          en={
+            'Private, access-controlled patient documents. PDF, PNG or JPG, up to 4 MB; malware screening required.'
+          }
+        />
       </p>
       {err && <Notice tone="warning">{err}</Notice>}
       {docs.map((d) => (
@@ -426,7 +490,7 @@ function Documents({
               })
             }
           >
-            Download securely
+            <L en={'Download securely'} />
           </Button>
         </div>
       ))}
@@ -472,7 +536,7 @@ function Documents({
             document to patient
           </label>
           <Button type="submit" disabled={!file || a.busy}>
-            Scan and upload
+            <L en={'Scan and upload'} />
           </Button>
         </form>
       )}
@@ -492,8 +556,32 @@ function CarePanel({ demo }: { demo: boolean }) {
     [release, setRelease] = useState(false),
     [attest, setAttest] = useState(false),
     [printed, setPrinted] = useState<Rx | null>(null),
+    [draftReady, setDraftReady] = useState(false),
+    [draftNote, setDraftNote] = useState(''),
+    [draftConflict, setDraftConflict] = useState(false),
+    [hasDraft, setHasDraft] = useState(false),
     [err, setErr] = useState('');
   const a = useAction();
+  // Draft prescriptions live on the server (never shown to the patient, never printable as valid): they survive a refresh or
+  // sign-out, and a second window cannot silently overwrite them because every save names the version it started from.
+  const draftVersion = useRef(0),
+    drafting = useRef(false);
+  type DraftState = {
+    exists: boolean;
+    version: number;
+    items: Item[];
+    followUp: string | null;
+    release: boolean;
+  };
+  const applyDraft = (d: DraftState) => {
+    draftVersion.current = d.version;
+    setHasDraft(d.exists);
+    if (d.exists) {
+      setItems(d.items.length ? d.items : [blank()]);
+      setFollow(d.followUp || '');
+      setRelease(d.release);
+    }
+  };
   const load = async () => {
     if (!demo && id) setCare(await v2('care?id=' + id));
   };
@@ -507,22 +595,67 @@ function CarePanel({ demo }: { demo: boolean }) {
     setPrinted(null);
     setItems([blank()]);
     setAttest(false);
+    setDraftReady(false);
+    setDraftNote('');
+    setDraftConflict(false);
+    draftVersion.current = 0;
+    setHasDraft(false);
     if (!demo) {
       setCare(null);
       void load().catch((e) => setErr(message(e)));
+      if (id)
+        v2<DraftState>('rxdraft?id=' + id)
+          .then((d) => {
+            applyDraft(d);
+            if (d.exists) setDraftNote('Saved draft restored.');
+          })
+          .catch(() => undefined)
+          .finally(() => setDraftReady(true));
     }
   }, [id, demo]);
   const editable = care?.status === 'in_consultation';
+  useEffect(() => {
+    if (demo || !id || !draftReady || !editable || draftConflict) return;
+    if (!items.some((x) => x.medicine.trim()) && draftVersion.current === 0) return;
+    const t = setTimeout(() => {
+      if (drafting.current) return;
+      drafting.current = true;
+      v2<{ ok: boolean; version?: number; conflict?: boolean }>('rxdraft/save', {
+        id,
+        items,
+        followUp: follow || null,
+        release,
+        baseVersion: draftVersion.current,
+      })
+        .then((r) => {
+          if (r.ok) {
+            draftVersion.current = r.version || draftVersion.current;
+            setHasDraft(true);
+            setDraftNote('Draft saved at ' + new Date().toLocaleTimeString());
+          } else if (r.conflict) setDraftConflict(true);
+        })
+        .catch((e) => setDraftNote('Draft not saved: ' + message(e)))
+        .finally(() => {
+          drafting.current = false;
+        });
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [items, follow, release, id, draftReady, editable, draftConflict, demo]);
   return (
     <>
       <Panel title="Patient care workspace">
         <p>
-          Open an assigned active or completed consultation. Only the treating clinician can issue
-          prescriptions.
+          <L
+            en={
+              'Open an assigned active or completed consultation. Only the treating clinician can issue prescriptions.'
+            }
+          />
         </p>
         <Field label="Consultation">
           <select value={id} onChange={(e) => setId(e.target.value)}>
-            <option value="">Choose visit</option>
+            <option value="">
+              <L en={'Choose visit'} />
+            </option>
             {apts.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.patient} · {x.reference}
@@ -542,6 +675,7 @@ function CarePanel({ demo }: { demo: boolean }) {
       </Panel>
       {care && (
         <>
+          {!demo && <ConsultationDesk key={id} id={id} onChanged={load} />}
           <div className="ops-grid">
             <Panel title="History & allergies">
               {care.history.map((h, i) => (
@@ -590,7 +724,7 @@ function CarePanel({ demo }: { demo: boolean }) {
                     />
                   </Field>
                   <Button type="submit" disabled={a.busy || !detail.trim()}>
-                    Add record
+                    <L en={'Add record'} />
                   </Button>
                 </form>
               )}
@@ -646,7 +780,7 @@ function CarePanel({ demo }: { demo: boolean }) {
                   }, 'Vitals recorded.')
                 }
               >
-                Save vitals
+                <L en={'Save vitals'} />
               </Button>
             </Panel>
           </div>
@@ -675,8 +809,11 @@ function CarePanel({ demo }: { demo: boolean }) {
             {editable && (
               <>
                 <Notice>
-                  Review each medication. This workflow records clinician attestation, not a certified digital
-                  signature.
+                  <L
+                    en={
+                      'Review each medication. This workflow records clinician attestation, not a certified digital signature.'
+                    }
+                  />
                 </Notice>
                 {items.map((r, i) => (
                   <div className="ops-item stack" key={i}>
@@ -697,7 +834,7 @@ function CarePanel({ demo }: { demo: boolean }) {
                         variant="secondary"
                         onClick={() => setItems((v) => v.filter((_, j) => i !== j))}
                       >
-                        Remove item
+                        <L en={'Remove item'} />
                       </Button>
                     )}
                   </div>
@@ -707,7 +844,7 @@ function CarePanel({ demo }: { demo: boolean }) {
                   disabled={items.length >= 25}
                   onClick={() => setItems((v) => [...v, blank()])}
                 >
-                  Add medicine
+                  <L en={'Add medicine'} />
                 </Button>
                 <Field label="Follow-up date">
                   <input
@@ -721,6 +858,53 @@ function CarePanel({ demo }: { demo: boolean }) {
                   <input type="checkbox" checked={release} onChange={(e) => setRelease(e.target.checked)} />{' '}
                   Release to verified patient portal
                 </label>
+                {!demo && (
+                  <div aria-live="polite">
+                    {draftConflict ? (
+                      <Notice tone="warning">
+                        This draft was changed in another window or session. Load the saved version before you
+                        continue; your unsaved edits here will be replaced.{' '}
+                        <Button
+                          variant="secondary"
+                          onClick={() =>
+                            void a.run(async () => {
+                              applyDraft(await v2<DraftState>('rxdraft?id=' + id));
+                              setDraftConflict(false);
+                              setDraftNote('Saved version loaded.');
+                            })
+                          }
+                        >
+                          <L en={'Load saved version'} />
+                        </Button>
+                      </Notice>
+                    ) : (
+                      draftNote && (
+                        <p className="muted">
+                          {draftNote} Drafts are private to you and are not valid prescriptions.
+                        </p>
+                      )
+                    )}
+                    {hasDraft && !draftConflict && (
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          void a.run(async () => {
+                            if (!confirm('Discard this saved draft?')) return;
+                            await v2('rxdraft/discard', { id });
+                            draftVersion.current = 0;
+                            setHasDraft(false);
+                            setItems([blank()]);
+                            setFollow('');
+                            setRelease(false);
+                            setDraftNote('Draft discarded.');
+                          })
+                        }
+                      >
+                        <L en={'Discard draft'} />
+                      </Button>
+                    )}
+                  </div>
+                )}
                 <label className="check-field">
                   <input type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> I
                   have reviewed the complete prescription and authorize issuance.
@@ -757,72 +941,46 @@ function CarePanel({ demo }: { demo: boolean }) {
                       else await load();
                       setItems([blank()]);
                       setAttest(false);
+                      draftVersion.current = 0;
+                      setHasDraft(false);
+                      setDraftNote('');
                     }, 'Prescription recorded.')
                   }
                 >
-                  Attest & issue
+                  <L en={'Attest & issue'} />
                 </Button>
               </>
             )}
             {care.prescriptions.map((rx) => (
-              <div className="ops-item live-card-head" key={rx.id}>
-                <span>
-                  Version {rx.version} · {human(rx.status)}
-                </span>
-                <Button variant="secondary" onClick={() => setPrinted(rx)}>
-                  View printable copy
-                </Button>
+              <div className="ops-item stack" key={rx.id}>
+                <div className="live-card-head">
+                  <span>
+                    <L en="Version" hi="संस्करण" /> {rx.version} ·{' '}
+                    <RxStatusBadge rx={rx} all={care.prescriptions} />
+                  </span>
+                  <Button variant="secondary" onClick={() => setPrinted(rx)}>
+                    <L en={'View printable copy'} />
+                  </Button>
+                </div>
+                {rx.statusReason && (
+                  <p className="ops-muted">
+                    <L en="Reason" hi="कारण" />: {rx.statusReason}
+                  </p>
+                )}
+                {!demo && <RxLifecycle rx={rx} onChanged={load} />}
               </div>
             ))}
             {printed && <PrintPrescription rx={printed} demo={demo} />}
           </Panel>
-          <Documents appointment={id} demo={demo} />
+          {demo ? (
+            <Documents appointment={id} demo={demo} />
+          ) : (
+            <DocumentsDesk appointmentId={id} editable={editable} />
+          )}
         </>
       )}
       {a.feedback}
     </>
-  );
-}
-function QueuePanel({ demo }: { demo: boolean }) {
-  const [date, setDate] = useState(localDay),
-    [rows, setRows] = useState<
-      { id: string; token: number; patient: string; doctor: string; status: string; checked_in_at: string }[]
-    >([]);
-  const a = useAction();
-  const refresh = async () =>
-    setRows(
-      demo
-        ? sampleApts.map((x, i) => ({ ...x, token: i + 1, checked_in_at: now }))
-        : await v2('queue?date=' + date),
-    );
-  useEffect(() => {
-    void a.run(refresh);
-  }, [date, demo]);
-  return (
-    <Panel title="OPD queue">
-      <p>
-        Tokens are allocated automatically at check-in. Use the appointment screen for clinical status
-        transitions.
-      </p>
-      <Field label="Queue date">
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      </Field>
-      <Button variant="secondary" onClick={() => void a.run(refresh)}>
-        Refresh queue
-      </Button>
-      <div className="ops-grid">
-        {rows.map((r) => (
-          <div key={r.id} className="ops-item">
-            <span className="eyebrow">Token {String(r.token).padStart(3, '0')}</span>
-            <h3>{r.patient}</h3>
-            <p>{r.doctor}</p>
-            <Badge tone="teal">{human(r.status)}</Badge>
-          </div>
-        ))}
-      </div>
-      {!rows.length && <Notice>No tokens for this date.</Notice>}
-      {a.feedback}
-    </Panel>
   );
 }
 function Leaves({ demo }: { demo: boolean }) {
@@ -857,8 +1015,11 @@ function Leaves({ demo }: { demo: boolean }) {
   return (
     <Panel title="Doctor leave calendar">
       <Notice>
-        Times are in IST. Existing confirmed or held appointments must be moved or cancelled before leave is
-        added.
+        <L
+          en={
+            'Times are in IST. Existing confirmed or held appointments must be moved or cancelled before leave is added.'
+          }
+        />
       </Notice>
       <form
         className="stack"
@@ -889,7 +1050,9 @@ function Leaves({ demo }: { demo: boolean }) {
       >
         <Field label="Doctor">
           <select required value={doctor} onChange={(e) => setDoctor(e.target.value)}>
-            <option value="">Choose doctor</option>
+            <option value="">
+              <L en={'Choose doctor'} />
+            </option>
             {data.doctors.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -906,7 +1069,7 @@ function Leaves({ demo }: { demo: boolean }) {
           </Field>
         </div>
         <Button type="submit" disabled={a.busy || !doctor || !start || !end || start >= end}>
-          Block availability
+          <L en={'Block availability'} />
         </Button>
       </form>
       {data.leaves.map((l) => (
@@ -982,7 +1145,7 @@ function Reports({ demo }: { demo: boolean }) {
           </Field>
         </div>
         <Button disabled={a.busy || from > to} onClick={() => void a.run(load)}>
-          Apply date range
+          <L en={'Apply date range'} />
         </Button>
         {a.feedback}
       </Panel>
@@ -1016,7 +1179,7 @@ function Reports({ demo }: { demo: boolean }) {
               </div>
             ))}
             <Button variant="secondary" onClick={exportCSV}>
-              Export visits CSV
+              <L en={'Export visits CSV'} />
             </Button>
           </Panel>
           <Panel title="Collections by method">
@@ -1029,8 +1192,11 @@ function Reports({ demo }: { demo: boolean }) {
               </div>
             ))}
             <Notice>
-              Gross captured amounts are not bank settlements or accounting revenue. Refunds grouped by
-              request date; reconcile with gateway statements.
+              <L
+                en={
+                  'Gross captured amounts are not bank settlements or accounting revenue. Refunds grouped by request date; reconcile with gateway statements.'
+                }
+              />
             </Notice>
           </Panel>
         </>
@@ -1038,7 +1204,236 @@ function Reports({ demo }: { demo: boolean }) {
     </>
   );
 }
-const roles = ['doctor', 'receptionist', 'billing', 'nurse', 'content_manager', 'super_admin'];
+type OnboardingRow = {
+  id: string;
+  membershipId: string;
+  name: string;
+  state: 'invited' | 'identity_verified' | 'confirmed' | 'active' | 'suspended';
+  source: string;
+  plannedRole: string | null;
+  invitedBy: string | null;
+  inviteExpiresAt: string | null;
+  verifiedBy: string | null;
+};
+// Administrator side of the approved onboarding workflow. Every step is authorised and state-checked in the database;
+// this panel only presents the queue. The confirmation code is shown once, to the verifier, and is never stored in the page state beyond that.
+function Onboarding() {
+  const [rows, setRows] = useState<OnboardingRow[]>([]),
+    [issued, setIssued] = useState<{ name: string; code: string } | null>(null),
+    [method, setMethod] = useState<'in_person' | 'second_channel'>('in_person'),
+    [note, setNote] = useState(''),
+    [loadError, setLoadError] = useState(''),
+    // A sensitive action that failed for a stale authenticator check: kept so it can be retried after an inline re-check.
+    [pending, setPending] = useState<null | (() => Promise<void>)>(null),
+    [totp, setTotp] = useState('');
+  const a = useAction();
+  const load = async () => setRows(await v2<OnboardingRow[]>('team/onboarding'));
+  useEffect(() => {
+    let live = true;
+    v2<OnboardingRow[]>('team/onboarding')
+      .then((r) => live && setRows(r))
+      .catch((e) => {
+        if (!live) return;
+        // A stale authenticator check on first load asks for a code here too (the retry then reloads the list).
+        if ((e as { code?: string }).code === 'STEP_UP_REQUIRED') {
+          setPending(() => async () => {});
+          setLoadError('Enter your current authenticator code below to load this list.');
+        } else setLoadError(message(e));
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const codeOf = (e: unknown) => (e as { code?: string }).code;
+  // Runs a sensitive action; on STEP_UP_REQUIRED it asks for a fresh authenticator code here instead of failing.
+  const guarded = (task: () => Promise<void>, success = '') =>
+    a.run(async () => {
+      try {
+        await task();
+      } catch (e) {
+        if (codeOf(e) === 'STEP_UP_REQUIRED') {
+          setPending(() => task);
+          throw new Error('Enter your current authenticator code below to continue.');
+        }
+        throw e;
+      }
+    }, success);
+  // A routine removal that would leave too few administrators can be repeated as an emergency suspension, after a confirmation.
+  const withEmergency = async (call: (emergency: boolean) => Promise<unknown>) => {
+    try {
+      await call(false);
+    } catch (e) {
+      if (
+        codeOf(e) === 'LAST_ADMIN_PROTECTED' &&
+        window.confirm(
+          'This would leave fewer than two administrators. Is this a suspected compromise that needs an emergency suspension?',
+        )
+      ) {
+        await call(true);
+      } else throw e;
+    }
+  };
+  return (
+    <Panel title="Staff onboarding and access">
+      <Notice>
+        <L
+          en={
+            'New staff get no access until a second administrator verifies their identity, the person enters the one-time code you give them in person, and an administrator (not the one who invited them) approves. Sensitive actions need an authenticator check within the last 10 minutes; sign in again if you are asked.'
+          }
+        />
+      </Notice>
+      {loadError && (
+        <div className="form-error" role="alert">
+          {loadError}
+        </div>
+      )}
+      {pending && (
+        <div className="ops-item stack">
+          <Field label="Authenticator code (6 digits) to confirm it is you">
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={totp}
+              onChange={(e) => setTotp(e.target.value.replace(/D/g, ''))}
+            />
+          </Field>
+          <Button
+            disabled={a.busy || totp.length !== 6}
+            onClick={() =>
+              void a.run(async () => {
+                const f = await api<{ factorId: string }>('auth/mfa', {});
+                await api('auth/mfa-verify', { factorId: f.factorId, code: totp });
+                setTotp('');
+                const retry = pending;
+                setPending(null);
+                setLoadError('');
+                await retry();
+                await load();
+              }, 'Verified. The action was completed.')
+            }
+          >
+            <L en={'Verify and continue'} />
+          </Button>
+        </div>
+      )}
+      {issued && (
+        <Notice>
+          Confirmation code for {issued.name}: <code className="setup-secret">{issued.code}</code>. Give it to
+          them in person or over a separate verified channel now; it is shown only once and expires in 15
+          minutes.
+        </Notice>
+      )}
+      <Field label="How you verified the person">
+        <select value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
+          <option value="in_person">
+            <L en={'In person, against hospital ID'} />
+          </option>
+          <option value="second_channel">
+            <L en={'Second verified channel'} />
+          </option>
+        </select>
+      </Field>
+      <Field label="Verification note (no ID numbers)">
+        <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+      {rows.map((r) => (
+        <div className="ops-item stack" key={r.id}>
+          <strong>{r.name}</strong>
+          <span>
+            {human(r.state)}
+            {r.plannedRole ? ` · planned role: ${human(r.plannedRole)}` : ''}
+            {r.invitedBy ? ` · invited by ${r.invitedBy}` : ''}
+          </span>
+          {r.state === 'invited' && (
+            <Button
+              disabled={a.busy || note.trim().length < 3}
+              onClick={() =>
+                void guarded(async () => {
+                  const res = await v2<{ ok: boolean; code: string }>('team/onboarding/verify', {
+                    id: r.id,
+                    method,
+                    note,
+                  });
+                  setIssued({ name: r.name, code: res.code });
+                  setNote('');
+                  await load();
+                })
+              }
+            >
+              <L en={'Verify identity and issue code'} />
+            </Button>
+          )}
+          {r.state === 'identity_verified' && (
+            <span>
+              <L en={'Waiting for them to enter the code.'} />
+            </span>
+          )}
+          {r.state === 'confirmed' && (
+            <Button
+              disabled={a.busy}
+              onClick={() =>
+                void guarded(async () => {
+                  await v2('team/onboarding/approve', { id: r.id });
+                  await load();
+                }, 'Access approved.')
+              }
+            >
+              <L en={'Approve access'} />
+            </Button>
+          )}
+          {(r.state === 'active' || r.state === 'confirmed') && (
+            <Button
+              variant="secondary"
+              disabled={a.busy}
+              onClick={() =>
+                void guarded(async () => {
+                  const reason = window.prompt('Reason for deactivating this person (recorded):');
+                  if (!reason || reason.trim().length < 3) return;
+                  await withEmergency((emergency) =>
+                    v2('team/deactivate', { member: r.membershipId, reason, emergency }),
+                  );
+                  await load();
+                }, 'Deactivated. Their access stops on the next request.')
+              }
+            >
+              <L en={'Deactivate'} />
+            </Button>
+          )}
+          {r.state !== 'invited' && r.state !== 'identity_verified' && (
+            <Button
+              variant="secondary"
+              disabled={a.busy}
+              onClick={() =>
+                void guarded(async () => {
+                  const reason = window.prompt(
+                    'Reason for resetting this person’s authenticator (lost device, suspected misuse):',
+                  );
+                  if (!reason || reason.trim().length < 3) return;
+                  if (
+                    !window.confirm(
+                      'This removes their authenticator and sessions and restarts verification. Continue?',
+                    )
+                  )
+                    return;
+                  await withEmergency((emergency) =>
+                    v2('team/reonboard', { member: r.membershipId, reason, emergency }),
+                  );
+                  await load();
+                }, 'Authenticator reset. Verification must be completed again.')
+              }
+            >
+              <L en={'Reset authenticator'} />
+            </Button>
+          )}
+        </div>
+      ))}
+      {a.feedback}
+    </Panel>
+  );
+}
+// 'nurse' is intentionally not offered: the nurse workflow is deferred and the database refuses new nurse assignments.
+const roles = ['doctor', 'receptionist', 'billing', 'content_manager', 'super_admin'];
 function Team({ demo }: { demo: boolean }) {
   const [rows, setRows] = useState<
       { id: string; name: string; active: boolean; self: boolean; roles: string[] }[]
@@ -1046,6 +1441,7 @@ function Team({ demo }: { demo: boolean }) {
     [name, setName] = useState(''),
     [email, setEmail] = useState(''),
     [role, setRole] = useState('receptionist');
+  const [onboardingVersion, setOnboardingVersion] = useState(0);
   const a = useAction();
   const load = async () =>
     setRows(
@@ -1067,10 +1463,14 @@ function Team({ demo }: { demo: boolean }) {
   }, [demo]);
   return (
     <>
+      {!demo && <Onboarding key={onboardingVersion} />}
       <Panel title="Invite a staff member">
         <Notice>
-          Invitations are for non-clinical staff. Doctor registration and profile verification remain
-          administrator-provisioned.
+          <L
+            en={
+              'Invitations are for non-clinical staff. Doctor registration and profile verification remain administrator-provisioned.'
+            }
+          />
         </Notice>
         <form
           className="stack"
@@ -1086,6 +1486,7 @@ function Team({ demo }: { demo: boolean }) {
                 else {
                   await v2('team/invite', { name, email, role });
                   await load();
+                  setOnboardingVersion((v) => v + 1); // the onboarding queue must show the new invitation
                 }
                 setName('');
                 setEmail('');
@@ -1219,8 +1620,11 @@ function Notifications({ demo }: { demo: boolean }) {
   return (
     <Panel title="Notification delivery queue">
       <Notice>
-        Provider acceptance is not confirmed delivery. Failed or ambiguous deliveries need review. No
-        sensitive diagnosis or treatment is included in messages.
+        <L
+          en={
+            'Provider acceptance is not confirmed delivery. Failed or ambiguous deliveries need review. No sensitive diagnosis or treatment is included in messages.'
+          }
+        />
       </Notice>
       <Button variant="secondary" onClick={() => void a.run(load)}>
         <L en="Refresh jobs" />
@@ -1268,7 +1672,11 @@ function Inquiries({ demo }: { demo: boolean }) {
   return (
     <Panel title="Website callback requests">
       <Notice>
-        Only use contact details to respond to the requested inquiry. Do not solicit unrelated marketing.
+        <L
+          en={
+            'Only use contact details to respond to the requested inquiry. Do not solicit unrelated marketing.'
+          }
+        />
       </Notice>
       {rows.map((r) => (
         <div className="ops-item stack" key={r.id}>
@@ -1300,7 +1708,11 @@ function Inquiries({ demo }: { demo: boolean }) {
           )}
         </div>
       ))}
-      {!rows.length && <Notice>No inquiries.</Notice>}
+      {!rows.length && (
+        <Notice>
+          <L en={'No inquiries.'} />
+        </Notice>
+      )}
       {a.feedback}
     </Panel>
   );
@@ -1316,8 +1728,11 @@ function PatientEdit({ demo }: { demo: boolean }) {
   return (
     <Panel title="Patient demographic corrections">
       <Notice>
-        Check the MRN and identity before changing demographics. Contact verification and record merges are
-        intentionally separate.
+        <L
+          en={
+            'Check the MRN and identity before changing demographics. Contact verification and record merges are intentionally separate.'
+          }
+        />
       </Notice>
       <Field label="Search by patient name / MRN">
         <input value={q} onChange={(e) => setQ(e.target.value)} />
@@ -1347,7 +1762,9 @@ function PatientEdit({ demo }: { demo: boolean }) {
             setGender('');
           }}
         >
-          <option value="">Choose record</option>
+          <option value="">
+            <L en={'Choose record'} />
+          </option>
           {rows.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name} · {r.mrn}
@@ -1373,7 +1790,9 @@ function PatientEdit({ demo }: { demo: boolean }) {
           </Field>
           <Field label="Gender (optional)">
             <select value={gender} onChange={(e) => setGender(e.target.value)}>
-              <option value="">Not recorded</option>
+              <option value="">
+                <L en={'Not recorded'} />
+              </option>
               {['female', 'male', 'other', 'not_disclosed'].map((g) => (
                 <option key={g} value={g}>
                   {human(g)}
@@ -1390,8 +1809,88 @@ function PatientEdit({ demo }: { demo: boolean }) {
     </Panel>
   );
 }
-export function ExtendedPanel({ section, demo = false }: { section: string; demo?: boolean }) {
+export function ExtendedPanel({
+  section,
+  demo = false,
+  role = 'staff',
+  permissions = [],
+}: {
+  section: string;
+  demo?: boolean;
+  role?: Role;
+  permissions?: string[];
+}) {
+  // These screens read and change live hospital data, so the fictional preview does not run them.
+  if (
+    demo &&
+    [
+      'opd',
+      'reception',
+      'reviews',
+      'schedule',
+      'billing',
+      'privacy',
+      'notification-center',
+      'operational-reports',
+      'waiting-room',
+    ].includes(section)
+  )
+    return (
+      <Notice>
+        <L en={'This screen needs a live, signed-in environment. The interactive preview does not run it.'} />
+      </Notice>
+    );
   switch (section) {
+    case 'hospital-structure':
+      return <HospitalStructure />;
+    case 'records-custodian':
+      return (
+        <>
+          <RecordsCustodian />
+          <FamilyBookingGrants />
+        </>
+      );
+    case 'policies':
+      return <PolicyManagement permissions={permissions} />;
+    case 'hospital-public':
+      return <HospitalPublicSettings permissions={permissions} />;
+    case 'doctors':
+      return <DoctorManagement />;
+    case 'display-credentials':
+      return <DisplayCredentials />;
+    case 'integration-status':
+      return <IntegrationStatus />;
+    case 'reception':
+      return <ReceptionDesk />;
+    case 'billing':
+      return <BillingDesk role={role === 'admin' ? 'admin' : 'staff'} />;
+    case 'privacy':
+      return <PrivacyAdmin />;
+    case 'notification-center':
+      return <NotificationCenter />;
+    case 'operational-reports':
+      return <ReportsCenter role={role === 'admin' ? 'admin' : role === 'doctor' ? 'doctor' : 'staff'} />;
+    case 'waiting-room':
+      return (
+        <section className="surface ops-panel stack">
+          <h2>
+            <L en="Waiting-room display" />
+          </h2>
+          <p>
+            <L en="A full-screen board for the waiting area. It shows only token numbers, the doctor or room and the queue state: no names, MRNs or medical information. Pair it using a separate, revocable display credential." />
+          </p>
+          <Button href="/display">
+            <L en={'Open the display'} />
+          </Button>
+          <Button href={`/${role}/display-credentials`} variant="secondary">
+            <L en={'Manage display access'} />
+          </Button>
+        </section>
+      );
+    case 'reviews':
+      return <ReviewDesk />;
+    case 'schedule':
+      return <ScheduleAdmin />;
     case 'history':
       return <PatientTimeline demo={demo} />;
     case 'prescription-register':
@@ -1401,7 +1900,7 @@ export function ExtendedPanel({ section, demo = false }: { section: string; demo
     case 'care':
       return <CarePanel demo={demo} />;
     case 'opd':
-      return <QueuePanel demo={demo} />;
+      return <OpdBoard role={role === 'doctor' || role === 'admin' ? role : 'staff'} />;
     case 'leave':
       return <Leaves demo={demo} />;
     case 'analytics':
@@ -1415,7 +1914,11 @@ export function ExtendedPanel({ section, demo = false }: { section: string; demo
     case 'patient-edit':
       return <PatientEdit demo={demo} />;
     default:
-      return <Notice>Module unavailable.</Notice>;
+      return (
+        <Notice>
+          <L en={'Module unavailable.'} />
+        </Notice>
+      );
   }
 }
 export function ExtendedWorkspace({
@@ -1453,9 +1956,15 @@ export function ExtendedWorkspace({
             </a>
           ))}
         </nav>
-        <a href="/login">
-          <L en="Return to sign in" />
-        </a>
+        <Button
+          variant="secondary"
+          onClick={async () => {
+            await api('auth/logout', {});
+            window.location.replace('/login');
+          }}
+        >
+          Sign out
+        </Button>
       </aside>
       <main id="main" className="live-main">
         <header className="live-card-head">
@@ -1469,9 +1978,11 @@ export function ExtendedWorkspace({
           <Badge tone="teal">{demo ? 'Demo' : 'MFA verified'}</Badge>
         </header>
         {nav.some((n) => n.id === section) ? (
-          <ExtendedPanel section={section} demo={demo} />
+          <ExtendedPanel section={section} demo={demo} role={role} permissions={context?.permissions} />
         ) : (
-          <Notice tone="warning">Access not permitted.</Notice>
+          <Notice tone="warning">
+            <L en={'Access not permitted.'} />
+          </Notice>
         )}
       </main>
     </div>
@@ -1481,6 +1992,15 @@ export function PatientRecords({ demo = false }: { demo?: boolean }) {
   const [records, setRecords] = useState<{
       profile: { name: string; mrn: string; birthDate: string | null } | null;
       prescriptions: Rx[];
+      notices?: {
+        id: string;
+        kind: string;
+        createdAt: string;
+        acknowledgedAt: string | null;
+        prescriptionVersion: number;
+        replacementVersion: number | null;
+        doctor: string | null;
+      }[];
       invoices: {
         invoice_number: string;
         reference: string;
@@ -1527,17 +2047,72 @@ export function PatientRecords({ demo = false }: { demo?: boolean }) {
       <h1>
         <L en="My health records" />
       </h1>
-      {demo && <Notice>Fictional records for preview.</Notice>}
+      {demo && (
+        <Notice>
+          <L en={'Fictional records for preview.'} />
+        </Notice>
+      )}
       {a.feedback}
       {records && !records.profile ? (
-        <Notice>Verify your phone and book a visit before using patient records.</Notice>
+        <Notice>
+          <L en={'Verify your phone and book a visit before using patient records.'} />
+        </Notice>
       ) : (
         records && (
           <>
+            {!!records.notices?.length && (
+              <section className="surface ops-panel stack" aria-label="Prescription corrections">
+                <h2>
+                  <L en="Prescription corrections" />
+                </h2>
+                <p>
+                  <L en="Your doctor has corrected a prescription. Do not follow a prescription that is shown as withdrawn or replaced." />
+                </p>
+                {records.notices.map((n) => (
+                  <div key={n.id} className="ops-item">
+                    <Badge tone={n.acknowledgedAt ? 'green' : 'amber'}>
+                      {n.kind === 'prescription_replaced' ? 'Replaced' : 'Withdrawn'}
+                    </Badge>
+                    <p>
+                      {n.kind === 'prescription_replaced'
+                        ? `Prescription version ${n.prescriptionVersion} was replaced by version ${n.replacementVersion ?? ''}.`
+                        : `Prescription version ${n.prescriptionVersion} was withdrawn.`}{' '}
+                      {n.doctor ? `Doctor: ${n.doctor}. ` : ''}
+                      {when(n.createdAt)}
+                    </p>
+                    {!n.acknowledgedAt && (
+                      <Button
+                        variant="secondary"
+                        disabled={a.busy}
+                        onClick={() =>
+                          void a.run(async () => {
+                            if (!demo) await v2('patient/notice/ack', { id: n.id });
+                            setRecords(
+                              (r) =>
+                                r && {
+                                  ...r,
+                                  notices: r.notices?.map((x) =>
+                                    x.id === n.id ? { ...x, acknowledgedAt: new Date().toISOString() } : x,
+                                  ),
+                                },
+                            );
+                          }, 'Thank you. The correction is marked as read.')
+                        }
+                      >
+                        <L en="I have read this" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </section>
+            )}
+            {!demo && <PatientOverview />}
             <Panel title="My profile">
               <h3>{records.profile?.name}</h3>
               <p>{records.profile?.mrn}</p>
-              <p>Request identity corrections through hospital reception.</p>
+              <p>
+                <L en={'Request identity corrections through hospital reception.'} />
+              </p>
               <Button href="/my-bookings">
                 <L en="View appointments" />
               </Button>
@@ -1546,7 +2121,7 @@ export function PatientRecords({ demo = false }: { demo?: boolean }) {
               {records.prescriptions.map((r) => (
                 <div className="ops-item live-card-head" key={r.id}>
                   <span>
-                    {r.doctor} · version {r.version}
+                    {r.doctor} · version {r.version} · <RxStatusBadge rx={r} all={records.prescriptions} />
                   </span>
                   <Button variant="secondary" onClick={() => setRx(r)}>
                     <L en="View prescription" />
@@ -1567,10 +2142,21 @@ export function PatientRecords({ demo = false }: { demo?: boolean }) {
               ))}
             </Panel>
             <Documents patient demo={demo} />
+            {!demo && <MyBills />}
+            {!demo && (
+              <>
+                <PatientNotifications />
+                <ClinicalLetters patient />
+                <PrivacyCenter />
+              </>
+            )}
             <Panel title="Communication preferences">
               <p>
-                Opt in to generic appointment updates. Only verified contact channels are eligible; no
-                marketing consent is implied.
+                <L
+                  en={
+                    'Opt in to generic appointment updates. Only verified contact channels are eligible; no marketing consent is implied.'
+                  }
+                />
               </p>
               {['whatsapp', 'sms', 'email'].map((channel) => (
                 <label key={channel} className="check-field">

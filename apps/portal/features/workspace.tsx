@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, L } from '@hms/ui/english';
+import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, L } from '@hms/ui';
 import {
   doctors,
   articles,

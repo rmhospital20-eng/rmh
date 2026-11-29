@@ -1,0 +1,96 @@
+{
+  "_comment": "Expected state of every reproduction in 07-defect-repro.test.cjs. status 'open': the test MUST fail and its error text MUST contain 'signature'. status 'fixed': the test MUST pass (the behavioural regression lives in the blocking suite named in 'regression'). Any other outcome (unexpected pass, crash, skip, unrelated assertion, missing test) fails the run. Change a status only together with the fix and its evidence in docs/audits/*/07-defect-register.md.",
+  "defects": [
+    {
+      "id": "D-1",
+      "match": "[G16/S-06]",
+      "status": "fixed",
+      "fixedIn": "202611240021_least_privilege_roles.sql",
+      "regression": "11-least-privilege.test.cjs"
+    },
+    {
+      "id": "D-2",
+      "match": "[G03/S-02]",
+      "status": "fixed",
+      "fixedIn": "202611240022_record_immutability.sql",
+      "regression": "12-immutability.test.cjs"
+    },
+    {
+      "id": "D-3",
+      "match": "[G01/CLN-1]",
+      "status": "fixed",
+      "fixedIn": "202611240025_clinical_lifecycle.sql",
+      "regression": "15-clinical-lifecycle.test.cjs"
+    },
+    {
+      "id": "D-4",
+      "match": "[G02/CLN-3]",
+      "status": "fixed",
+      "fixedIn": "202611240025_clinical_lifecycle.sql",
+      "regression": "15-clinical-lifecycle.test.cjs"
+    },
+    {
+      "id": "D-5a",
+      "match": "[G04/S-01] a forbidden call",
+      "status": "fixed",
+      "fixedIn": "202611240023_audit_integrity_and_denials.sql",
+      "regression": "13-audit-integrity.test.cjs"
+    },
+    {
+      "id": "D-5b",
+      "match": "[G04/S-01] audit rows are tamper-evident",
+      "status": "fixed",
+      "fixedIn": "202611240023_audit_integrity_and_denials.sql",
+      "regression": "13-audit-integrity.test.cjs"
+    },
+    {
+      "id": "D-6",
+      "match": "[G08/PAT-1]",
+      "status": "fixed",
+      "fixedIn": "202611240026_patient_identity_and_clinical_gaps.sql",
+      "regression": "16-opd-operations.test.cjs"
+    },
+    {
+      "id": "D-7",
+      "match": "[G08/PAT-2]",
+      "status": "fixed",
+      "fixedIn": "202611240026_patient_identity_and_clinical_gaps.sql",
+      "regression": "16-opd-operations.test.cjs"
+    },
+    {
+      "id": "D-9",
+      "match": "[G06/APT-2]",
+      "status": "fixed",
+      "fixedIn": "202611240026_patient_identity_and_clinical_gaps.sql",
+      "regression": "16-opd-operations.test.cjs"
+    },
+    {
+      "id": "D-10",
+      "match": "[G07]",
+      "status": "fixed",
+      "fixedIn": "202611240027_opd_queue_walkins_scheduling.sql",
+      "regression": "16-opd-operations.test.cjs"
+    },
+    {
+      "id": "D-8",
+      "match": "[G14/FIN-4]",
+      "status": "fixed",
+      "fixedIn": "202611240029_finance_ledger.sql",
+      "regression": "17-finance.test.cjs"
+    },
+    {
+      "id": "D-11",
+      "match": "[G15/S-04]",
+      "status": "fixed",
+      "fixedIn": "202611240019_staff_onboarding.sql",
+      "regression": "09-staff-onboarding.test.cjs"
+    },
+    {
+      "id": "D-12",
+      "match": "[G11/FIN-2]",
+      "status": "fixed",
+      "fixedIn": "202611240029_finance_ledger.sql",
+      "regression": "17-finance.test.cjs"
+    }
+  ]
+}

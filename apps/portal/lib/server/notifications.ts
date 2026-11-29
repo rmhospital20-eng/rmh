@@ -11,6 +11,8 @@ type Job = {
 const texts: Record<string, string> = {
   payment_received: 'A payment was received. Sign in to view your receipt.',
   refund_processed: 'A refund was processed. Sign in or contact reception for details.',
+  prescription_corrected:
+    'A prescription from your visit has been corrected. Sign in to the hospital portal to see the current one.',
   record_available: 'A document is available in your patient portal. Sign in securely.',
   appointment_confirmed: 'Your appointment has been confirmed. Sign in to the hospital portal for details.',
   appointment_changed: 'Your appointment details have changed. Sign in to the hospital portal for details.',
@@ -18,6 +20,10 @@ const texts: Record<string, string> = {
     'Your appointment has been cancelled. Sign in to the hospital portal or contact reception.',
   reminder_24h: 'You have an upcoming appointment. Sign in to the hospital portal for details.',
   reminder_1h: 'You have an upcoming appointment. Sign in to the hospital portal for details.',
+  refund_initiated: 'A refund has been started. Sign in to the hospital portal for details.',
+  refund_failed: 'A refund could not be completed. Contact reception if you have questions.',
+  followup_reminder:
+    'You have a follow-up due tomorrow. Sign in to the hospital portal or contact reception.',
 };
 function channels() {
   const c: string[] = [];
@@ -41,7 +47,12 @@ function channels() {
   return c;
 }
 async function deliver(j: Job) {
-  const msg = texts[j.template];
+  // The wording comes from the hospital's templates in the patient's own language; the built-in text is only a fallback.
+  const custom = await rpc<{ subject: string; body: string } | null>(serviceClient(), 'hms_v6_job_text', {
+    p_job: j.id,
+  }).catch(() => null);
+  const msg = custom?.body || texts[j.template];
+  const subject = custom?.subject || 'Hospital appointment update';
   if (!msg) throw new Error('Unknown template');
   let response: Response;
   if (j.channel === 'email') {
@@ -55,7 +66,7 @@ async function deliver(j: Job) {
       body: JSON.stringify({
         from: env('HMS_FROM_EMAIL'),
         to: [j.recipient],
-        subject: 'Hospital appointment update',
+        subject,
         text: msg,
       }),
       signal: AbortSignal.timeout(8000),

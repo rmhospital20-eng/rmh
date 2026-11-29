@@ -18,8 +18,8 @@ export function PolicyExplanation({ policy }: { policy: CancellationPolicy }) {
       </p>
       <small>
         <L
-          en="Normal online refunds usually take 5–7 working days after initiation, depending on the bank/payment method."
-          hi="सामान्य ऑनलाइन धनवापसी शुरू होने के बाद आम तौर पर 5–7 कार्य दिवस लगते हैं; समय बैंक और भुगतान के तरीके पर निर्भर करता है।"
+          en="Online refunds go back to the original payment method. The estimated time is shown before you confirm. It is an estimate, not a guarantee."
+          hi="ऑनलाइन धनवापसी मूल भुगतान माध्यम में जाती है। अनुमानित समय पुष्टि से पहले दिखाया जाता है; यह केवल अनुमान है, गारंटी नहीं।"
         />
       </small>
     </div>
@@ -49,6 +49,16 @@ const demoQuote: CancellationQuote = {
   feePaise: 5000,
   freeHours: 24,
 };
+function RefundEta({ info: _info }: { info?: CancellationQuote['refundInfo'] }) {
+  const lang = useLanguage();
+  return (
+    <>
+      {lang === 'hi'
+        ? 'अस्पताल की समीक्षा और मंज़ूरी के बाद रेज़रपे प्रक्रिया का अनुमान 3–5 कार्यदिवस है। इसके बाद बैंक में जमा होने में अतिरिक्त 5–7 कार्यदिवस लग सकते हैं। बैंक और भुगतान तरीके पर निर्भर; गारंटी नहीं।'
+        : 'Hospital review and approval comes first. Razorpay normal processing is estimated at 3–5 working days after initiation, followed by a further 5–7 working days for bank credit. Bank and payment method dependent; not guaranteed.'}
+    </>
+  );
+}
 function MoneyBreakdown({ q }: { q: CancellationQuote }) {
   return (
     <dl className="cancel-money">
@@ -183,10 +193,8 @@ export function CancelBookingButton({
           </p>
           {(result.refundPaise || 0) > 0 && (
             <p className="text-sm">
-              <L
-                en="Normal refunds are estimated at 5–7 working days after initiation. A requested refund is not yet processed."
-                hi="धनवापसी शुरू होने के बाद सामान्यतः 5–7 कार्य दिवस लगते हैं। अनुरोधित धनवापसी अभी पूरी नहीं हुई है।"
-              />
+              <RefundEta info={result.refundInfo} />{' '}
+              <L en="A requested refund is not yet processed." hi="अनुरोधित धनवापसी अभी पूरी नहीं हुई है।" />
             </p>
           )}
           {!demo && (
@@ -226,10 +234,7 @@ export function CancelBookingButton({
               <MoneyBreakdown q={quote} />
               {(quote.refundPaise || 0) > 0 && (
                 <Notice tone="warning">
-                  <L
-                    en="Refund to the original payment method: usually 5–7 working days after initiation. Bank processing time may vary."
-                    hi="धनवापसी मूल भुगतान माध्यम में होगी: शुरू होने के बाद सामान्यतः 5–7 कार्य दिवस। बैंक के अनुसार समय बदल सकता है।"
-                  />
+                  <RefundEta info={quote.refundInfo} />
                 </Notice>
               )}
               <p className="text-sm">
@@ -259,7 +264,7 @@ export function CancelBookingButton({
                 />
               </Notice>
               <Button variant="secondary" onClick={() => setOpen(false)}>
-                Close
+                <L en={'Close'} />
               </Button>
             </>
           )}
@@ -386,7 +391,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
                       })
                     }
                   >
-                    Send verification code
+                    <L en={'Send verification code'} />
                   </Button>
                 </>
               ) : (
@@ -409,7 +414,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
                       })
                     }
                   >
-                    Verify code
+                    <L en={'Verify code'} />
                   </Button>
                   <Button
                     variant="secondary"
@@ -419,7 +424,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
                       setCode('');
                     }}
                   >
-                    Change number / resend
+                    <L en={'Change number / resend'} />
                   </Button>
                 </>
               )}
@@ -551,10 +556,10 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
         )}
         <div className="live-actions">
           <Button href="/book" variant="secondary">
-            Book a visit
+            <L en={'Book a visit'} />
           </Button>
           <Button href="/my-bookings" variant="secondary">
-            My appointments
+            <L en={'My appointments'} />
           </Button>
         </div>
       </main>

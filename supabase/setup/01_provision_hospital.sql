@@ -34,3 +34,6 @@ END $$;
 COMMIT;
 -- Verify each staff user's role. Then sign in with MFA, configure actual schedule/fee,
 -- publish the verified doctor, generate slots, and enable booking from Admin Settings.
+
+-- REQUIRED NEXT (migration 019 and later): staff have NO access until their onboarding is approved. Run
+-- supabase/setup/02_attest_staff.sql (owner-run) for the first administrators, then onboard the rest through the portal.

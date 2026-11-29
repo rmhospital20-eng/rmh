@@ -1,6 +1,6 @@
 import { LoginVisual } from '../../components/login-visual';
 import { LiveLogin } from '../../features/live/login';
-import { Brand, Icon, Notice } from '@hms/ui/english';
+import { Brand, Icon, Notice } from '@hms/ui';
 import { demoEnabled, websiteUrl } from '../../lib/config';
 const roles = [
   {

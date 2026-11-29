@@ -1,9 +1,10 @@
 'use client';
+import { BookingSummary } from '../components/booking-summary';
 import * as React from 'react';
 import { doctors } from '@hms/types';
 import { Brand, Button, Icon, Badge, Notice, Avatar, Field, L } from '@hms/ui';
 import { dateKey, formatINR, isDemoName } from '@hms/validation';
-const steps = ['Doctor & time', 'Demo details', 'Review & payment', 'Confirmation'];
+const steps = ['Doctor & time', 'Patient details', 'Review & payment', 'Confirmation'];
 const slots = [
   '09:00 AM',
   '09:30 AM',
@@ -116,12 +117,12 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
               <L en="Book your visit" />
             </h1>
             <p>
-              <L en="A guided preview of the online appointment experience." />
+              <L
+                en="Choose your doctor, select a time and review your visit."
+                hi="चिकित्सक और समय चुनकर मुलाकात की समीक्षा करें।"
+              />
             </p>
           </div>
-          <Notice tone="warning">
-            <L en="Preview only. No real appointments, patient details or charges are created." />
-          </Notice>
           <ol className="booking-steps" aria-label="Booking progress">
             {steps.map((label, i) => (
               <li
@@ -143,7 +144,7 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
                   en={
                     [
                       'Choose your doctor & appointment',
-                      'Confirm sample patient details',
+                      'Patient details',
                       'Review your booking',
                       'Your demo booking is complete',
                     ][s.step]
@@ -154,8 +155,8 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
                 <L
                   en={
                     [
-                      'Select a doctor and one of the sample available slots.',
-                      'Use the fictional patient profile below; do not enter personal information.',
+                      'Choose a doctor and a convenient appointment time.',
+                      'Check the sample patient details below.',
                       'Check the selected appointment and choose a simulated payment method.',
                       'Nothing has been scheduled or charged in the real world.',
                     ][s.step]
@@ -164,10 +165,29 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
               </p>
               {s.step === 0 && (
                 <>
-                  <h3 className="field-heading">
+                  <h3 className="field-heading doctor-choice-heading">
                     <L en="Select doctor" />
                   </h3>
-                  <div className="booking-doctors">
+                  <div className="mobile-booking-doctor">
+                    <Field label="Select doctor">
+                      <select
+                        value={s.doctor}
+                        onChange={(e) =>
+                          this.setState({ doctor: e.target.value, day: '', time: '', error: '' })
+                        }
+                      >
+                        {doctors.map((x) => (
+                          <option key={x.slug} value={x.slug}>
+                            {x.name}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <p>
+                      {d.specialty} · {formatINR(d.fee)}
+                    </p>
+                  </div>
+                  <div className="booking-doctors desktop-booking-doctors">
                     {doctors.map((x) => (
                       <button
                         type="button"
@@ -227,9 +247,6 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
                       <L en="Select a date to see sample time slots." />
                     </div>
                   )}
-                  <p className="text-sm muted" style={{ marginTop: 9 }}>
-                    Unavailable slots are disabled in the preview.
-                  </p>
                 </>
               )}
               {s.step === 1 && (
@@ -390,58 +407,58 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
                       <L en="Cancel" />
                     </a>
                   )}
-                  <Button onClick={this.next}>
-                    {s.step === 2 ? 'Confirm demo booking' : 'Continue'} <Icon name="arrow" size={17} />
-                  </Button>
+                  <Button onClick={this.next}>{s.step === 2 ? 'Confirm demo booking' : 'Continue'}</Button>
                 </div>
               )}
             </section>
             <aside className="surface booking-summary">
-              <div className="summary-heading">
-                <Icon name="calendar" />
-                <h3>
-                  <L en="Appointment summary" />
-                </h3>
-              </div>
-              <div className="summary-doctor">
-                <Avatar initials={d.initials} color={d.color} size="lg" />
-                <div>
-                  <strong>{d.name}</strong>
-                  <p>{d.specialty}</p>
+              <BookingSummary total={formatINR(d.fee)}>
+                <div className="summary-heading">
+                  <Icon name="calendar" />
+                  <h3>
+                    <L en="Appointment summary" />
+                  </h3>
                 </div>
-              </div>
-              <div className="review-row">
-                <span>
-                  <L en="Date" />
-                </span>
-                <strong>
-                  {selectedDate
-                    ? `${selectedDate.dayNum} ${selectedDate.month}, ${selectedDate.day}`
-                    : 'Not selected'}
-                </strong>
-              </div>
-              <div className="review-row">
-                <span>
-                  <L en="Time" />
-                </span>
-                <strong>{s.time || 'Not selected'}</strong>
-              </div>
-              <div className="review-row">
-                <span>
-                  <L en="Consultation fee" />
-                </span>
-                <strong>{formatINR(d.fee)}</strong>
-              </div>
-              <div className="summary-total">
-                <span>
-                  <L en="Sample total" />
-                </span>
-                <strong>{formatINR(d.fee)}</strong>
-              </div>
-              <div className="summary-trust">
-                <Icon name="shield" size={17} />
-                <L en="No sensitive data or live payments." />
-              </div>
+                <div className="summary-doctor">
+                  <Avatar initials={d.initials} color={d.color} size="lg" />
+                  <div>
+                    <strong>{d.name}</strong>
+                    <p>{d.specialty}</p>
+                  </div>
+                </div>
+                <div className="review-row">
+                  <span>
+                    <L en="Date" />
+                  </span>
+                  <strong>
+                    {selectedDate
+                      ? `${selectedDate.dayNum} ${selectedDate.month}, ${selectedDate.day}`
+                      : 'Not selected'}
+                  </strong>
+                </div>
+                <div className="review-row">
+                  <span>
+                    <L en="Time" />
+                  </span>
+                  <strong>{s.time || 'Not selected'}</strong>
+                </div>
+                <div className="review-row">
+                  <span>
+                    <L en="Consultation fee" />
+                  </span>
+                  <strong>{formatINR(d.fee)}</strong>
+                </div>
+                <div className="summary-total">
+                  <span>
+                    <L en="Total payable" hi="कुल देय राशि" />
+                  </span>
+                  <strong>{formatINR(d.fee)}</strong>
+                </div>
+                <div className="summary-trust">
+                  <Icon name="shield" size={17} />
+                  <L en="No sensitive data or live payments." />
+                </div>
+              </BookingSummary>
             </aside>
           </div>
         </main>

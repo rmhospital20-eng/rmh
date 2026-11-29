@@ -5,14 +5,23 @@ import { cookies } from 'next/headers';
 export function env(name: string) {
   const value = process.env[name];
   if (!value) throw new Error('CONFIGURATION_REQUIRED');
+  if (
+    name === 'NEXT_PUBLIC_SUPABASE_URL' &&
+    process.env.NODE_ENV !== 'production' &&
+    !['localhost', '127.0.0.1', '[::1]'].includes(new URL(value).hostname)
+  )
+    throw new Error('CONFIGURATION_REQUIRED');
   return value;
 }
 export function scope() {
   return { p_slug: env('HMS_ORGANIZATION_SLUG'), p_branch: env('HMS_BRANCH_CODE') };
 }
-export async function sessionClient() {
+// A correlation label sent with every database call of one request (x-request-id). The database keeps it as an UNTRUSTED
+// label next to values it derives itself (session, transaction, actor); it is never used to authorise anything.
+export async function sessionClient(requestId?: string) {
   const store = await cookies();
   return createServerClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), {
+    ...(requestId ? { global: { headers: { 'x-request-id': requestId } } } : {}),
     cookies: {
       getAll: () => store.getAll(),
       setAll: (values) => {
@@ -44,6 +53,16 @@ export async function rpc<T = unknown>(
 ): Promise<T> {
   const { data, error } = await client.rpc(name, args);
   if (error) throw new Error(error.message);
+  // Fail-safe: database functions that commit their own denial answer HTTP 403 through PostgREST's response.status. If a
+  // platform ever ignored that status, the denial would arrive as a normal 200; never let it be mistaken for data.
+  if (
+    data &&
+    typeof data === 'object' &&
+    !Array.isArray(data) &&
+    (data as { code?: unknown }).code === '42501' &&
+    (data as { message?: unknown }).message === 'FORBIDDEN'
+  )
+    throw new Error('FORBIDDEN');
   return data as T;
 }
 export async function currentUser(client: Awaited<ReturnType<typeof sessionClient>>) {

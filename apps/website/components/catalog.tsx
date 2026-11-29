@@ -31,7 +31,9 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
           </span>
           <strong>
             ₹{doctor.fee}
-            <small> / visit</small>
+            <small>
+              <L en={'/ visit'} />
+            </small>
           </strong>
         </div>
         <div className="doctor-actions">

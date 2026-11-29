@@ -1,8 +1,6 @@
-import { Icon, L } from '@hms/ui';
-import { Photo } from './photo';
-import { photoForPage } from '../lib/photos';
-
-export function PageHero({
+import { L } from '@hms/ui';
+import { ApprovedMedia } from './approved-media';
+export async function PageHero({
   title,
   description,
   parts = [],
@@ -13,28 +11,47 @@ export function PageHero({
   parts?: string[];
   eyebrow?: string;
 }) {
+  const photo =
+    parts.length === 1
+      ? parts[0] === 'about'
+        ? 'reception'
+        : parts[0] === 'facilities'
+          ? 'consultation'
+          : parts[0] === 'patient-information'
+            ? 'guide'
+            : null
+      : null;
+  const visual = photo
+    ? await ApprovedMedia({ slot: `${parts[0]}-hero`, className: 'inner-hero-photo', priority: true })
+    : null;
   return (
-    <section className={`inner-hero photographic-hero ${parts[0] === 'policies' ? 'compact-hero' : ''}`}>
-      <div className="site-container inner-hero-grid">
-        <div className="inner-hero-copy animate-in">
+    <section className={`inner-hero ${visual ? 'photographic-hero' : ''}`}>
+      <div className={`site-container ${visual ? 'inner-hero-grid' : ''}`}>
+        <div className="inner-hero-copy">
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <a href="/">
               <L en="Home" />
             </a>
-            <Icon name="chevron" size={13} />
-            {parts.length > 1 && parts[0] !== 'policies' && (
+            <span>/</span>
+            {parts.length > 1 && (
               <>
                 <a href={`/${parts[0]}`}>{parts[0].replaceAll('-', ' ')}</a>
-                <Icon name="chevron" size={13} />
+                <span>/</span>
               </>
             )}
             <span>{title}</span>
           </nav>
           <span className="eyebrow">{eyebrow}</span>
-          <h1>{title}</h1>
-          {description && <p>{description}</p>}
+          <h1>
+            <L en={title} />
+          </h1>
+          {description && (
+            <p>
+              <L en={description} />
+            </p>
+          )}
         </div>
-        <Photo name={photoForPage(parts)} className="inner-hero-photo animate-in delay-1" priority />
+        {visual}
       </div>
     </section>
   );

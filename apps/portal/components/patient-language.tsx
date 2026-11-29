@@ -3,12 +3,7 @@ import { usePathname } from 'next/navigation';
 import { LanguageSwitch, L } from '@hms/ui';
 export function PatientLanguageBar() {
   const path = usePathname();
-  if (
-    !['/book', '/manage-booking', '/my-bookings', '/patient'].some(
-      (p) => path === p || path.startsWith(p + '/'),
-    )
-  )
-    return null;
+  if (path === '/display') return null;
   return (
     <div className="portal-language-bar">
       <small>

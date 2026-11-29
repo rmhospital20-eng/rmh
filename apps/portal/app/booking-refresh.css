@@ -1,0 +1,752 @@
+/* Compact booking layouts; no staff workspace or backend business rules are changed here. */
+.booking-page {
+  background: #f5f9fa;
+  min-height: 100vh;
+}
+.booking-page .booking-header {
+  background: white;
+  padding: 0;
+}
+.booking-page .booking-header-inner {
+  width: min(1120px, calc(100% - 40px));
+  min-height: 72px;
+  height: 72px;
+  padding-block: 8px;
+}
+.booking-page .booking-header .brand {
+  max-width: 232px;
+}
+.booking-page .booking-header .back-link {
+  font-size: 14px;
+}
+.booking-page .booking-container {
+  width: min(1120px, calc(100% - 40px));
+  max-width: 1120px;
+  padding-top: 0;
+  padding-bottom: 44px;
+}
+.booking-page .booking-intro {
+  margin: 0;
+  padding: 24px 0 18px;
+}
+.booking-page .booking-intro .eyebrow {
+  font-size: 10px;
+  margin: 0 0 7px;
+}
+.booking-page .booking-intro h1 {
+  font-size: 32px;
+  line-height: 1.16;
+  margin: 0 0 8px;
+  letter-spacing: -0.04em;
+}
+.booking-page .booking-intro p {
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.6;
+  color: #607a87;
+}
+.booking-page .booking-steps {
+  margin: 0 0 20px;
+  padding: 0;
+  gap: 12px;
+}
+.booking-page .booking-steps li {
+  padding: 6px 0;
+  gap: 9px;
+  font-size: 12px;
+}
+.booking-page .booking-steps li > span {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  flex: none;
+}
+.booking-page .booking-steps li strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.booking-page .booking-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+.booking-page .booking-panel {
+  padding: 25px;
+  border: 1px solid #d9e6ea;
+  border-radius: 10px;
+  box-shadow: 0 7px 24px #193c4804;
+}
+.booking-page .booking-panel.stack {
+  gap: 16px;
+}
+.booking-page .booking-panel > h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.booking-page .panel-intro {
+  font-size: 14px;
+  margin: 8px 0 20px;
+  line-height: 1.6;
+  color: #6a808d;
+}
+.booking-page .field-heading {
+  font-size: 14px;
+  margin: 18px 0 10px;
+}
+.booking-page .booking-doctors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mobile-booking-doctor {
+  display: none;
+}
+.mobile-booking-doctor p {
+  margin: 8px 0 0;
+  color: #607a87;
+  font-size: 14px;
+}
+.booking-page .booking-doctor {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 8px;
+  position: relative;
+  padding: 13px 11px;
+  min-height: 98px;
+  border-radius: 7px;
+  text-align: left;
+  align-items: start;
+}
+.booking-page .booking-doctor .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+}
+.booking-page .booking-doctor strong {
+  font-size: 14px;
+  line-height: 1.45;
+  display: block;
+  padding-right: 3px;
+}
+.booking-page .booking-doctor small {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.booking-page .booking-doctor > span:not(.avatar):not(.select-dot) {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 700;
+}
+.booking-page .booking-doctor .select-dot {
+  position: absolute;
+  bottom: 11px;
+  right: 10px;
+  width: 12px;
+  height: 12px;
+  border-width: 1px;
+}
+.booking-page .date-grid {
+  gap: 7px;
+}
+.booking-page .date-btn {
+  min-height: 68px;
+  padding: 8px 5px;
+  border-radius: 6px;
+}
+.booking-page .date-btn strong {
+  font-size: 20px;
+  margin: 3px 0;
+}
+.booking-page .date-btn span {
+  font-size: 11px;
+}
+.booking-page .slot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.booking-page .slot-btn {
+  min-height: 44px;
+  padding: 9px 8px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.booking-page .slot-placeholder {
+  min-height: 65px;
+  padding: 18px;
+  font-size: 14px;
+}
+.booking-page .booking-actions {
+  margin-top: 22px;
+  padding-top: 16px;
+}
+.booking-page .booking-actions .btn,
+.booking-page .booking-step-actions .btn {
+  min-height: 43px;
+  font-size: 14px;
+  padding: 10px 17px;
+}
+.booking-page .booking-panel .field {
+  gap: 7px;
+  margin: 0;
+}
+.booking-page .booking-panel .field > span {
+  font-size: 14px;
+}
+.booking-page .booking-panel .field input,
+.booking-page .booking-panel .field select {
+  min-height: 43px;
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.booking-page .booking-summary {
+  padding: 23px;
+  position: sticky;
+  top: 24px;
+  border: 1px solid #d9e6ea;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.booking-summary-disclosure > summary {
+  display: none;
+}
+.booking-summary-content {
+  display: grid;
+  gap: 14px;
+}
+.booking-page .summary-heading {
+  margin: 0;
+  gap: 9px;
+}
+.booking-page .summary-heading h3,
+.booking-page .booking-summary h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.booking-page .summary-doctor {
+  gap: 12px;
+  margin: 0;
+  padding-block: 8px 14px;
+}
+.booking-page .summary-doctor .avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 15px;
+}
+.booking-page .summary-doctor strong {
+  font-size: 14px;
+}
+.booking-page .summary-doctor p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.booking-page .review-row {
+  padding-block: 10px;
+  font-size: 14px;
+}
+.booking-page .summary-total {
+  padding-top: 15px;
+  margin-top: 0;
+  font-size: 14px;
+}
+.booking-page .summary-total strong {
+  font-size: 21px;
+}
+.booking-page .summary-trust {
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 3px;
+}
+.booking-page .booking-summary-content > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.booking-page .booking-summary .notice {
+  font-size: 11px;
+  line-height: 1.7;
+  padding: 12px;
+}
+.appointment-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.appointment-date-pane,
+.appointment-time-pane {
+  min-width: 0;
+}
+.appointment-time-pane .live-card-head {
+  align-items: center;
+  margin-bottom: 13px;
+  gap: 8px;
+}
+.appointment-time-pane .live-card-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.appointment-time-pane .live-card-head .back-link {
+  font-size: 11px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.appointment-time-pane .slot-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.appointment-time-pane .slot-btn {
+  min-height: 44px;
+  padding: 8px 5px;
+  font-size: 14px;
+}
+.appointment-time-pane .slot-period {
+  margin-bottom: 15px;
+}
+.appointment-time-pane .slot-period legend {
+  font-size: 12px;
+  padding-bottom: 8px;
+}
+.booking-page .appointment-calendar {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.calendar-view-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.calendar-view-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.calendar-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #00777c;
+  cursor: pointer;
+}
+.week-calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 11px;
+}
+.week-calendar-heading strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+.week-calendar-heading button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #d4e3e7;
+  background: #fff;
+  width: 27px;
+  height: 27px;
+  border-radius: 5px;
+  color: #2e6371;
+  cursor: pointer;
+}
+.week-calendar-heading button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.previous-chevron {
+  transform: rotate(180deg);
+}
+.available-date-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.available-date-strip button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 71px;
+  padding: 9px 2px;
+  border: 1px solid #d7e5e8;
+  background: #fff;
+  color: #3f606e;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.available-date-strip button > span:first-child {
+  font-size: 11px;
+}
+.available-date-strip button strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.available-date-strip button.selected {
+  background: #007c80;
+  border-color: #007c80;
+  color: #fff;
+}
+.calendar-availability-note {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #758b96;
+  line-height: 1.6;
+}
+.booking-page .calendar-heading {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.booking-page .calendar-heading strong {
+  order: -1;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+}
+.booking-page .calendar-heading .btn {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 10px;
+}
+.booking-page .calendar-days button {
+  min-height: 40px;
+  font-size: 14px;
+}
+.booking-verification {
+  max-width: 420px;
+  padding-block: 4px;
+}
+.verification-intro {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.verification-intro .icon-tile {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+.verification-intro p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #607c88;
+}
+.booking-local-hint {
+  font-size: 11px;
+  color: #6e818a;
+  line-height: 1.5;
+}
+.booking-privacy-note {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #718690;
+  margin: 0;
+}
+.booking-privacy-note a {
+  color: #007d80;
+  text-decoration: underline;
+}
+.patient-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
+.verified-account {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #137967;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.optional-patient-fields,
+.patient-adult,
+.patient-details-grid .booking-step-actions,
+.family-booking-note {
+  grid-column: 1/-1;
+}
+.optional-patient-fields {
+  border-top: 1px solid #e1eaed;
+  padding-top: 12px;
+}
+.optional-patient-fields summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: #356d7c;
+  font-weight: 600;
+}
+.optional-patient-content {
+  display: grid;
+  gap: 12px;
+  padding-top: 15px;
+}
+.optional-patient-content p,
+.optional-patient-content small,
+.family-booking-note {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #6a808c;
+}
+.optional-patient-content a {
+  font-size: 12px;
+  color: #007b80;
+  font-weight: 600;
+}
+.booking-page .patient-adult {
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+.booking-page .patient-adult input {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  flex: none;
+}
+.booking-step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid #e2ebee;
+}
+@media (max-width: 1000px) {
+  .booking-page .booking-grid {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 18px;
+  }
+  .booking-page .booking-panel {
+    padding: 21px;
+  }
+  .appointment-picker {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .appointment-time-pane .slot-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .booking-page .booking-doctors {
+    gap: 7px;
+  }
+  .booking-page .booking-doctor {
+    grid-template-columns: 1fr;
+    min-height: 130px;
+  }
+  .booking-page .booking-doctor > .avatar {
+    display: none;
+  }
+  .booking-page .booking-doctor > span:not(.select-dot) {
+    grid-column: 1;
+  }
+}
+@media (max-width: 760px) {
+  .booking-page .doctor-choice-heading,
+  .booking-page .desktop-booking-doctors {
+    display: none;
+  }
+  .booking-page .mobile-booking-doctor {
+    display: block;
+    margin-top: 18px;
+  }
+  .booking-page .date-grid {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+  .booking-page .date-grid .date-btn {
+    flex: 0 0 48px;
+    min-width: 48px;
+  }
+  .booking-page .booking-header-inner {
+    width: calc(100% - 32px);
+    height: 64px;
+    min-height: 64px;
+  }
+  .booking-page .booking-header .brand {
+    max-width: 205px;
+  }
+  .booking-page .booking-header .back-link {
+    font-size: 12px;
+  }
+  .booking-page .booking-container {
+    width: calc(100% - 28px);
+  }
+  .booking-page .booking-intro {
+    padding: 19px 0 15px;
+  }
+  .booking-page .booking-intro h1 {
+    font-size: 28px;
+  }
+  .booking-page .booking-intro p {
+    font-size: 12px;
+    max-width: 300px;
+  }
+  .booking-page .booking-steps {
+    gap: 6px;
+    margin-bottom: 15px;
+  }
+  .booking-page .booking-steps li {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .booking-page .booking-steps li strong {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .booking-page .booking-steps li > span {
+    width: 24px;
+    height: 24px;
+  }
+  .booking-page .booking-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .booking-page .booking-summary {
+    position: static;
+    order: -1;
+    width: 100%;
+    padding: 15px 17px;
+  }
+  .booking-summary-disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 12px;
+  }
+  .booking-summary-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .booking-summary-disclosure > summary > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .booking-summary-disclosure > summary > strong {
+    font-size: 14px;
+  }
+  .booking-summary-disclosure[open] > .booking-summary-content {
+    padding-top: 18px;
+  }
+  .booking-summary-content > .summary-heading,
+  .booking-summary-content > h3 {
+    display: none;
+  }
+  .booking-page .booking-panel {
+    width: 100%;
+    padding: 20px;
+  }
+  .booking-page .booking-panel > h2 {
+    font-size: 20px;
+  }
+  .booking-page .panel-intro {
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .booking-page .booking-doctors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .booking-page .booking-doctor {
+    min-height: 144px;
+    padding: 11px 9px;
+  }
+  .booking-page .booking-doctor strong {
+    font-size: 14px;
+  }
+  .booking-page .booking-doctor small {
+    font-size: 12px;
+  }
+  .booking-page .booking-doctor .select-dot {
+    width: 10px;
+    height: 10px;
+    right: 8px;
+    bottom: 10px;
+  }
+  .booking-page .booking-panel .field input,
+  .booking-page .booking-panel .field select {
+    font-size: 16px;
+  }
+  .booking-page .slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .booking-page .slot-btn {
+    min-height: 43px;
+  }
+  .booking-page .booking-actions,
+  .booking-page .booking-step-actions {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding-block: 14px 0;
+    z-index: 2;
+  }
+  .patient-details-grid {
+    gap: 15px 12px;
+  }
+  .patient-details-grid > .field {
+    min-width: 0;
+  }
+  .patient-details-grid > .field > span {
+    font-size: 12px;
+  }
+  .booking-page .calendar-days button {
+    min-height: 40px;
+  }
+  .available-date-strip button {
+    min-height: 75px;
+  }
+  .available-date-strip button > span:first-child {
+    font-size: 10px;
+  }
+  .appointment-time-pane .slot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .appointment-time-pane .slot-btn {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .patient-details-grid {
+    grid-template-columns: 1fr;
+  }
+  .booking-page .booking-header .back-link {
+    max-width: 90px;
+  }
+  .booking-page .booking-doctor strong {
+    font-size: 14px;
+  }
+}
+@media print {
+  .booking-summary-disclosure > summary {
+    display: none !important;
+  }
+  .booking-page .booking-summary {
+    display: none !important;
+  }
+}

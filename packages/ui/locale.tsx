@@ -1,6 +1,11 @@
 'use client';
+import { phase3bHindi } from './phase3b-hi';
 import { createContext, useContext, useState, useEffect } from 'react';
 const FixedLanguage = createContext<Language | null>(null);
+const InitialLanguage = createContext<Language>('en');
+export function LanguageProvider({ language, children }: { language: Language; children: React.ReactNode }) {
+  return <InitialLanguage.Provider value={language}>{children}</InitialLanguage.Provider>;
+}
 export function EnglishScope({ children }: { children: React.ReactNode }) {
   return <FixedLanguage.Provider value="en">{children}</FixedLanguage.Provider>;
 }
@@ -337,6 +342,153 @@ const hindi: Record<string, string> = {
   'Confirm demo booking': 'डेमो बुकिंग की पुष्टि करें',
   'Book another demo visit': 'एक और डेमो बुकिंग करें',
   'Select a date to see sample time slots.': 'समय स्लॉट देखने के लिए तारीख चुनें।',
+  'Reason (required, recorded)': 'कारण (आवश्यक, दर्ज होगा)',
+  'Add a known allergy': 'ज्ञात एलर्जी जोड़ें',
+  'Reason for amendment (required)': 'संशोधन का कारण (आवश्यक)',
+  'Amended note': 'संशोधित नोट',
+  'My queue': 'मेरी कतार',
+  'Reception desk': 'रिसेप्शन डेस्क',
+  'Reviews & follow-ups': 'समीक्षा और अनुवर्ती कार्य',
+  'Scheduling & capacity': 'समय-सारणी और क्षमता',
+  Refresh: 'ताज़ा करें',
+  Expected: 'अपेक्षित',
+  Waiting: 'प्रतीक्षा में',
+  'No-show': 'उपस्थित नहीं हुए',
+  'Walk-ins': 'वॉक-इन',
+  Online: 'ऑनलाइन',
+  'Follow-ups': 'फॉलो-अप',
+  'Call next patient': 'अगले मरीज़ को बुलाएँ',
+  Call: 'बुलाएँ',
+  Recall: 'फिर से बुलाएँ',
+  Skip: 'छोड़ें',
+  Requeue: 'कतार में वापस लाएँ',
+  'Start consultation': 'परामर्श शुरू करें',
+  'Open consultation': 'परामर्श खोलें',
+  'More actions': 'और विकल्प',
+  'Cancel visit': 'विज़िट रद्द करें',
+  Transfer: 'स्थानांतरित करें',
+  'Mark priority': 'प्राथमिकता दें',
+  'Remove priority': 'प्राथमिकता हटाएँ',
+  'Check in': 'चेक-इन करें',
+  'Expected, not yet arrived': 'अपेक्षित, अभी पहुँचे नहीं',
+  'No visits for this date.': 'इस तारीख के लिए कोई विज़िट नहीं।',
+  'Loading the queue…': 'कतार लोड हो रही है…',
+  'Find a patient': 'मरीज़ खोजें',
+  Select: 'चुनें',
+  'Register new patient': 'नया मरीज़ पंजीकृत करें',
+  'Register patient': 'मरीज़ पंजीकृत करें',
+  'Full name': 'पूरा नाम',
+  'Date of birth': 'जन्म तिथि',
+  'Exact date': 'सटीक तारीख',
+  'Estimated age': 'अनुमानित आयु',
+  'Estimated age (years)': 'अनुमानित आयु (वर्ष)',
+  'Not known': 'पता नहीं',
+  Sex: 'लिंग',
+  'Mobile number (optional)': 'मोबाइल नंबर (वैकल्पिक)',
+  'E-mail (optional)': 'ई-मेल (वैकल्पिक)',
+  'Address (optional)': 'पता (वैकल्पिक)',
+  'Emergency contact name (optional)': 'आपातकालीन संपर्क का नाम (वैकल्पिक)',
+  'Emergency contact phone (optional)': 'आपातकालीन संपर्क का फ़ोन (वैकल्पिक)',
+  'Guardian (required for a child)': 'अभिभावक (बच्चे के लिए आवश्यक)',
+  'Guardian name': 'अभिभावक का नाम',
+  Relationship: 'संबंध',
+  'Guardian phone': 'अभिभावक का फ़ोन',
+  'Use this patient': 'इसी मरीज़ को चुनें',
+  'Register as a different person': 'अलग व्यक्ति के रूप में पंजीकृत करें',
+  'Visit for the selected patient': 'चुने गए मरीज़ की विज़िट',
+  'Create walk-in visit': 'वॉक-इन विज़िट बनाएँ',
+  'Check in now and issue an OPD token': 'अभी चेक-इन करें और ओपीडी टोकन दें',
+  'Book a follow-up visit': 'फॉलो-अप विज़िट बुक करें',
+  'Find slots': 'स्लॉट खोजें',
+  Book: 'बुक करें',
+  'Record follow-up': 'फॉलो-अप दर्ज करें',
+  'Mark reviewed': 'समीक्षित चिह्नित करें',
+  'Prescription corrections not yet acknowledged': 'पर्चे के सुधार जिन्हें अभी देखा नहीं गया',
+  'Possible duplicate patients': 'संभावित दोहराए गए मरीज़',
+  'No unacknowledged corrections.': 'कोई अनदेखा सुधार नहीं।',
+  'No duplicate decisions to review.': 'समीक्षा के लिए कोई निर्णय नहीं।',
+  'Booking and walk-in rules': 'बुकिंग और वॉक-इन नियम',
+  'Allow walk-in visits': 'वॉक-इन विज़िट की अनुमति दें',
+  'Allow same-day online booking': 'उसी दिन की ऑनलाइन बुकिंग की अनुमति दें',
+  'Save rules': 'नियम सहेजें',
+  'Doctors: capacity and breaks': 'डॉक्टर: क्षमता और अवकाश-अंतराल',
+  'Add a recurring break': 'नियमित अंतराल जोड़ें',
+  'Add break': 'अंतराल जोड़ें',
+  'Hospital holidays': 'अस्पताल की छुट्टियाँ',
+  'Add holiday': 'छुट्टी जोड़ें',
+  'Booked visits in the way': 'रास्ते में आ रही बुक की हुई विज़िट',
+  Remove: 'हटाएँ',
+  Day: 'दिन',
+  From: 'से',
+  To: 'तक',
+  Label: 'नाम',
+  'Prescription corrections': 'पर्चे में सुधार',
+  'I have read this': 'मैंने यह पढ़ लिया है',
+  'Your doctor has corrected a prescription. Do not follow a prescription that is shown as withdrawn or replaced.':
+    'आपके डॉक्टर ने एक पर्चे में सुधार किया है। जो पर्चा वापस लिया गया या बदला गया दिखे, उसका पालन न करें।',
+  'Search by MRN, mobile number, name, date of birth (YYYY-MM-DD) or booking reference.':
+    'एमआरएन, मोबाइल नंबर, नाम, जन्म तिथि (YYYY-MM-DD) या बुकिंग संदर्भ से खोजें।',
+  'The patient (or guardian) has been shown the privacy notice and agrees to this registration.':
+    'मरीज़ (या अभिभावक) को गोपनीयता सूचना दिखाई गई है और वे इस पंजीकरण से सहमत हैं।',
+  'Resolve these visits (reschedule or cancel) with the patient, then try again.':
+    'मरीज़ के साथ इन विज़िट को हल करें (समय बदलें या रद्द करें), फिर दोबारा प्रयास करें।',
+  'I only know my age': 'मुझे केवल अपनी आयु पता है',
+  'Prefer not to say': 'बताना नहीं चाहते',
+  'Age in years': 'आयु (वर्षों में)',
+  Female: 'महिला',
+  Male: 'पुरुष',
+  Other: 'अन्य',
+  'My bills and receipts': 'मेरे बिल और रसीदें',
+  'No bills yet.': 'अभी कोई बिल नहीं।',
+  Invoice: 'चालान',
+  Receipt: 'रसीद',
+  Booking: 'बुकिंग',
+  'Balance due': 'बकाया राशि',
+  Print: 'प्रिंट करें',
+  'Payment receipt': 'भुगतान की रसीद',
+  'Credit note': 'क्रेडिट नोट',
+  'Refund acknowledgement': 'धनवापसी की पावती',
+  'Billing statement': 'बिलिंग विवरण',
+  'Computer-generated document.': 'यह कंप्यूटर द्वारा बनाया गया दस्तावेज़ है।',
+  Description: 'विवरण',
+  Qty: 'मात्रा',
+  Amount: 'राशि',
+  'Net amount': 'कुल देय राशि',
+  'Amount received': 'प्राप्त राशि',
+  Method: 'माध्यम',
+  'Balance on the invoice': 'चालान पर बकाया',
+  Reason: 'कारण',
+  Refund: 'धनवापसी',
+  'Refund amount': 'धनवापसी की राशि',
+  Status: 'स्थिति',
+  'Refund method': 'धनवापसी का माध्यम',
+  'Estimated time': 'अनुमानित समय',
+  Credit: 'क्रेडिट',
+  'Privacy and consent': 'गोपनीयता और सहमति',
+  'I have read this notice': 'मैंने यह सूचना पढ़ ली है',
+  'Optional choices': 'वैकल्पिक विकल्प',
+  'These are separate from the information needed for your care and treatment. You can change them at any time.':
+    'ये आपकी देखभाल और उपचार के लिए ज़रूरी जानकारी से अलग हैं। आप इन्हें कभी भी बदल सकते हैं।',
+  'Language for messages from the hospital': 'अस्पताल के संदेशों की भाषा',
+  'My privacy requests': 'मेरे गोपनीयता अनुरोध',
+  'What do you need?': 'आपको क्या चाहिए?',
+  Details: 'विवरण',
+  'Send request': 'अनुरोध भेजें',
+  'Download my information': 'मेरी जानकारी डाउनलोड करें',
+  Withdraw: 'वापस लें',
+  'My consent and notice history': 'मेरी सहमति और सूचना का इतिहास',
+  'The hospital has not published a privacy notice yet.': 'अस्पताल ने अभी गोपनीयता सूचना प्रकाशित नहीं की है।',
+  'Nothing recorded yet.': 'अभी कुछ दर्ज नहीं है।',
+  'Medical documents': 'चिकित्सा दस्तावेज़',
+  'Waiting-room display': 'प्रतीक्षालय डिस्प्ले',
+  'Please wait for your token': 'कृपया अपने टोकन की प्रतीक्षा करें',
+  Now: 'अभी',
+  Next: 'अगला',
+  'Check fees': 'शुल्क देखें',
+  'Send for billing approval': 'बिलिंग मंज़ूरी के लिए भेजें',
+  'Save policy': 'नीति सहेजें',
+  'Paid visit: the money stays on record. Billing approves the move and the difference in fee is shown first.':
+    'भुगतान की गई विज़िट: राशि का रिकॉर्ड बना रहता है। बिलिंग स्थानांतरण को मंज़ूरी देती है और शुल्क का अंतर पहले दिखाया जाता है।',
 };
 const eventName = 'hms-language-change';
 let volatileLanguage: Language | null = null;
@@ -349,6 +501,8 @@ function readLanguage(): Language {
       url.searchParams.get('lang') ||
       (hash.includes('?') ? new URLSearchParams(hash.slice(hash.indexOf('?') + 1)).get('lang') : null);
     if (query === 'hi' || query === 'en') return query;
+    if (/^\/hi(?:\/|$)/.test(url.pathname)) return 'hi';
+    if (/^\/en(?:\/|$)/.test(url.pathname)) return 'en';
     return localStorage.getItem('hms-language') === 'hi' ? 'hi' : 'en';
   } catch {
     return 'en';
@@ -356,13 +510,15 @@ function readLanguage(): Language {
 }
 export function useLanguage() {
   const fixed = useContext(FixedLanguage);
-  const [language, setLanguage] = useState<Language>('en');
+  const initial = useContext(InitialLanguage);
+  const [language, setLanguage] = useState<Language>(initial);
   useEffect(() => {
     if (fixed) return;
     const sync = () => {
       const value = readLanguage();
       try {
         localStorage.setItem('hms-language', value);
+        document.cookie = 'hms-language=' + value + '; Path=/; SameSite=Lax; Max-Age=31536000';
       } catch {
         /* Storage unavailable (private mode or blocked); language falls back to default. */
       }
@@ -383,12 +539,27 @@ export function changeLanguage(language: Language) {
   volatileLanguage = language;
   try {
     localStorage.setItem('hms-language', language);
+    document.cookie = 'hms-language=' + language + '; Path=/; SameSite=Lax; Max-Age=31536000';
   } catch {
     /* Storage unavailable (private mode or blocked); language falls back to default. */
   }
   try {
     const url = new URL(window.location.href);
-    if (url.searchParams.has('lang')) {
+    const website = process.env.NEXT_PUBLIC_WEBSITE_URL;
+    if (website && new URL(website).origin === url.origin) {
+      url.pathname = url.pathname.replace(/^\/(en|hi)(?=\/|$)/, '');
+      url.pathname = '/' + language + (url.pathname === '/' ? '' : url.pathname);
+      url.searchParams.delete('lang');
+      window.location.assign(url.toString());
+      return;
+    }
+    if (/^\/(en|hi)(\/|$)/.test(url.pathname)) {
+      url.pathname = url.pathname.replace(/^\/(en|hi)/, '/' + language);
+      url.searchParams.delete('lang');
+      window.location.assign(url.toString());
+      return;
+    }
+    {
       url.searchParams.set('lang', language);
       window.history.replaceState(null, '', url);
     }
@@ -404,11 +575,11 @@ export function changeLanguage(language: Language) {
   window.dispatchEvent(new Event(eventName));
 }
 export function translate(en: string, language: Language) {
-  return language === 'hi' ? hindi[en] || en : en;
+  return language === 'hi' ? phase3bHindi[en] || hindi[en] || en : en;
 }
 export function L({ en, hi }: { en: string; hi?: string }) {
   const lang = useLanguage();
-  return <>{lang === 'hi' ? hi || hindi[en] || en : en}</>;
+  return <>{lang === 'hi' ? hi || phase3bHindi[en] || hindi[en] || en : en}</>;
 }
 export function Localized({ children }: { children: React.ReactNode }) {
   return typeof children === 'string' ? <L en={children} /> : <>{children}</>;
@@ -454,10 +625,7 @@ export function LanguageLink({
           return false;
         }
       });
-    const workforce = /^\/(?:login|forgot-password|reset-password|doctor|staff|admin)(?:\/|$)/.test(
-      url.pathname,
-    );
-    if (!fixed && !workforce && (href.startsWith('/') || known)) {
+    if (!fixed && (href.startsWith('/') || known)) {
       url.searchParams.set('lang', language);
       target = href.startsWith('/') ? url.pathname + url.search + url.hash : url.toString();
     }

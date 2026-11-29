@@ -7,3 +7,9 @@ node_modules/
 playwright-report/
 test-results/
 *.tsbuildinfo
+
+# Phase 0 local database tests: generated synthetic credentials and logs
+tests/db/.state/
+
+# Isolated Phase 3B local preview and build outputs
+**/.next-phase3b*/

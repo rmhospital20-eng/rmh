@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import {
   currentUser,
@@ -10,6 +11,7 @@ import {
   env,
 } from '../../../../lib/server/supabase';
 import { tryPolicyRefund } from '../../../../lib/server/policy-refunds';
+import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
 import { demoEnabled } from '../../../../lib/config';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,6 +30,10 @@ const errors: Record<string, [number, string]> = {
   INVALID_STATUS: [409, 'This operation is not available for the current visit.'],
   CONFIGURATION_REQUIRED: [503, 'Service is not configured.'],
   SCAN_FAILED: [422, 'File did not pass security scanning.'],
+  STEP_UP_REQUIRED: [
+    401,
+    'Your last authenticator check is too old. Sign out, sign in again with your authenticator code, then retry.',
+  ],
 };
 function fail(e: unknown) {
   if (e instanceof z.ZodError)
@@ -41,27 +47,37 @@ function checkOrigin(req: NextRequest) {
     throw new Error('FORBIDDEN');
 }
 export async function GET(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
+  const denial: DenialContext = { requestId: randomUUID(), surface: 'v3' };
   try {
     if (demoEnabled) return out({ error: 'Live API disabled in preview' }, 503);
     const path = (await params).action.join('/'),
-      c = await sessionClient(),
+      c = await sessionClient(denial.requestId),
       q = req.nextUrl.searchParams;
+    denial.path = path;
     if (path === 'policy') return out(await rpc(c, 'hms_v4_policy', scope()));
-    await currentUser(c);
+    denial.actor = (await currentUser(c)).id;
     if (path === 'cancel/quote')
-      return out(await rpc(c, 'hms_v4_cancel_quote', { p_id: id.parse(q.get('id')) }));
+      return out({
+        ...(await rpc<Record<string, unknown>>(c, 'hms_v4_cancel_quote', { p_id: id.parse(q.get('id')) })),
+        // An estimate that the hospital configures, never a promise about when the provider settles.
+        refundInfo: await rpc(c, 'hms_v6_refund_info', scope()),
+      });
     return out({ error: 'Not found' }, 404);
   } catch (e) {
+    await recordDenial(e, denial);
     return fail(e);
   }
 }
 export async function POST(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
+  const denial: DenialContext = { requestId: randomUUID(), surface: 'v3' };
   try {
     if (demoEnabled) return out({ error: 'Live API disabled in preview' }, 503);
     checkOrigin(req);
     const path = (await params).action.join('/'),
-      c = await sessionClient(),
+      c = await sessionClient(denial.requestId),
       user = await currentUser(c);
+    denial.path = path;
+    denial.actor = user.id;
     if (path === 'prescription/paper') {
       const size = Number(req.headers.get('content-length'));
       if (!size || size > 4.3 * 1024 * 1024) return out({ error: 'File too large' }, 413);
@@ -70,8 +86,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         file = form.get('file');
       if (!(file instanceof File) || file.size < 1 || file.size > 4 * 1024 * 1024)
         throw new Error('INVALID_REQUEST');
-      const access = await rpc<{ org: string; patient: string; actor: string }>(c, 'hms_v4_paper_scope', {
-        p_id: appointment,
+      const access = await rpc<{ grant: string; org: string; patient: string }>(c, 'hms_v5_paper_grant', {
+        p_appointment: appointment,
       });
       const bytes = new Uint8Array(await file.arrayBuffer());
       const valid =
@@ -103,9 +119,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
       if (upload.error) throw new Error('UPLOAD_FAILED');
       try {
         return out({
-          id: await rpc(service, 'hms_v4_paper_add', {
-            p_appointment: appointment,
-            p_actor: user.id,
+          id: await rpc(service, 'hms_v5_paper_add', {
+            p_grant: access.grant,
             p_path: storagePath,
             p_mime: file.type,
             p_bytes: file.size,
@@ -199,6 +214,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     return out({ error: 'Not found' }, 404);
   } catch (e) {
+    await recordDenial(e, denial);
     return fail(e);
   }
 }

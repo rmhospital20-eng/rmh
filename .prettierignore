@@ -15,3 +15,10 @@ apps/*/next-env.d.ts
 
 # Third-party agent skills are kept as published
 .claude/
+
+# Generated synthetic fixture state for local database tests
+tests/db/.state/
+
+# Local tool state (git-ignored), not repository content
+.playwright-mcp/
+supabase/.temp/

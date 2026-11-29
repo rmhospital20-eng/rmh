@@ -1,7 +1,9 @@
 'use client';
+import { ContentMetadata } from './product';
 import { useEffect, useRef, useState } from 'react';
-import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui/english';
+import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui';
 import { api, localDay, when, rupees, human, message } from './client';
+import { v2 } from './v2-client';
 import type { StaffContext } from '../../lib/server/supabase';
 import { MoveAppointment, InvoiceButton } from './extended';
 import { extendedNav } from '../../lib/extended-nav';
@@ -73,15 +75,14 @@ export function LiveWorkspace({
   websiteUrl: string;
 }) {
   const has = (p: string) => context.permissions.includes(p);
-  const nav = [...navigation, ...extendedNav.filter((n) => n.roles.includes(role))].filter(
-    (n) => !n.perms.length || n.perms.some(has),
-  );
+  const nav = [...navigation, ...extendedNav.filter((n) => n.roles.includes(role))]
+    .filter((n, i, all) => all.findIndex((x) => x.id === n.id) === i)
+    .filter((n) => !n.perms.length || n.perms.some(has));
   const mapped: Record<string, string> = {
     queue: 'appointments',
     finance: 'billing',
     payments: 'billing',
     roles: 'staff',
-    doctors: 'staff',
     reports: 'dashboard',
     schedule: 'settings',
   };
@@ -186,18 +187,26 @@ export function LiveWorkspace({
           <table>
             <thead>
               <tr>
-                <th>Appointment</th>
-                <th>Patient / doctor</th>
+                <th>
+                  <L en={'Appointment'} />
+                </th>
+                <th>
+                  <L en={'Patient / doctor'} />
+                </th>
                 <th>
                   <L en="Time" />
                 </th>
-                <th>Status</th>
+                <th>
+                  <L en={'Status'} />
+                </th>
                 {has('billing.read') && (
                   <th>
                     <L en="Payment" />
                   </th>
                 )}
-                <th>Actions</th>
+                <th>
+                  <L en={'Actions'} />
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -243,13 +252,13 @@ export function LiveWorkspace({
                                 );
                             }}
                           >
-                            Cancel visit
+                            <L en={'Cancel visit'} />
                           </Button>
                         )}
                       {current !== 'billing' && has('appointments.checkin') && a.status === 'confirmed' && (
                         <>
                           <Button disabled={busy} onClick={() => change(a, 'checked_in')}>
-                            Check in
+                            <L en={'Check in'} />
                           </Button>
                           <Button
                             disabled={busy}
@@ -258,7 +267,7 @@ export function LiveWorkspace({
                               if (confirm('Mark this visit as no-show?')) change(a, 'no_show');
                             }}
                           >
-                            No-show
+                            <L en={'No-show'} />
                           </Button>
                         </>
                       )}
@@ -266,7 +275,7 @@ export function LiveWorkspace({
                         has('clinical.assigned.write') &&
                         a.status === 'checked_in' && (
                           <Button disabled={busy} onClick={() => change(a, 'in_consultation')}>
-                            Start visit
+                            <L en={'Start visit'} />
                           </Button>
                         )}
                       {current !== 'billing' &&
@@ -287,7 +296,7 @@ export function LiveWorkspace({
                               }, 'Clinical draft loaded.')
                             }
                           >
-                            Open notes
+                            <L en={'Open notes'} />
                           </Button>
                         )}
                       {current !== 'billing' &&
@@ -297,11 +306,10 @@ export function LiveWorkspace({
                             variant="secondary"
                             disabled={busy}
                             onClick={() => {
-                              if (confirm('Complete this visit? Draft notes become read-only.'))
-                                change(a, 'completed');
+                              window.location.href = '/doctor/care'; // completion is part of finalising the consultation (signed, atomic)
                             }}
                           >
-                            Complete visit
+                            <L en={'Finalise in consultation workspace'} />
                           </Button>
                         )}
                       {has('appointments.create') && a.status === 'confirmed' && (
@@ -319,10 +327,18 @@ export function LiveWorkspace({
                               value={payMethods[a.id] || 'cash'}
                               onChange={(e) => setPayMethods((p) => ({ ...p, [a.id]: e.target.value }))}
                             >
-                              <option value="cash">Cash</option>
-                              <option value="upi_offline">UPI received</option>
-                              <option value="card_offline">Card received</option>
-                              <option value="bank_transfer">Bank transfer</option>
+                              <option value="cash">
+                                <L en={'Cash'} />
+                              </option>
+                              <option value="upi_offline">
+                                <L en={'UPI received'} />
+                              </option>
+                              <option value="card_offline">
+                                <L en={'Card received'} />
+                              </option>
+                              <option value="bank_transfer">
+                                <L en={'Bank transfer'} />
+                              </option>
                             </select>
                             <Button
                               disabled={busy}
@@ -336,12 +352,14 @@ export function LiveWorkspace({
                                   }, 'Payment recorded.');
                               }}
                             >
-                              Record payment
+                              <L en={'Record payment'} />
                             </Button>
                           </>
                         )}
                       {a.paymentStatus === 'needs_review' && (
-                        <span className="text-sm">Manual payment review required</span>
+                        <span className="text-sm">
+                          <L en={'Manual payment review required'} />
+                        </span>
                       )}
                     </div>
                   </td>
@@ -371,10 +389,22 @@ export function LiveWorkspace({
           ))}
         </nav>
         <div className="live-switch">
-          {context.roles.includes('doctor') && role !== 'doctor' && <a href="/doctor">Doctor workspace</a>}
-          {context.roles.includes('super_admin') && role !== 'admin' && <a href="/admin">Admin workspace</a>}
+          {context.roles.includes('doctor') && role !== 'doctor' && (
+            <a href="/doctor">
+              <L en={'Doctor workspace'} />
+            </a>
+          )}
+          {context.roles.includes('super_admin') && role !== 'admin' && (
+            <a href="/admin">
+              <L en={'Admin workspace'} />
+            </a>
+          )}
           {context.roles.some((r) => ['receptionist', 'billing', 'nurse', 'content_manager'].includes(r)) &&
-            role !== 'staff' && <a href="/staff">Staff workspace</a>}
+            role !== 'staff' && (
+              <a href="/staff">
+                <L en={'Staff workspace'} />
+              </a>
+            )}
         </div>
         <Button
           variant="secondary"
@@ -394,11 +424,15 @@ export function LiveWorkspace({
       <main id="main" className="live-main">
         <header className="live-card-head live-top">
           <div>
-            <span className="eyebrow">Secure operations</span>
+            <span className="eyebrow">
+              <L en={'Secure operations'} />
+            </span>
             <h1>{nav.find((n) => n.id === current)?.label || 'Module not available'}</h1>
             <p>Welcome, {context.name}</p>
           </div>
-          <Badge tone="teal">MFA verified</Badge>
+          <Badge tone="teal">
+            <L en={'MFA verified'} />
+          </Badge>
         </header>
         {error && (
           <div role="alert" className="form-error">
@@ -408,8 +442,11 @@ export function LiveWorkspace({
         {success && <Notice tone="success">{success}</Notice>}
         {!allowed ? (
           <Notice tone="warning">
-            This module is not yet integrated or your role does not permit access. Use the available
-            navigation.
+            <L
+              en={
+                'This module is not yet integrated or your role does not permit access. Use the available navigation.'
+              }
+            />
           </Notice>
         ) : (
           <>
@@ -440,11 +477,15 @@ export function LiveWorkspace({
                     disabled={busy}
                     onClick={() => void run(async () => {}, 'Records refreshed.')}
                   >
-                    Refresh
+                    <L en={'Refresh'} />
                   </Button>
                 </div>
               )}
-            {loading && <p role="status">Loading records…</p>}
+            {loading && (
+              <p role="status">
+                <L en={'Loading records…'} />
+              </p>
+            )}
             {current === 'dashboard' && (
               <>
                 <div className="live-kpis">
@@ -464,7 +505,9 @@ export function LiveWorkspace({
                   ))}
                 </div>
                 {!canReadAppointments && (
-                  <Notice>No appointment reporting permissions are assigned to this role.</Notice>
+                  <Notice>
+                    <L en={'No appointment reporting permissions are assigned to this role.'} />
+                  </Notice>
                 )}
               </>
             )}
@@ -473,7 +516,9 @@ export function LiveWorkspace({
               table}
             {current === 'appointments' && has('appointments.create') && (
               <section className="surface live-panel stack">
-                <h2>Book at reception</h2>
+                <h2>
+                  <L en={'Book at reception'} />
+                </h2>
                 <p>
                   Use an existing registered patient, and choose an available time on {date}. Online and
                   reception bookings share the same slot inventory.
@@ -487,7 +532,9 @@ export function LiveWorkspace({
                         request.current = '';
                       }}
                     >
-                      <option value="">Choose patient</option>
+                      <option value="">
+                        <L en={'Choose patient'} />
+                      </option>
                       {patients.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name} · {p.mrn}
@@ -503,7 +550,9 @@ export function LiveWorkspace({
                         request.current = '';
                       }}
                     >
-                      <option value="">Choose slot</option>
+                      <option value="">
+                        <L en={'Choose slot'} />
+                      </option>
                       {slots.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.doctor} · {when(s.startsAt)}
@@ -537,14 +586,16 @@ export function LiveWorkspace({
                     }, 'Appointment confirmed; payment due at hospital.')
                   }
                 >
-                  Confirm reception booking
+                  <L en={'Confirm reception booking'} />
                 </Button>
               </section>
             )}
             {current === 'patients' && (
               <>
                 <section className="surface live-panel stack">
-                  <h2>Patient directory</h2>
+                  <h2>
+                    <L en={'Patient directory'} />
+                  </h2>
                   <Field label="Search by name or MRN">
                     <input value={search} onChange={(e) => setSearch(e.target.value)} />
                   </Field>
@@ -561,8 +612,12 @@ export function LiveWorkspace({
                             <th>
                               <L en="Patient" />
                             </th>
-                            <th>MRN</th>
-                            <th>Date of birth</th>
+                            <th>
+                              <L en={'MRN'} />
+                            </th>
+                            <th>
+                              <L en={'Date of birth'} />
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -597,10 +652,15 @@ export function LiveWorkspace({
                       }, 'Patient registered.');
                     }}
                   >
-                    <h2>Register patient</h2>
+                    <h2>
+                      <L en={'Register patient'} />
+                    </h2>
                     <Notice>
-                      Search for an existing record before creating a new MRN. Registration does not verify
-                      the supplied phone number.
+                      <L
+                        en={
+                          'Search for an existing record before creating a new MRN. Registration does not verify the supplied phone number.'
+                        }
+                      />
                     </Notice>
                     <div className="form-grid">
                       <Field label="Full name">
@@ -632,7 +692,7 @@ export function LiveWorkspace({
                       Patient or authorized guardian has acknowledged the registration notice.
                     </label>
                     <Button type="submit" disabled={busy || !consent || newName.trim().length < 2}>
-                      Register patient
+                      <L en={'Register patient'} />
                     </Button>
                   </form>
                 )}
@@ -640,12 +700,18 @@ export function LiveWorkspace({
             )}
             {selected && loadedNote === selected && noteAppt && has('clinical.assigned.write') && (
               <section className="surface live-panel stack">
-                <h2>Consultation draft</h2>
+                <h2>
+                  <L en={'Consultation draft'} />
+                </h2>
                 <p>
                   {noteAppt.patient} · {noteAppt.reference} · version {version}
                 </p>
                 <Notice>
-                  Draft notes are versioned. This is not a signed prescription or a finalized medical record.
+                  <L
+                    en={
+                      'Draft notes are versioned. This is not a signed prescription or a finalized medical record.'
+                    }
+                  />
                 </Notice>
                 <Field label="Clinical note">
                   <textarea
@@ -660,24 +726,37 @@ export function LiveWorkspace({
                   disabled={busy || noteAppt.status !== 'in_consultation' || !note.trim()}
                   onClick={() =>
                     void run(async () => {
-                      const d = await api<{ note: string; version: number }>('staff/clinical', {
-                        id: selected,
-                        note,
-                      });
-                      setVersion(d.version);
+                      const d = await v2<{ ok: boolean; conflict?: boolean; version?: number }>(
+                        'consult/draft',
+                        {
+                          id: selected,
+                          note,
+                          baseVersion: version,
+                        },
+                      );
+                      if (d.conflict)
+                        throw new Error(
+                          'This note was changed in another session. Your text is kept here; open the consultation workspace to compare and save.',
+                        );
+                      setVersion(d.version ?? version);
                     }, 'Draft saved as a new version.')
                   }
                 >
-                  Save draft
+                  <L en={'Save draft'} />
                 </Button>
               </section>
             )}
             {current === 'staff' && (
               <section className="surface live-panel stack">
-                <h2>Branch team</h2>
+                <h2>
+                  <L en={'Branch team'} />
+                </h2>
                 <Notice>
-                  Membership changes and invitations are currently provisioned by the administrator in
-                  Supabase. This screen reads the actual assignments.
+                  <L
+                    en={
+                      'Membership changes and invitations are currently provisioned by the administrator in Supabase. This screen reads the actual assignments.'
+                    }
+                  />
                 </Notice>
                 {team.map((t, i) => (
                   <div className="live-card-head" key={`${t.display_name}-${i}`}>
@@ -692,15 +771,25 @@ export function LiveWorkspace({
             )}
             {current === 'audit' && (
               <section className="surface live-panel">
-                <h2>Recent audit events</h2>
+                <h2>
+                  <L en={'Recent audit events'} />
+                </h2>
                 <div className="live-table-scroll">
                   <table>
                     <thead>
                       <tr>
-                        <th>Action</th>
-                        <th>Resource</th>
-                        <th>Result</th>
-                        <th>Timestamp</th>
+                        <th>
+                          <L en={'Action'} />
+                        </th>
+                        <th>
+                          <L en={'Resource'} />
+                        </th>
+                        <th>
+                          <L en={'Result'} />
+                        </th>
+                        <th>
+                          <L en={'Timestamp'} />
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -718,11 +807,18 @@ export function LiveWorkspace({
               </section>
             )}
             {current === 'billing' && has('refunds.approve') && <LiveRefunds />}
-            {current === 'content' && <LiveContent permissions={context.permissions} />}{' '}
+            {current === 'content' && (
+              <>
+                <LiveContent permissions={context.permissions} />
+                {has('cms.manage') && <ContentMetadata />}
+              </>
+            )}{' '}
             {current === 'settings' && has('settings.manage') && <LiveAdminSettings />}
             {current === 'settings' && (
               <section className="surface live-panel stack">
-                <h2>My access</h2>
+                <h2>
+                  <L en={'My access'} />
+                </h2>
                 <p>{context.roles.map(human).join(', ')}</p>
                 <div className="live-actions">
                   {context.permissions.map((p) => (

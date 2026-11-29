@@ -1,6 +1,8 @@
 # Hospital Management System (OPD-first)
 
-Consolidated Next.js / TypeScript monorepo. Two applications: public hospital website and secure HMS portal. Supabase PostgreSQL/Auth/Storage; Razorpay; portal-only PWA. Fictional Aarogya Care branding until configured. **Development integration baseline; not ready for real patients without staging, clinical/legal/security review and production signoff.**
+Rajneesh Memorial Hospital (RM Hospital): a Next.js / TypeScript monorepo with a public website and separate HMS portal. Supabase PostgreSQL/Auth/Storage; Razorpay adapters; portal-only PWA. **Local development only until clinical, legal, infrastructure and production approval.**
+
+Latest work: [Phase 3B implementation, local preview and remaining gaps](docs/PHASE-3B.md), [asset sources](docs/PHASE-3B-ASSETS.md). Migrations **001–039** are retained in order. Policies require independent approval/publication; no generated policy is legally approved. For safe synthetic operational development use the isolated Phase 3B commands in that handover. The historical setup/checklists below describe earlier phases.
 
 ## Mobile design review (no installation required)
 
@@ -16,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Website: `http://localhost:3000`. Portal: `http://localhost:3001/login`. Demo mode requires no database. Use `HMS_DEMO_MODE=true` in portal development; do not expose demo roles in production. Use the example environment files for live integration. The public website stays a normal site. The PWA (manifest, install prompt, service worker) is limited to the portal sign-in page (`/login`) and the signed-in staff workspaces (`/doctor`, `/staff`, `/admin`); booking, My Bookings, cancellation, password recovery and `/patient` are plain web pages. The scope lives in `apps/portal/lib/pwa.ts` and `apps/portal/public/sw.js` and is guarded by `tests/pwa-scope.spec.ts` and `pnpm test:security`. PWA install requires localhost or HTTPS and a supported browser.
+Website: `http://localhost:3000`. Portal: `http://localhost:3001/login`. Demo mode requires no database and must be explicitly selected with `HMS_DEMO_MODE=true` during development; it is disabled in production. Operational local development uses a local database only; hosted development URLs are refused. The public website stays a normal site. The PWA is limited to portal sign-in (`/login`) and staff workspaces (`/doctor`, `/staff`, `/admin`); patient booking, records and recovery remain normal web pages. See `apps/portal/lib/pwa.ts` and `apps/portal/public/sw.js`. PWA installation requires localhost or HTTPS and a supported browser.
 
 ## Database
 

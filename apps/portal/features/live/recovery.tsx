@@ -1,6 +1,7 @@
 'use client';
+import { L } from '@hms/ui';
 import { useState } from 'react';
-import { Brand, Button, Field, Notice } from '@hms/ui/english';
+import { Brand, Button, Field, Notice } from '@hms/ui';
 import { WorkforceHeader } from '../../components/workforce-header';
 import { Captcha } from './captcha';
 import { v2 } from './v2-client';
@@ -67,7 +68,9 @@ export function Recovery({ reset = false, demo = false }: { reset?: boolean; dem
             {reset ? 'Set password' : 'Send recovery link'}
           </Button>
           {msg && <Notice>{msg}</Notice>}
-          <a href="/login">Return to sign in</a>
+          <a href="/login">
+            <L en={'Return to sign in'} />
+          </a>
         </form>
       </main>
     </>

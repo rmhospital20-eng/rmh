@@ -8,6 +8,10 @@ export async function v2<T = unknown>(path: string, data?: unknown): Promise<T> 
     cache: 'no-store',
   });
   const j = await r.json().catch(() => null);
-  if (!r.ok) throw new Error(j?.error || 'Operation unavailable.');
+  // Stable machine-readable code (STEP_UP_REQUIRED, LAST_ADMIN_PROTECTED) so the UI can prompt instead of failing.
+  if (!r.ok)
+    throw Object.assign(new Error(j?.error || 'Operation unavailable.'), {
+      code: j?.code as string | undefined,
+    });
   return j as T;
 }

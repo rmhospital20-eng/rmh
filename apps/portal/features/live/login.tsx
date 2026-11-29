@@ -1,9 +1,26 @@
 'use client';
 import { LoginVisual } from '../../components/login-visual';
 import { useState } from 'react';
-import { Brand, Button, Field, Notice, L } from '@hms/ui/english';
+import { Brand, Button, Field, Notice, L } from '@hms/ui';
 import { api, message } from './client';
 import { Captcha } from './captcha';
+function confirmReason(reason?: string) {
+  switch (reason) {
+    case 'CODE_INVALID':
+      return 'That code is not correct. Check it with the administrator who verified you.';
+    case 'CODE_LOCKED':
+      return 'Too many wrong attempts. Ask the administrator to verify your identity again.';
+    case 'CODE_EXPIRED':
+    case 'INVITATION_EXPIRED':
+      return 'The code or invitation has expired. Ask the administrator to start again.';
+    case 'AAL2_REQUIRED':
+      return 'Verify your authenticator code first.';
+    case 'FACTOR_COUNT':
+      return 'Exactly one authenticator must be registered. Ask the administrator for help.';
+    default:
+      return 'Your identity has not been verified by an administrator yet.';
+  }
+}
 export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
@@ -11,6 +28,8 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
     [captcha, setCaptcha] = useState(''),
     [reset, setReset] = useState(0),
     [factor, setFactor] = useState<{ factorId: string; secret?: string; qr?: string } | null>(null),
+    // '' = normal sign-in; 'confirm' = invitee must enter the code given by the verifying administrator; 'waiting' = confirmed, awaiting approval.
+    [stage, setStage] = useState<'' | 'confirm' | 'waiting'>(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   async function submit() {
@@ -21,11 +40,22 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
         await api('auth/login', { email, password, captchaToken: captcha });
         setPassword('');
         setFactor(await api('auth/mfa', {}));
+      } else if (stage === 'confirm') {
+        const result = await api<{ ok: boolean; reason?: string }>('auth/onboarding-confirm', { code });
+        if (!result.ok) throw new Error(confirmReason(result.reason));
+        setStage('waiting');
+        setCode('');
       } else {
-        const context = await api<{ roles: string[] }>('auth/mfa-verify', {
+        const context = await api<{ roles?: string[]; staff?: boolean }>('auth/mfa-verify', {
           factorId: factor.factorId,
           code,
         });
+        if (context.staff === false || !context.roles) {
+          // Verified authenticator, but no approved staff onboarding yet: the access decision is the database's.
+          setStage('confirm');
+          setCode('');
+          return;
+        }
         window.location.replace(
           context.roles.includes('super_admin')
             ? '/admin'
@@ -73,12 +103,18 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
           <div className="mobile-login-brand">
             <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
           </div>
-          <span className="eyebrow">Secure staff sign-in</span>
-          <h2>{factor ? 'Verify your identity' : 'Welcome back.'}</h2>
+          <span className="eyebrow">
+            <L en={'Secure staff sign-in'} />
+          </span>
+          <h2>{stage ? 'Confirm your identity' : factor ? 'Verify your identity' : 'Welcome back.'}</h2>
           <p>
-            {factor
-              ? 'Enter the code from your authenticator app to continue.'
-              : 'Use your hospital-issued account to access your workspace.'}
+            {stage === 'waiting'
+              ? 'Your identity is confirmed. An administrator must now approve your access. You will be able to sign in after that.'
+              : stage === 'confirm'
+                ? 'Enter the 8-digit confirmation code given to you in person by the administrator who verified your identity.'
+                : factor
+                  ? 'Enter the code from your authenticator app to continue.'
+                  : 'Use your hospital-issued account to access your workspace.'}
           </p>
           {!factor ? (
             <>
@@ -106,23 +142,27 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
             </>
           ) : (
             <>
-              {factor.secret && (
+              {factor.secret && !stage && (
                 <Notice>
                   First-time MFA setup: in an authenticator app, add a time-based account using this setup
                   key. Keep it private. <code className="setup-secret">{factor.secret}</code>
                 </Notice>
               )}
-              <Field label="6-digit authenticator code">
-                <input
-                  required
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
-              </Field>
+              {stage !== 'waiting' && (
+                <Field
+                  label={stage === 'confirm' ? '8-digit confirmation code' : '6-digit authenticator code'}
+                >
+                  <input
+                    required
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern={stage === 'confirm' ? '[0-9]{8}' : '[0-9]{6}'}
+                    maxLength={stage === 'confirm' ? 8 : 6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                  />
+                </Field>
+              )}
             </>
           )}
           {error && (
@@ -130,9 +170,22 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
               {error}
             </div>
           )}
-          <Button type="submit" disabled={busy || (!factor && !captcha) || (!!factor && code.length !== 6)}>
-            {busy ? 'Please wait…' : factor ? 'Verify & sign in' : 'Sign in'}
-          </Button>
+          {stage !== 'waiting' && (
+            <Button
+              type="submit"
+              disabled={
+                busy || (!factor && !captcha) || (!!factor && code.length !== (stage === 'confirm' ? 8 : 6))
+              }
+            >
+              {busy
+                ? 'Please wait…'
+                : stage === 'confirm'
+                  ? 'Confirm identity'
+                  : factor
+                    ? 'Verify & sign in'
+                    : 'Sign in'}
+            </Button>
+          )}
           {factor && (
             <Button
               variant="secondary"

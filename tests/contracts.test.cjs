@@ -36,7 +36,7 @@ test('every portal link used by the website points to an existing portal page', 
       existsSync(`apps/portal/app${p}/page.tsx`),
       `website links to ${p} but the portal has no such page`,
     );
-  for (const required of ['/book', '/login', '/manage-booking', '/my-bookings'])
+  for (const required of ['/book', '/login', '/manage-booking', '/patient'])
     assert.ok(
       paths.has(required),
       `website no longer links to ${required}; update docs/RELEASE-AND-SERVICES.md`,
@@ -61,7 +61,7 @@ test('callback form and portal inquiry API agree on endpoint and fields', () => 
 
 test('website only uses public RPCs that exist and are executable by anon', () => {
   const live = read('apps/website/lib/live.ts');
-  const names = [...live.matchAll(/getRPC<[^>]*>\(\s*'([a-z0-9_]+)'/g)].map((m) => m[1]);
+  const names = [...live.matchAll(/publicRPC<[^>]*>\(\s*'([a-z0-9_]+)'/g)].map((m) => m[1]);
   assert.ok(names.length >= 2, 'expected the website to call public RPCs');
   const sql = readdirSync('supabase/migrations')
     .map((f) => read(join('supabase/migrations', f)))
@@ -72,11 +72,11 @@ test('website only uses public RPCs that exist and are executable by anon', () =
       new RegExp(`CREATE (OR REPLACE )?FUNCTION public\\.${n}\\(`),
       `${n} is not defined in a migration`,
     );
-    assert.match(
-      sql,
-      new RegExp(`GRANT EXECUTE ON FUNCTION[^;]*${n}[^;]*TO[^;]*anon`),
-      `${n} is not granted to anon`,
+    const directGrant = new RegExp(`GRANT EXECUTE ON FUNCTION[^;]*${n}[^;]*TO[^;]*anon`);
+    const loopGrant = new RegExp(
+      `f\\.name IN \\([^)]*'${n}'[^)]*\\)\\s+THEN\\s+EXECUTE\\s+format\\('GRANT EXECUTE ON FUNCTION %s TO anon'`,
     );
+    assert.ok(directGrant.test(sql) || loopGrant.test(sql), `${n} is not granted to anon`);
   }
 });
 

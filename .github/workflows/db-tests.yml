@@ -1,0 +1,81 @@
+name: HMS real-database tests (Phase 0, 1A and 1B)
+# Runs the disposable LOCAL Supabase stack (Postgres, GoTrue, PostgREST, Storage) inside the runner, applies all
+# migrations, and executes tests/db/*. Uses only fake credentials and synthetic data; no repository secrets.
+# NOT yet wired into the required `ci-ok` gate: it is new and must prove stable first (see Phase 0 report).
+# Third-party actions are pinned to full commit SHAs (tag in the trailing comment).
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'tests/db/**'
+      - 'apps/portal/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/db-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Build-time values, identical to ci.yml. The API tests start the built portal with HMS_DEMO_MODE=false.
+  HMS_DEMO_MODE: 'true'
+  NEXT_PUBLIC_WEBSITE_URL: http://localhost:3000
+  NEXT_PUBLIC_PORTAL_URL: http://localhost:3001
+  # Local GoTrue needs an SMS provider block to enable phone sign-in; these credentials are fake and never used.
+  SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN: local-fake-not-a-secret
+  # Explicit opt-in required by tests/db/guard.cjs for the destructive fixture setup. It only matters on this runner,
+  # where the stack is created by the step below; the guard also checks ports, container and database identity.
+  HMS_TEST_DESTRUCTIVE_OK: hms-phase0-local
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 10.11.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: psql client present
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.98.2
+      - name: Start disposable local Supabase (loopback only)
+        run: supabase start
+      - name: Build the portal (the API-route suite starts the built app)
+        run: pnpm --filter @hms/portal build
+      - name: Real-database suites, inventory-checked (blocking; a new test file cannot be left out)
+        run: pnpm test:db
+      # Blocking. Exit code 0 means every known defect is in its expected state: open defects fail WITH their recorded
+      # signature, fixed defects pass. An unexpected pass, crash, skip, unrelated failure or unlisted test fails the job.
+      # See tests/db/defects.manifest.json and tests/db/run-defects.cjs.
+      - name: Known-defect reproductions 07 (manifest-checked)
+        run: pnpm test:db:defects
+      # Resets the disposable database to migration 018, seeds synthetic records, upgrades, and verifies preservation.
+      - name: Upgrade path 018 to latest (existing installation, populated)
+        run: node tests/db/upgrade.cjs
+      - name: Upgrade path 019 to latest (existing installation, populated)
+        run: HMS_UPGRADE_BASE=202611240019 node tests/db/upgrade.cjs
+      - name: Stop local stack
+        if: always()
+        run: supabase stop --no-backup
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: db-test-portal-log
+          path: tests/db/.state/portal.log
+          if-no-files-found: ignore

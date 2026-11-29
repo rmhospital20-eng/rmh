@@ -1,6 +1,7 @@
 'use client';
+import { L } from '@hms/ui';
 import { useEffect, useState, useRef } from 'react';
-import { Button, Field, Notice, Badge } from '@hms/ui/english';
+import { Button, Field, Notice, Badge } from '@hms/ui';
 import { api, human, message, rupees } from './client';
 type Entry = {
   id: string;
@@ -61,8 +62,11 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
       )}
       {success && <Notice tone="success">{success}</Notice>}
       <Notice>
-        Public content must not contain patient-identifying information. A clinician must review drafts before
-        an administrator publishes them.
+        <L
+          en={
+            'Public content must not contain patient-identifying information. A clinician must review drafts before an administrator publishes them.'
+          }
+        />
       </Notice>
       {has('cms.manage') && (
         <form
@@ -140,17 +144,23 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
           </div>
           <div className="live-actions">
             <Button type="submit" disabled={busy}>
-              Save draft
+              <L en={'Save draft'} />
             </Button>
             <Button variant="secondary" onClick={() => setDraft(empty)}>
-              Clear
+              <L en={'Clear'} />
             </Button>
           </div>
         </form>
       )}
       <section className="surface live-panel stack">
-        <h2>Content workflow</h2>
-        {items.length === 0 && <p>No content entries yet.</p>}
+        <h2>
+          <L en={'Content workflow'} />
+        </h2>
+        {items.length === 0 && (
+          <p>
+            <L en={'No content entries yet.'} />
+          </p>
+        )}
         {items.map((item) => {
           const transition = (status: string) =>
             void run(
@@ -169,7 +179,9 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
                 <Badge>{human(item.status)}</Badge>
               </div>
               <details>
-                <summary>Read content</summary>
+                <summary>
+                  <L en={'Read content'} />
+                </summary>
                 <p>{item.summary}</p>
                 <p className="live-content-body">{item.body}</p>
               </details>
@@ -191,10 +203,10 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
                         })
                       }
                     >
-                      Edit
+                      <L en={'Edit'} />
                     </Button>
                     <Button disabled={busy} onClick={() => transition('medical_review')}>
-                      Submit for review
+                      <L en={'Submit for review'} />
                     </Button>
                   </>
                 )}
@@ -207,10 +219,10 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
                           transition('approved');
                       }}
                     >
-                      Approve content
+                      <L en={'Approve content'} />
                     </Button>
                     <Button disabled={busy} variant="secondary" onClick={() => transition('draft')}>
-                      Return to draft
+                      <L en={'Return to draft'} />
                     </Button>
                   </>
                 )}
@@ -221,17 +233,17 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
                       if (confirm('Publish this approved content publicly?')) transition('published');
                     }}
                   >
-                    Publish
+                    <L en={'Publish'} />
                   </Button>
                 )}
                 {item.status === 'published' && has('cms.publish') && (
                   <Button disabled={busy} variant="secondary" onClick={() => transition('archived')}>
-                    Archive
+                    <L en={'Archive'} />
                   </Button>
                 )}
                 {item.status === 'archived' && has('cms.manage') && (
                   <Button disabled={busy} variant="secondary" onClick={() => transition('draft')}>
-                    Restore draft
+                    <L en={'Restore draft'} />
                   </Button>
                 )}
               </div>
@@ -314,10 +326,15 @@ export function LiveAdminSettings() {
       {data && (
         <>
           <section className="surface live-panel stack">
-            <h2>Booking controls</h2>
+            <h2>
+              <L en={'Booking controls'} />
+            </h2>
             <Notice>
-              Enable only after the hospital notice, actual doctor profiles, SMS and payment configuration
-              have been verified.
+              <L
+                en={
+                  'Enable only after the hospital notice, actual doctor profiles, SMS and payment configuration have been verified.'
+                }
+              />
             </Notice>
             <label className="check-field">
               <input type="checkbox" checked={booking} onChange={(e) => setBooking(e.target.checked)} />{' '}
@@ -333,14 +350,18 @@ export function LiveAdminSettings() {
                 void run(() => api('staff/settings', { booking, online }), 'Booking settings saved.')
               }
             >
-              Save settings
+              <L en={'Save settings'} />
             </Button>
           </section>
           <section className="surface live-panel stack">
-            <h2>Doctor settings & weekly schedules</h2>
+            <h2>
+              <L en={'Doctor settings & weekly schedules'} />
+            </h2>
             <Field label="Doctor">
               <select value={doctor} onChange={(e) => selectDoctor(e.target.value)}>
-                <option value="">Select doctor</option>
+                <option value="">
+                  <L en={'Select doctor'} />
+                </option>
                 {data.doctors.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name} · {rupees(d.feePaise)}
@@ -382,9 +403,11 @@ export function LiveAdminSettings() {
                     )
                   }
                 >
-                  Save doctor settings
+                  <L en={'Save doctor settings'} />
                 </Button>
-                <h3>Add weekly availability</h3>
+                <h3>
+                  <L en={'Add weekly availability'} />
+                </h3>
                 <div className="form-grid">
                   <Field label="Day">
                     <select value={weekday} onChange={(e) => setWeekday(+e.target.value)}>
@@ -420,7 +443,7 @@ export function LiveAdminSettings() {
                     )
                   }
                 >
-                  Add schedule
+                  <L en={'Add schedule'} />
                 </Button>
                 <div className="stack">
                   {data.schedules
@@ -447,7 +470,7 @@ export function LiveAdminSettings() {
                                 );
                             }}
                           >
-                            Disable
+                            <L en={'Disable'} />
                           </Button>
                         )}
                       </div>
@@ -455,16 +478,21 @@ export function LiveAdminSettings() {
                 </div>
               </>
             )}
-            <h3>Generate availability</h3>
+            <h3>
+              <L en={'Generate availability'} />
+            </h3>
             <Button
               disabled={busy}
               onClick={() => void run(() => api('staff/generate', {}), 'Slots generated.')}
             >
-              Generate next 31 days
+              <L en={'Generate next 31 days'} />
             </Button>
             <Notice>
-              Existing reservations are never overwritten. Changing slot duration on an existing schedule may
-              require manual inventory reconciliation.
+              <L
+                en={
+                  'Existing reservations are never overwritten. Changing slot duration on an existing schedule may require manual inventory reconciliation.'
+                }
+              />
             </Notice>
           </section>
         </>
@@ -516,11 +544,15 @@ export function LiveRefunds() {
   }
   return (
     <section className="surface live-panel stack">
-      <h2>Payment reconciliation & refunds</h2>
+      <h2>
+        <L en={'Payment reconciliation & refunds'} />
+      </h2>
       <Notice>
-        Only cancelled visits, late captures and duplicate captures are eligible here. Patient-requested
-        policy refunds use the saved deduction and refund amount. Other reviewed refunds return the original
-        payment amount. Uncertain requests are never blindly retried. Offline refunds need manual review.
+        <L
+          en={
+            'Only cancelled visits, late captures and duplicate captures are eligible here. Patient-requested policy refunds use the saved deduction and refund amount. Other reviewed refunds return the original payment amount. Uncertain requests are never blindly retried. Offline refunds need manual review.'
+          }
+        />
       </Notice>
       {error && (
         <div role="alert" className="form-error">
@@ -528,7 +560,11 @@ export function LiveRefunds() {
         </div>
       )}
       {success && <Notice tone="success">{success}</Notice>}
-      {rows.length === 0 && <p>No refund or reconciliation records.</p>}
+      {rows.length === 0 && (
+        <p>
+          <L en={'No refund or reconciliation records.'} />
+        </p>
+      )}
       {rows.map((r) => (
         <article className="surface live-panel stack" key={r.id}>
           <div className="live-card-head">
@@ -548,10 +584,18 @@ export function LiveRefunds() {
                   value={reason[r.id] || 'cancelled_visit'}
                   onChange={(e) => setReason((v) => ({ ...v, [r.id]: e.target.value }))}
                 >
-                  <option value="cancelled_visit">Cancelled visit</option>
-                  <option value="late_capture">Late payment capture</option>
-                  <option value="duplicate_capture">Duplicate capture</option>
-                  <option value="other_review">Other reviewed reason</option>
+                  <option value="cancelled_visit">
+                    <L en={'Cancelled visit'} />
+                  </option>
+                  <option value="late_capture">
+                    <L en={'Late payment capture'} />
+                  </option>
+                  <option value="duplicate_capture">
+                    <L en={'Duplicate capture'} />
+                  </option>
+                  <option value="other_review">
+                    <L en={'Other reviewed reason'} />
+                  </option>
                 </select>
               </Field>
               <Button
@@ -595,11 +639,13 @@ export function LiveRefunds() {
                   )
                 }
               >
-                Verify refund with Razorpay
+                <L en={'Verify refund with Razorpay'} />
               </Button>
             </>
           ) : (
-            <p>Refund verified as processed.</p>
+            <p>
+              <L en={'Refund verified as processed.'} />
+            </p>
           )}
         </article>
       ))}

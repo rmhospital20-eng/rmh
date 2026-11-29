@@ -1,38 +1,40 @@
-import { publicLive, indexLive, publicContent, publicCatalog, contentPath } from '../lib/live';
+export const dynamic = 'force-dynamic';
 import type { MetadataRoute } from 'next';
-import { doctors, services, articles } from '@hms/types';
+import { canIndex, publicContent, publicCatalog, contentPath } from '../lib/live';
 import { siteUrl } from '../lib/config';
-// URL inventory for later production indexing; demo is explicitly disallowed by robots and metadata.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  if (publicLive) {
-    if (!indexLive) return [];
-    const [entries, catalog] = await Promise.all([publicContent(), publicCatalog()]);
-    return [
-      ...new Set([
-        '/',
-        '/doctors',
-        '/services',
-        '/contact',
-        '/request-callback',
-        '/faq',
-        '/health-library',
-        ...(catalog?.doctors.map((d) => `/doctors/${d.slug}`) || []),
-        ...entries.map(contentPath),
-      ]),
-    ].map((path) => ({ url: new URL(path, siteUrl).href }));
-  }
-  return [
-    '/',
-    '/about',
-    '/doctors',
-    '/services',
-    '/contact',
-    '/request-callback',
-    '/facilities',
-    '/faq',
-    '/health-library',
-    ...doctors.map((d) => `/doctors/${d.slug}`),
-    ...services.map((s) => `/services/${s.slug}`),
-    ...articles.map((a) => `/health-library/${a.slug}`),
-  ].map((path) => ({ url: new URL(path, siteUrl).href }));
+  if (!(await canIndex())) return [];
+  const [entries, catalog] = await Promise.all([publicContent(), publicCatalog()]);
+  const paths = [
+    ...new Set([
+      '/',
+      '/about',
+      '/contact',
+      '/doctors',
+      '/services',
+      '/facilities',
+      '/health-library',
+      '/blog',
+      '/patient-information',
+      '/booking-guide',
+      '/faq',
+      '/announcements',
+      '/policies/privacy',
+      '/policies/terms',
+      '/policies/refund',
+      ...entries.filter((e) => !e.slug.startsWith('home-') && !e.slug.startsWith('media-')).map(contentPath),
+      ...(catalog?.doctors.map((d) => `/doctors/${d.slug}`) || []),
+    ]),
+  ];
+  return paths.flatMap((path) =>
+    ['en', 'hi'].map((lang) => ({
+      url: new URL(`/${lang}${path === '/' ? '' : path}`, siteUrl).href,
+      alternates: {
+        languages: {
+          en: new URL(`/en${path === '/' ? '' : path}`, siteUrl).href,
+          hi: new URL(`/hi${path === '/' ? '' : path}`, siteUrl).href,
+        },
+      },
+    })),
+  );
 }

@@ -1,4 +1,8 @@
 'use client';
+import { BookingSummary } from '../../components/booking-summary';
+import { AppointmentCalendar } from './appointment-calendar';
+import { useLanguage, hospitalConversion } from '@hms/ui';
+import type { PolicyDocument } from '@hms/types';
 import { useEffect, useRef, useState } from 'react';
 import { Brand, Button, Field, Notice, Badge, Icon, L } from '@hms/ui';
 import { api, localDay, when, rupees, human, message, type BookingRecord } from './client';
@@ -6,9 +10,22 @@ import { CancelBookingButton, PolicyExplanation } from './manage-booking';
 import { v3, type CancellationPolicy } from './v3-client';
 import { Captcha } from './captcha';
 import { MoveAppointment, InvoiceButton } from './extended';
-type Doctor = { id: string; slug: string; name: string; specialty: string; feePaise: number };
+type Doctor = {
+  id: string;
+  slug: string;
+  name: string;
+  specialty: string;
+  qualifications?: string;
+  feePaise: number;
+};
 type Slot = { id: string; startsAt: string; endsAt: string };
-type Catalog = { branchId: string; bookingEnabled: boolean; onlineEnabled: boolean; doctors: Doctor[] };
+type Catalog = {
+  branchId: string;
+  timezone?: string;
+  bookingEnabled: boolean;
+  onlineEnabled: boolean;
+  doctors: Doctor[];
+};
 type GatewayOrder = { keyId: string; orderId: string; amount: number; currency: string };
 type CheckoutResult = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type Checkout = { open: () => void; on: (event: string, cb: () => void) => void };
@@ -91,7 +108,14 @@ export function BookingRecords({
   externalBusy?: boolean;
 }) {
   const [busy, setBusy] = useState(''),
-    [err, setErr] = useState('');
+    [err, setErr] = useState(''),
+    [printId, setPrintId] = useState(''),
+    [location, setLocation] = useState<{ name?: string; address?: string; arrivalInstructions?: string }>({});
+  useEffect(() => {
+    void api<typeof location>('public/settings')
+      .then((v) => setLocation(v || {}))
+      .catch(() => {});
+  }, []);
   const locked = useRef(false);
   async function action(row: BookingRecord, kind: 'pay' | 'recover') {
     if (locked.current || externalBusy) return;
@@ -110,7 +134,7 @@ export function BookingRecords({
     }
   }
   return (
-    <div className="stack">
+    <div className={`stack booking-records ${printId ? 'has-print-selection' : ''}`}>
       {err && (
         <div role="alert" className="form-error">
           {err}
@@ -122,7 +146,12 @@ export function BookingRecords({
         </Notice>
       )}
       {rows.map((r) => (
-        <article className="surface live-record" key={r.id}>
+        <article className={`surface live-record ${printId === r.id ? 'selected-print' : ''}`} key={r.id}>
+          <header className="appointment-print-heading">
+            <Brand />
+            <h2>{location.name || 'RM Hospital'}</h2>
+            <p>{location.address}</p>
+          </header>
           <div className="live-card-head">
             <div>
               <h3>{r.doctor}</h3>
@@ -163,9 +192,14 @@ export function BookingRecords({
           )}
           {['needs_review', 'order_pending_review'].includes(r.paymentStatus) && (
             <Notice tone="warning">
-              Payment requires review. Do not make another payment until reception has checked your booking.
+              <L
+                en={
+                  'Payment requires review. Do not make another payment until reception has checked your booking.'
+                }
+              />
             </Notice>
           )}
+          <p className="appointment-arrival">{location.arrivalInstructions}</p>
           <div className="live-actions">
             {r.status === 'held' && r.paymentStatus === 'unpaid' && r.paymentChoice === 'online' && (
               <Button disabled={!!busy || externalBusy} onClick={() => void action(r, 'pay')}>
@@ -183,12 +217,18 @@ export function BookingRecords({
             )}
             <CancelBookingButton row={r} onDone={refresh} disabled={!!busy || externalBusy} />
             {r.status === 'confirmed' && (
-              <Button variant="secondary" onClick={() => window.print()}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setPrintId(r.id);
+                  requestAnimationFrame(() => window.print());
+                }}
+              >
                 <L en="Print confirmation" />
               </Button>
             )}
-            <InvoiceButton id={r.id} />
-            {r.status === 'confirmed' && <MoveAppointment id={r.id} onDone={refresh} />}
+            {!r.delegated && <InvoiceButton id={r.id} />}
+            {r.status === 'confirmed' && !r.delegated && <MoveAppointment id={r.id} onDone={refresh} />}
           </div>
         </article>
       ))}
@@ -198,14 +238,45 @@ export function BookingRecords({
 export function LiveBooking({
   websiteUrl,
   initialDoctor,
-  noticeVersion,
-  noticeUrl,
+  localSynthetic = false,
 }: {
   websiteUrl: string;
   initialDoctor?: string;
-  noticeVersion: string;
-  noticeUrl: string;
+  localSynthetic?: boolean;
 }) {
+  const language = useLanguage();
+  const [family, setFamily] = useState<
+      {
+        id: string;
+        name: string;
+        mrn: string;
+        birthDate: string | null;
+        sex: string;
+        relationship: string;
+        expiresAt: string;
+      }[]
+    >([]),
+    [familyGrantId, setFamilyGrantId] = useState(''),
+    [accountReference, setAccountReference] = useState('');
+  const [identity, setIdentity] = useState<{
+      name: string;
+      mrn: string;
+      birthDate: string | null;
+      dobBasis: string;
+      sex: string;
+    } | null>(null),
+    [email, setEmail] = useState('');
+  const [documents, setDocuments] = useState<PolicyDocument[]>([]),
+    [termsAccepted, setTermsAccepted] = useState(false),
+    [dates, setDates] = useState<string[]>([]),
+    [datesLoading, setDatesLoading] = useState(false),
+    [loaded, setLoaded] = useState(false),
+    [availabilityRefresh, setAvailabilityRefresh] = useState(0);
+  const privacy = documents.find((p) => p.kind === 'privacy'),
+    terms = documents.find((p) => p.kind === 'terms'),
+    refund = documents.find((p) => p.kind === 'refund');
+  const noticeVersion = privacy?.version || '',
+    noticeUrl = websiteUrl + '/policies/privacy';
   const [policy, setPolicy] = useState<CancellationPolicy | null>(null),
     [policyAccepted, setPolicyAccepted] = useState(false);
   const [catalog, setCatalog] = useState<Catalog | null>(null),
@@ -214,6 +285,10 @@ export function LiveBooking({
     [slots, setSlots] = useState<Slot[]>([]),
     [slot, setSlot] = useState(''),
     [name, setName] = useState(''),
+    [dobBasis, setDobBasis] = useState<'exact' | 'estimated' | 'unknown'>('exact'),
+    [birth, setBirth] = useState(''),
+    [ageYears, setAgeYears] = useState(''),
+    [sex, setSex] = useState('unknown'),
     [phone, setPhone] = useState('+91'),
     [code, setCode] = useState(''),
     [sent, setSent] = useState(false),
@@ -228,11 +303,15 @@ export function LiveBooking({
     [slotLoading, setSlotLoading] = useState(false),
     [error, setError] = useState(''),
     [records, setRecords] = useState<BookingRecord[]>([]);
+  const conversionSent = useRef(false);
   const request = useRef(''),
     locked = useRef(false);
   const refresh = async () => setRecords(await api<BookingRecord[]>('bookings'));
   useEffect(() => {
     let active = true;
+    api<PolicyDocument[]>('public/policies')
+      .then((p) => active && setDocuments(p))
+      .catch((e) => active && setError(message(e)));
     v3<CancellationPolicy | null>('policy')
       .then((p) => {
         if (active) setPolicy(p);
@@ -242,18 +321,45 @@ export function LiveBooking({
       .then((c) => {
         if (!active) return;
         setCatalog(c);
-        setDoctor(c?.doctors.find((d) => d.slug === initialDoctor)?.id || c?.doctors[0]?.id || '');
+        setDoctor(
+          initialDoctor
+            ? c?.doctors.find((d) => d.slug === initialDoctor)?.id || ''
+            : c?.doctors[0]?.id || '',
+        );
+        if (initialDoctor && !c?.doctors.some((d) => d.slug === initialDoctor))
+          setError('This doctor profile is unavailable. Please select a published doctor.');
       })
-      .catch((e) => active && setError(message(e)));
-    api<{ phoneVerified: boolean }>('auth/session')
+      .catch((e) => active && setError(message(e)))
+      .finally(() => active && setLoaded(true));
+    api<{ phoneVerified: boolean; accountReference?: string }>('auth/session')
       .then((s) => {
-        if (active) setVerified(s.phoneVerified);
+        if (active) {
+          setVerified(s.phoneVerified);
+          setAccountReference(s.accountReference || '');
+        }
       })
       .catch(() => {});
     return () => {
       active = false;
     };
   }, [initialDoctor]);
+  useEffect(() => {
+    if (!doctor) return;
+    let active = true;
+    setDatesLoading(true);
+    api<string[]>(`dates?doctor=${encodeURIComponent(doctor)}&from=${localDay()}`)
+      .then((v) => {
+        if (active) {
+          setDates(v);
+          setDate(v[0] || localDay());
+        }
+      })
+      .catch((e) => active && setError(message(e)))
+      .finally(() => active && setDatesLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [doctor]);
   useEffect(() => {
     setSlot('');
     setSlots([]);
@@ -267,7 +373,7 @@ export function LiveBooking({
     return () => {
       active = false;
     };
-  }, [doctor, date]);
+  }, [doctor, date, availabilityRefresh]);
   async function run(task: () => Promise<void>) {
     if (locked.current) return;
     locked.current = true;
@@ -277,15 +383,58 @@ export function LiveBooking({
       await task();
     } catch (e) {
       setError(message(e));
+      if (/slot|availability|available|fee|policy/i.test(message(e))) {
+        setStep(0);
+        setAvailabilityRefresh((v) => v + 1);
+        setTermsAccepted(false);
+        setPolicyAccepted(false);
+      }
     } finally {
       locked.current = false;
       setBusy(false);
     }
   }
+  useEffect(() => {
+    if (!verified) return;
+    let active = true;
+    api<typeof family>('patient/family-grants')
+      .then((g) => active && setFamily(g))
+      .catch(() => {});
+    api<{ name: string; mrn: string; birthDate: string | null; dobBasis: string; sex: string } | null>(
+      'patient/identity',
+    )
+      .then((p) => {
+        if (active && p) {
+          setIdentity(p);
+          setName(p.name);
+          setBirth(p.birthDate || '');
+          setDobBasis(p.birthDate ? 'exact' : 'unknown');
+          setSex(p.sex || 'unknown');
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [verified]);
   const d = catalog?.doctors.find((d) => d.id === doctor),
     chosen = slots.find((s) => s.id === slot);
   async function reserve() {
-    if (!d || !slot || !name.trim() || !adult || !consent || !verified || !policy || !policyAccepted) return;
+    if (
+      !d ||
+      !slot ||
+      !name.trim() ||
+      !adult ||
+      !consent ||
+      !verified ||
+      !policy ||
+      !policyAccepted ||
+      !privacy?.id ||
+      !terms?.id ||
+      !refund?.id ||
+      !termsAccepted
+    )
+      return;
     await run(async () => {
       if (!request.current) request.current = crypto.randomUUID();
       const booking = await api<BookingRecord>('bookings/create', {
@@ -295,23 +444,34 @@ export function LiveBooking({
         requestId: request.current,
         expectedFeePaise: d.feePaise,
         policyVersion: policy.version,
+        privacyId: privacy!.id,
+        termsId: terms!.id,
+        refundId: refund!.id,
+        termsAccepted,
+        privacyAccepted: consent,
+        language,
+        familyGrantId: familyGrantId || null,
         adult,
         consent,
+        dobBasis,
+        birthDate: dobBasis === 'exact' ? birth : null,
+        ageYears: dobBasis === 'estimated' ? Number(ageYears) : null,
+        sex,
       });
+      if (!familyGrantId && email.trim())
+        await api('patient/email', { email: email.trim() }).catch(() =>
+          setError('Appointment saved. Optional email could not be saved. Update it with reception.'),
+        );
       setRecords([booking]);
       setStep(3);
+      if (booking.status === 'confirmed' && !conversionSent.current) {
+        hospitalConversion('appointment_confirmed', language);
+        conversionSent.current = true;
+      }
       await refresh().catch(() => {});
       if (payment === 'online' && booking.status === 'held') await checkout(booking.id, refresh, setError);
     });
   }
-  const [maxDate] = useState(() =>
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date(Date.now() + 30 * 86400000)),
-  );
   return (
     <div className="booking-page">
       <header className="booking-header">
@@ -334,7 +494,7 @@ export function LiveBooking({
           </div>
         </div>
       </header>
-      <main id="main" className="booking-container">
+      <main id="main" className="booking-container booking-container-live">
         <div className="booking-intro">
           <span className="eyebrow">
             <L en="Appointments" />
@@ -361,8 +521,15 @@ export function LiveBooking({
             {error}
           </div>
         )}
-        {catalog === null && (
-          <Notice>Loading booking availability. If this persists, contact reception.</Notice>
+        {!loaded && (
+          <div className="booking-skeleton" role="status">
+            <L en="Loading appointment availability…" />
+          </div>
+        )}
+        {loaded && !catalog && (
+          <Notice>
+            <L en={'Appointment services are not configured. Please contact reception.'} />
+          </Notice>
         )}
         {catalog && !catalog.bookingEnabled && (
           <Notice tone="warning">
@@ -377,7 +544,7 @@ export function LiveBooking({
                   en={
                     [
                       'Choose your appointment',
-                      'Verify your mobile',
+                      verified ? 'Patient details' : 'Verify your mobile',
                       'Review and reserve',
                       'Your appointments',
                     ][step]
@@ -398,46 +565,81 @@ export function LiveBooking({
                       ))}
                     </select>
                   </Field>
-                  <Field label="Appointment date">
-                    <input
-                      type="date"
-                      min={localDay()}
-                      max={maxDate}
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                    />
-                  </Field>
-                  <h3>
-                    <L en="Available times" />
-                  </h3>
-                  <div className="slot-grid">
-                    {slots.map((s) => (
-                      <button
-                        type="button"
-                        className={`slot-btn ${slot === s.id ? 'selected' : ''}`}
-                        aria-pressed={slot === s.id}
-                        key={s.id}
-                        onClick={() => setSlot(s.id)}
-                      >
-                        {new Intl.DateTimeFormat('en-IN', {
-                          timeZone: 'Asia/Kolkata',
-                          timeStyle: 'short',
-                        }).format(new Date(s.startsAt))}
-                      </button>
-                    ))}
+                  <div className="appointment-picker">
+                    <div className="appointment-date-pane">
+                      <AppointmentCalendar
+                        dates={dates}
+                        value={date}
+                        onChange={setDate}
+                        timezone={catalog.timezone || 'Asia/Kolkata'}
+                        loading={datesLoading}
+                      />
+                    </div>
+                    <div className="appointment-time-pane">
+                      <div className="live-card-head">
+                        <h3>
+                          <L en="Available times" />
+                        </h3>
+                        <button
+                          className="back-link"
+                          type="button"
+                          disabled={slotLoading}
+                          onClick={() => setAvailabilityRefresh((v) => v + 1)}
+                        >
+                          <L en="Refresh availability" />
+                        </button>
+                      </div>
+                      {slotLoading ? (
+                        <div className="booking-skeleton" role="status">
+                          <L en="Checking availability…" />
+                        </div>
+                      ) : slots.length === 0 ? (
+                        <Notice>
+                          <L en={'No available appointments on this date.'} />
+                        </Notice>
+                      ) : (
+                        ['Morning', 'Afternoon', 'Evening'].map((period, i) => {
+                          const group = slots.filter((s) => {
+                            const hour = Number(
+                              new Intl.DateTimeFormat('en-GB', {
+                                timeZone: catalog.timezone || 'Asia/Kolkata',
+                                hour: '2-digit',
+                                hourCycle: 'h23',
+                              }).format(new Date(s.startsAt)),
+                            );
+                            return i === 0 ? hour < 12 : i === 1 ? hour >= 12 && hour < 17 : hour >= 17;
+                          });
+                          return group.length ? (
+                            <fieldset className="slot-period" key={period}>
+                              <legend>
+                                <L en={period} />
+                              </legend>
+                              <div className="slot-grid">
+                                {group.map((s) => (
+                                  <button
+                                    type="button"
+                                    className={`slot-btn ${slot === s.id ? 'selected' : ''}`}
+                                    aria-pressed={slot === s.id}
+                                    key={s.id}
+                                    onClick={() => setSlot(s.id)}
+                                  >
+                                    {new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-IN', {
+                                      timeZone: catalog.timezone || 'Asia/Kolkata',
+                                      timeStyle: 'short',
+                                    }).format(new Date(s.startsAt))}
+                                  </button>
+                                ))}
+                              </div>
+                            </fieldset>
+                          ) : null;
+                        })
+                      )}
+                    </div>
                   </div>
-                  {slotLoading ? (
-                    <p>Checking availability…</p>
-                  ) : (
-                    slots.length === 0 && (
-                      <Notice>
-                        <L en="No available appointments on this date." />
-                      </Notice>
-                    )
-                  )}
                   <Button
                     disabled={!slot}
                     onClick={() => {
+                      hospitalConversion('appointment_started', language);
                       setStep(1);
                       setError('');
                     }}
@@ -448,12 +650,19 @@ export function LiveBooking({
               )}
               {step === 1 && (
                 <>
-                  {verified ? (
-                    <Notice tone="success">
-                      <L en="Mobile verified. Use your own account for an adult self-booking." />
-                    </Notice>
-                  ) : (
-                    <>
+                  {!verified ? (
+                    <div className="booking-verification stack">
+                      <div className="verification-intro">
+                        <span className="icon-tile">
+                          <Icon name="shield" />
+                        </span>
+                        <p>
+                          <L
+                            en="Start with your mobile number. We’ll verify it before asking for patient details."
+                            hi="पहले अपना मोबाइल नंबर दें। रोगी का विवरण पूछने से पहले हम इसे सत्यापित करेंगे।"
+                          />
+                        </p>
+                      </div>
                       <Field label="Mobile number (with country code)">
                         <input
                           type="tel"
@@ -465,13 +674,24 @@ export function LiveBooking({
                       </Field>
                       {!sent ? (
                         <>
-                          <Captcha onToken={setCaptcha} resetKey={reset} />
+                          {localSynthetic ? (
+                            <p className="booking-local-hint">
+                              Local test: +919000000001 · code 123456. No SMS is sent.
+                            </p>
+                          ) : (
+                            <Captcha onToken={setCaptcha} resetKey={reset} />
+                          )}
                           <Button
-                            disabled={busy || !captcha || !/^\+[1-9]\d{7,14}$/.test(phone)}
+                            disabled={
+                              busy || (!captcha && !localSynthetic) || !/^\+[1-9]\d{7,14}$/.test(phone)
+                            }
                             onClick={() =>
                               void run(async () => {
                                 try {
-                                  await api('auth/otp', { phone, captchaToken: captcha });
+                                  await api('auth/otp', {
+                                    phone,
+                                    captchaToken: localSynthetic ? 'local-synthetic' : captcha,
+                                  });
                                   setSent(true);
                                 } finally {
                                   setCaptcha('');
@@ -480,7 +700,10 @@ export function LiveBooking({
                               })
                             }
                           >
-                            <L en="Send verification code" />
+                            <L
+                              en={busy ? 'Sending code…' : 'Send verification code'}
+                              hi={busy ? 'कोड भेज रहे हैं…' : 'सत्यापन कोड भेजें'}
+                            />
                           </Button>
                         </>
                       ) : (
@@ -517,49 +740,194 @@ export function LiveBooking({
                           </Button>
                         </>
                       )}
-                    </>
+                      <p className="booking-privacy-note">
+                        <L
+                          en="Your mobile is used to verify your account."
+                          hi="आपके खाते के सत्यापन के लिए मोबाइल का उपयोग होता है।"
+                        />{' '}
+                        <a href={noticeUrl} target="_blank" rel="noopener noreferrer">
+                          <L en="Privacy policy" />
+                        </a>
+                      </p>
+                      <Button variant="secondary" onClick={() => setStep(0)}>
+                        <L en="Back" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="patient-details-grid">
+                      <div className="verified-account">
+                        <Icon name="check" size={16} />
+                        <span>
+                          <L en="Mobile verified" hi="मोबाइल सत्यापित" />
+                          {identity && !familyGrantId ? ` · ${identity.mrn}` : ''}
+                        </span>
+                      </div>
+                      {family.length > 0 && (
+                        <Field label="Booking for">
+                          <select
+                            value={familyGrantId}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setFamilyGrantId(value);
+                              const p = value ? family.find((x) => x.id === value) : identity;
+                              setName(p?.name || '');
+                              setBirth(p?.birthDate || '');
+                              setDobBasis(p?.birthDate ? 'exact' : 'unknown');
+                              setSex(p?.sex || 'unknown');
+                            }}
+                          >
+                            <option value="">Myself</option>
+                            {family.map((g) => (
+                              <option value={g.id} key={g.id}>
+                                {g.name} · {g.relationship}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                      )}
+                      <Field label="Patient full name">
+                        <input
+                          required
+                          maxLength={100}
+                          autoComplete="name"
+                          disabled={!!familyGrantId}
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                        />
+                      </Field>
+                      <Field label="Sex">
+                        <select value={sex} onChange={(e) => setSex(e.target.value)}>
+                          <option value="unknown">
+                            <L en="Prefer not to say" />
+                          </option>
+                          <option value="female">
+                            <L en="Female" />
+                          </option>
+                          <option value="male">
+                            <L en="Male" />
+                          </option>
+                          <option value="other">
+                            <L en="Other" />
+                          </option>
+                        </select>
+                      </Field>
+                      <Field label="Birth information">
+                        <select
+                          value={dobBasis}
+                          onChange={(e) => setDobBasis(e.target.value as typeof dobBasis)}
+                        >
+                          <option value="exact">
+                            <L en="Exact date" />
+                          </option>
+                          <option value="estimated">
+                            <L en="I only know my age" />
+                          </option>
+                          <option value="unknown">
+                            <L en="Prefer not to say" />
+                          </option>
+                        </select>
+                      </Field>
+                      {dobBasis === 'exact' && (
+                        <Field label="Birth date">
+                          <input
+                            type="date"
+                            required
+                            min="1900-01-01"
+                            max={
+                              familyGrantId
+                                ? localDay()
+                                : new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+                                    .toISOString()
+                                    .slice(0, 10)
+                            }
+                            autoComplete="bday"
+                            value={birth}
+                            onChange={(e) => setBirth(e.target.value)}
+                          />
+                        </Field>
+                      )}
+                      {dobBasis === 'estimated' && (
+                        <Field label="Age in years">
+                          <input
+                            type="number"
+                            required
+                            min={18}
+                            max={120}
+                            value={ageYears}
+                            onChange={(e) => setAgeYears(e.target.value)}
+                          />
+                        </Field>
+                      )}
+                      <details className="optional-patient-fields">
+                        <summary>
+                          <L
+                            en="Optional email & family booking help"
+                            hi="वैकल्पिक ईमेल और परिवार की बुकिंग सहायता"
+                          />
+                        </summary>
+                        <div className="optional-patient-content">
+                          <Field label="Optional email">
+                            <input
+                              type="email"
+                              value={email}
+                              maxLength={254}
+                              autoComplete="email"
+                              onChange={(e) => setEmail(e.target.value)}
+                            />
+                          </Field>
+                          {!family.length && (
+                            <>
+                              <p>
+                                <L
+                                  en="For a family member, reception must register the patient and verify your authority. A shared mobile does not grant access to another patient’s records."
+                                  hi="परिवार के सदस्य के लिए रिसेप्शन रोगी का पंजीकरण और आपके अधिकार का सत्यापन करेगा। साझा मोबाइल से दूसरे रोगी के रिकॉर्ड की पहुँच नहीं मिलती।"
+                                />
+                              </p>
+                              <small>
+                                Account verification reference:{' '}
+                                {accountReference || 'Available after sign-in'}
+                              </small>
+                              <a href={`${websiteUrl}/contact`}>
+                                <L en="Contact reception" />
+                              </a>
+                            </>
+                          )}
+                        </div>
+                      </details>
+                      {familyGrantId && (
+                        <p className="family-booking-note">
+                          Authorised family booking only. Clinical records remain restricted.
+                        </p>
+                      )}
+                      <label className="check-field patient-adult">
+                        <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                        <L
+                          en="I am at least 18 and authorised to book for the selected patient."
+                          hi="मेरी उम्र कम से कम 18 वर्ष है और मैं चुने गए रोगी के लिए बुकिंग करने को अधिकृत हूँ।"
+                        />
+                      </label>
+                      <div className="live-actions booking-step-actions">
+                        <Button variant="secondary" onClick={() => setStep(0)}>
+                          <L en="Back" />
+                        </Button>
+                        <Button
+                          disabled={
+                            !verified ||
+                            !adult ||
+                            name.trim().length < 2 ||
+                            (dobBasis === 'exact' && !birth) ||
+                            (!familyGrantId &&
+                              dobBasis === 'estimated' &&
+                              !(Number(ageYears) >= 18 && Number(ageYears) <= 120)) ||
+                            (!!email && !/^[^ @]+@[^ @]+\.[^ @]+$/.test(email))
+                          }
+                          onClick={() => setStep(2)}
+                        >
+                          <L en="Review appointment" hi="अपॉइंटमेंट की समीक्षा करें" />
+                        </Button>
+                      </div>
+                    </div>
                   )}
-                  <Field label="Patient full name">
-                    <input
-                      required
-                      maxLength={100}
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </Field>
-                  <label className="check-field">
-                    <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />{' '}
-                    <L
-                      en="I am at least 18 and booking for myself. For minors or family members, contact reception."
-                      hi="मेरी उम्र कम से कम 18 वर्ष है और मैं अपने लिए बुकिंग कर रहा/रही हूँ। नाबालिगों या परिवार के सदस्यों के लिए रिसेप्शन से संपर्क करें।"
-                    />
-                  </label>
-                  <label className="check-field">
-                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-                    <span>
-                      <L en="I acknowledge the" hi="मैं स्वीकार करता/करती हूँ" />{' '}
-                      <a className="back-link" href={noticeUrl} target="_blank" rel="noopener noreferrer">
-                        <L en="privacy and booking notice" hi="गोपनीयता और बुकिंग सूचना" />
-                      </a>{' '}
-                      ({noticeVersion}){' '}
-                      <L
-                        en="and authorize processing for this appointment."
-                        hi="और इस अपॉइंटमेंट के लिए डेटा उपयोग की अनुमति देता/देती हूँ।"
-                      />
-                    </span>
-                  </label>
-                  <div className="live-actions">
-                    <Button variant="secondary" onClick={() => setStep(0)}>
-                      <L en="Back" />
-                    </Button>
-                    <Button
-                      disabled={!verified || !adult || !consent || name.trim().length < 2}
-                      onClick={() => setStep(2)}
-                    >
-                      <L en="Continue" />
-                    </Button>
-                  </div>
                 </>
               )}
               {step === 2 && (
@@ -602,8 +970,39 @@ export function LiveBooking({
                       <L en="Pay online using Razorpay" />
                     </label>
                   )}
+                  <label className="check-field">
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    <span>
+                      <L en="I acknowledge the" hi="मैं" />{' '}
+                      <a className="back-link" href={noticeUrl} target="_blank" rel="noopener noreferrer">
+                        <L en="privacy policy" hi="गोपनीयता नीति" />
+                      </a>{' '}
+                      ({noticeVersion}){' '}
+                      <L
+                        en="and understand how my information is used for this visit."
+                        hi="और इस मुलाकात के लिए जानकारी के उपयोग को समझता/समझती हूँ।"
+                      />
+                    </span>
+                  </label>
+                  <label className="check-field">
+                    <input
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(e) => setTermsAccepted(e.target.checked)}
+                    />
+                    <span>
+                      <L en="I accept the terms and conditions" />{' '}
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={`${websiteUrl}/policies/terms?version=${encodeURIComponent(terms?.version || '')}&lang=${language}`}
+                      >
+                        ({terms?.version || 'Unavailable'})
+                      </a>
+                    </span>
+                  </label>
                   <div className="stack">
-                    {policy ? (
+                    {policy && refund?.id ? (
                       <>
                         <PolicyExplanation policy={policy} />
                         <label className="check-field">
@@ -641,7 +1040,19 @@ export function LiveBooking({
                     >
                       <L en="Back" />
                     </Button>
-                    <Button disabled={busy || !policy || !policyAccepted} onClick={() => void reserve()}>
+                    <Button
+                      disabled={
+                        busy ||
+                        !consent ||
+                        !policy ||
+                        !policyAccepted ||
+                        !termsAccepted ||
+                        !privacy?.id ||
+                        !terms?.id ||
+                        !refund?.id
+                      }
+                      onClick={() => void reserve()}
+                    >
                       {busy ? 'Reserving…' : payment === 'online' ? 'Reserve & pay' : 'Confirm appointment'}
                     </Button>
                   </div>
@@ -662,32 +1073,34 @@ export function LiveBooking({
               )}
             </section>
             <aside className="surface booking-summary stack">
-              <h3>
-                <L en="Appointment summary" />
-              </h3>
-              <p>{d?.name || 'Select a doctor'}</p>
-              <p>{d?.specialty}</p>
-              <div className="review-row">
-                <span>
-                  <L en="Date" />
-                </span>
-                <strong>{date}</strong>
-              </div>
-              <div className="review-row">
-                <span>
-                  <L en="Time" />
-                </span>
-                <strong>{chosen ? when(chosen.startsAt) : 'Not selected'}</strong>
-              </div>
-              <div className="summary-total">
-                <span>
-                  <L en="Consultation" />
-                </span>
-                <strong>{d ? rupees(d.feePaise) : '—'}</strong>
-              </div>
-              <Notice>
-                <L en="For emergencies or urgent symptoms, contact local emergency services instead of online booking." />
-              </Notice>
+              <BookingSummary total={d ? rupees(d.feePaise) : undefined}>
+                <h3>
+                  <L en="Appointment summary" />
+                </h3>
+                <p>{d?.name || 'Select a doctor'}</p>
+                <p>{d?.specialty}</p>
+                <div className="review-row">
+                  <span>
+                    <L en="Date" />
+                  </span>
+                  <strong>{date}</strong>
+                </div>
+                <div className="review-row">
+                  <span>
+                    <L en="Time" />
+                  </span>
+                  <strong>{chosen ? when(chosen.startsAt) : 'Not selected'}</strong>
+                </div>
+                <div className="summary-total">
+                  <span>
+                    <L en="Consultation" />
+                  </span>
+                  <strong>{d ? rupees(d.feePaise) : '—'}</strong>
+                </div>
+                <Notice>
+                  <L en="For emergencies or urgent symptoms, contact local emergency services instead of online booking." />
+                </Notice>
+              </BookingSummary>
             </aside>
           </div>
         )}
@@ -713,7 +1126,7 @@ export function MyBookings({ websiteUrl }: { websiteUrl: string }) {
   return (
     <main id="main" className="booking-container stack">
       <a className="back-link" href="/patient">
-        Patient records &amp; preferences
+        <L en={'Patient records & preferences'} />
       </a>
       <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
       <div className="live-card-head">

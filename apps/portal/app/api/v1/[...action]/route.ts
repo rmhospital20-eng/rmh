@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { env, scope, sessionClient, rpc, currentUser, staffContext } from '../../../../lib/server/supabase';
+import {
+  env,
+  scope,
+  sessionClient,
+  serviceClient,
+  rpc,
+  currentUser,
+  staffContext,
+} from '../../../../lib/server/supabase';
 import {
   createOrder,
   settle,
@@ -12,6 +21,7 @@ import {
   paymentConfig,
 } from '../../../../lib/server/razorpay';
 import { demoEnabled } from '../../../../lib/config';
+import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const reply = (data: unknown, status = 200) =>
@@ -24,6 +34,7 @@ const uuid = z.string().uuid(),
   idstr = z.string().max(100);
 const notice = () => env('HMS_NOTICE_VERSION');
 const errors: Record<string, [number, string]> = {
+  NOTICE_CHANGED: [409, 'A policy changed. Reload and review the current policy versions.'],
   POLICY_CHANGED: [409, 'The cancellation policy changed. Reload and review it.'],
   AUTH_REQUIRED: [401, 'Please sign in again.'],
   FORBIDDEN: [403, 'You do not have access to this operation.'],
@@ -55,10 +66,22 @@ const errors: Record<string, [number, string]> = {
   FORBIDDEN_OR_INVALID_TRANSITION: [409, 'This status change is not allowed.'],
   NOT_PAYABLE: [409, 'This invoice cannot be collected.'],
   INVALID_STATUS: [409, 'This appointment cannot be edited in its current state.'],
+  DUPLICATE_PATIENT: [
+    409,
+    'A matching patient already exists. Use the patient search and registration page to review the matches.',
+  ],
+  GUARDIAN_REQUIRED: [409, 'A guardian name and phone are required for a child.'],
   SIGNED_RECORD: [409, 'Signed records cannot be edited as drafts.'],
   OTP_FAILED: [400, 'Could not send or verify the code. Check your details or try later.'],
   LOGIN_FAILED: [401, 'Invalid credentials or unavailable account.'],
   MFA_FAILED: [400, 'Authentication code could not be verified.'],
+  STEP_UP_REQUIRED: [
+    401,
+    'Your last authenticator check is too old. Sign out, sign in again with your authenticator code, then retry.',
+  ],
+  INVALID_STATE: [409, 'This onboarding step is not available in the current state.'],
+  INVITATION_EXPIRED: [409, 'The invitation has expired. Ask an administrator to start again.'],
+  FACTOR_CHANGED: [409, 'The authenticator changed after confirmation. Onboarding must be restarted.'],
   CSRF: [403, 'Request origin not allowed.'],
   CONTENT_LOCKED: [409, 'Only draft content can be edited.'],
   SCHEDULE_OVERLAP: [409, 'This schedule overlaps an existing schedule.'],
@@ -79,7 +102,7 @@ function fail(error: unknown) {
     500,
     'Operation could not be completed. Please try again or contact reception.',
   ];
-  return reply({ error: safe[1] }, safe[0]);
+  return reply({ error: safe[1], code: errors[msg] ? msg : 'UNAVAILABLE' }, safe[0]);
 }
 function sameOrigin(req: NextRequest) {
   const origin = req.headers.get('origin');
@@ -106,22 +129,79 @@ async function webhook(req: NextRequest) {
     return reply({ error: 'Invalid signature' }, 401);
   const eventId = req.headers.get('x-razorpay-event-id');
   const payload = JSON.parse(raw);
-  if (!['payment.captured', 'order.paid'].includes(payload.event)) return reply({ received: true });
+  const service = serviceClient();
+  if (!eventId || eventId.length > 200) return reply({ error: 'Missing event details' }, 400);
+  // Refund events: matched to our own refund by provider id or receipt; anything that does not match is held for review.
+  if (['refund.processed', 'refund.failed', 'refund.created'].includes(payload.event)) {
+    const r = payload.payload?.refund?.entity;
+    if (!r?.id || !r?.payment_id || !Number.isInteger(r?.amount))
+      return reply({ error: 'Missing event details' }, 400);
+    await rpc(service, 'hms_v6_webhook_refund', {
+      p_event: eventId,
+      p_digest: digest(raw),
+      p_provider_refund: r.id,
+      p_provider_payment: r.payment_id,
+      p_amount: r.amount,
+      p_status:
+        payload.event === 'refund.processed'
+          ? 'processed'
+          : payload.event === 'refund.failed'
+            ? 'failed'
+            : 'pending',
+      p_receipt: typeof r.receipt === 'string' ? r.receipt : '',
+    });
+    return reply({ received: true });
+  }
+  if (!['payment.captured', 'order.paid'].includes(payload.event)) {
+    // Recorded once and otherwise ignored: a failed attempt never changes a paid order, and a replay changes nothing.
+    await rpc(service, 'hms_v6_webhook_note', {
+      p_event: eventId,
+      p_type: String(payload.event || 'unknown'),
+      p_digest: digest(raw),
+    });
+    return reply({ received: true });
+  }
   const p = payload.payload?.payment?.entity;
-  if (!eventId || eventId.length > 200 || !p?.id || !p?.order_id)
-    return reply({ error: 'Missing event details' }, 400);
-  const result = await settle(p.order_id, p.id, null, eventId, digest(raw));
-  if ((result as { status?: string }).status === 'pending_capture')
-    return reply({ error: 'Awaiting capture' }, 503);
+  if (!p?.id || !p?.order_id) return reply({ error: 'Missing event details' }, 400);
+  try {
+    const result = await settle(p.order_id, p.id, null, eventId, digest(raw));
+    if ((result as { status?: string }).status === 'pending_capture')
+      return reply({ error: 'Awaiting capture' }, 503);
+  } catch (e) {
+    // An amount that disagrees with the order is held for review and acknowledged, not retried for ever.
+    if (e instanceof Error && e.message === 'PAYMENT_MISMATCH') {
+      await rpc(service, 'hms_v6_webhook_mismatch', {
+        p_event: eventId,
+        p_digest: digest(raw),
+        p_order: String(p.order_id),
+        p_amount: Number.isInteger(p.amount) ? p.amount : 0,
+      });
+      return reply({ received: true, review: true });
+    }
+    throw e;
+  }
   return reply({ received: true });
 }
 export async function GET(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
+  const denial: DenialContext = { requestId: randomUUID(), surface: 'v1' };
   try {
     if (demoEnabled) return reply({ error: 'Live API disabled in demo mode' }, 503);
     const action = (await params).action.join('/'),
-      client = await sessionClient();
+      client = await sessionClient(denial.requestId);
+    denial.path = action;
     const q = req.nextUrl.searchParams;
     if (action === 'catalog') return reply(await rpc(client, 'hms_catalog', scope()));
+    if (action === 'public/policies')
+      return reply(await rpc(client, 'hms_public_policies', { p_slug: scope().p_slug }));
+    if (action === 'public/settings') return reply(await rpc(client, 'hms_public_settings', scope()));
+    if (action === 'dates')
+      return reply(
+        await rpc(client, 'hms_product_dates', {
+          ...scope(),
+          p_doctor: uuid.parse(q.get('doctor')),
+          p_from: day.parse(q.get('from')),
+        }),
+      );
     if (action === 'slots')
       return reply(
         await rpc(client, 'hms_available_slots', {
@@ -130,13 +210,25 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
           p_date: day.parse(q.get('date')),
         }),
       );
+    if (action === 'patient/family-grants') {
+      await currentUser(client);
+      return reply(await rpc(client, 'hms_product_family_grants', scope()));
+    }
+    if (action === 'patient/identity') {
+      await currentUser(client);
+      return reply(await rpc(client, 'hms_product_my_identity', { p_slug: scope().p_slug }));
+    }
     if (action === 'bookings') {
       await currentUser(client);
       return reply(await rpc(client, 'hms_my_bookings', { p_slug: scope().p_slug }));
     }
     if (action === 'auth/session') {
       const { data } = await client.auth.getUser();
-      return reply({ signedIn: !!data.user, phoneVerified: !!data.user?.phone_confirmed_at });
+      return reply({
+        signedIn: !!data.user,
+        phoneVerified: !!data.user?.phone_confirmed_at,
+        accountReference: data.user?.id || null,
+      });
     }
     const ctx = await staffContext(client);
     const args = { p_org: ctx.organizationId, p_branch: ctx.branchId };
@@ -166,10 +258,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
       return reply(await rpc(client, 'hms_clinical_draft', { p_id: uuid.parse(q.get('id')), p_note: null }));
     return reply({ error: 'Not found' }, 404);
   } catch (e) {
+    await recordDenial(e, denial);
     return fail(e);
   }
 }
 export async function POST(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
+  const denial: DenialContext = { requestId: randomUUID(), surface: 'v1' };
   try {
     if (demoEnabled) return reply({ error: 'Live API disabled in demo mode' }, 503);
     const action = (await params).action.join('/');
@@ -182,7 +276,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     sameOrigin(req);
     const b = await body(req),
-      client = await sessionClient();
+      client = await sessionClient(denial.requestId);
+    denial.path = action;
     if (action === 'auth/otp') {
       const input = z.object({ phone, captchaToken: token }).parse(b);
       const { error } = await client.auth.signInWithOtp({
@@ -242,10 +337,29 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         code: input.code,
       });
       if (error) throw new Error('MFA_FAILED');
-      const ctx = await staffContext(client);
-      return reply(ctx);
+      // An invitee who has not completed the approved onboarding verified a factor but has no staff context yet.
+      // Staff access itself is decided in the database on every call; this only shapes the response.
+      const ctx = await staffContext(client).catch((e) => {
+        if (e instanceof Error && e.message === 'FORBIDDEN') return null;
+        throw e;
+      });
+      return reply(ctx ?? { verified: true, staff: false });
+    }
+    if (action === 'auth/onboarding-confirm') {
+      const input = z.object({ code: z.string().regex(/^\d{8}$/) }).parse(b);
+      await currentUser(client);
+      // The result (ok / reason) is returned as data, not thrown, so wrong-attempt counters commit in the database.
+      return reply(
+        await rpc(client, 'hms_v5_onboarding_confirm', { p_code: input.code, p_correlation: randomUUID() }),
+      );
     }
     const user = await currentUser(client);
+    denial.actor = user.id;
+    if (action === 'patient/email') {
+      const email = z.string().email().max(254).parse(b.email);
+      await rpc(client, 'hms_product_my_email', { p_slug: scope().p_slug, p_email: email });
+      return reply({ saved: true });
+    }
     if (action === 'bookings/create') {
       const input = z
         .object({
@@ -257,21 +371,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           policyVersion: z.number().int().min(1),
           adult: z.literal(true),
           consent: z.literal(true),
+          privacyAccepted: z.literal(true),
+          termsAccepted: z.literal(true),
+          privacyId: uuid,
+          termsId: uuid,
+          refundId: uuid,
+          familyGrantId: uuid.nullable().optional(),
+          language: z.enum(['en', 'hi']),
+          birthDate: day.nullable().optional(),
+          dobBasis: z.enum(['exact', 'estimated', 'unknown']).default('unknown'),
+          ageYears: z.number().int().min(0).max(130).nullable().optional(),
+          sex: z.enum(['female', 'male', 'other', 'unknown']).default('unknown'),
         })
         .parse(b);
-      return reply(
-        await rpc(client, 'hms_v4_book_self', {
-          ...scope(),
-          p_slot: input.slotId,
-          p_name: input.name,
-          p_payment: input.payment,
-          p_request: input.requestId,
-          p_notice: notice(),
-          p_adult: input.adult,
-          p_expected_fee: input.expectedFeePaise,
-          p_policy: input.policyVersion,
-        }),
-      );
+      return reply(await rpc(client, 'hms_product_book', { ...scope(), p_input: input }));
     }
     if (action === 'bookings/cancel')
       return reply({ error: 'Review the current cancellation quote at Manage booking.' }, 409);
@@ -454,6 +567,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     return reply({ error: 'Not found' }, 404);
   } catch (e) {
+    await recordDenial(e, denial);
     return fail(e);
   }
 }

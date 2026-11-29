@@ -35,6 +35,7 @@ export function message(e: unknown) {
   return e instanceof Error ? e.message : 'Operation could not be completed.';
 }
 export type BookingRecord = {
+  delegated?: boolean;
   id: string;
   reference: string;
   mrn?: string;

@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { Button, Field, Notice, Badge, L } from '@hms/ui/english';
+import { Button, Field, Notice, Badge, L } from '@hms/ui';
 import { v3, type CancellationPolicy } from './v3-client';
 import { v2 } from './v2-client';
 import { message, when, human } from './client';
@@ -213,7 +213,7 @@ function SearchBox({
         />
       </Field>
       <Button type="submit" icon="search" disabled={busy || value.trim().length < 3}>
-        Search
+        <L en={'Search'} />
       </Button>
     </form>
   );

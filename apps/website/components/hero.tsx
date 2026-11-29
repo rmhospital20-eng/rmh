@@ -10,8 +10,12 @@ export function HospitalIllustration() {
           <Icon name="heart" size={22} />
         </span>
         <div>
-          <strong>Care made personal</strong>
-          <small>One connected journey</small>
+          <strong>
+            <L en={'Care made personal'} />
+          </strong>
+          <small>
+            <L en={'One connected journey'} />
+          </small>
         </div>
       </div>
     </div>

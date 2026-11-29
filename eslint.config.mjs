@@ -11,6 +11,7 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/.next/**',
+      '**/.next-phase3b*/**',
       '**/.turbo/**',
       '**/next-env.d.ts',
       'review/**',

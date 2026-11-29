@@ -1,4 +1,3 @@
-import { EnglishScope } from '@hms/ui';
 import type { Metadata } from 'next';
 import { PortalPWA } from '../../components/pwa';
 import { isPwaRole, pwaMetadata } from '../../lib/pwa';
@@ -17,7 +16,7 @@ export default async function RoleLayout({
   return (
     <>
       {pwa && <PortalPWA />}
-      <EnglishScope>{children}</EnglishScope>
+      {children}
     </>
   );
 }

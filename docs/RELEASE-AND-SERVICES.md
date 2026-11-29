@@ -76,9 +76,9 @@ Environment-variable changes never trigger a build: redeploy that project after 
 
 The complete list of website-to-system links (the contracts):
 
-1. Supabase public RPCs `hms_catalog` and `hms_public_content` (read-only, anon-executable). `hms_available_slots` is the public slot RPC used by the portal booking page.
+1. Supabase public RPCs `hms_catalog`, `hms_public_content`, `hms_public_settings`, and `hms_public_policies` (read-only, anon-executable). `hms_available_slots` is the public slot RPC used by the portal booking page.
 2. `POST {portal}/api/public/inquiry` with `{name, phone, category, consent, token}`. CORS allows only `NEXT_PUBLIC_WEBSITE_URL`; needs `HMS_DEMO_MODE=false` and `HMS_CALLBACK_ENABLED=true` on the portal.
-3. Links to portal pages `/book`, `/login`, `/manage-booking`, `/my-bookings`.
+3. Links to portal pages `/book`, `/login`, `/manage-booking`, `/patient`.
 
 These are checked by `pnpm test:contracts` on every PR and by the post-deploy smoke test.
 

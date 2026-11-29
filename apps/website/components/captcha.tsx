@@ -1,4 +1,5 @@
 'use client';
+import { L } from '@hms/ui';
 import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 type Turnstile = {
@@ -47,6 +48,8 @@ export function Captcha({ onToken, resetKey = 0 }: { onToken: (token: string) =>
       <div ref={el} className="captcha-wrap" aria-label="Security verification" />
     </>
   ) : (
-    <p className="form-error">Security verification is not configured. Contact the administrator.</p>
+    <p className="form-error">
+      <L en={'Security verification is not configured. Contact the administrator.'} />
+    </p>
   );
 }
