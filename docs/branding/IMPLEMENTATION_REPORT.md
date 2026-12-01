@@ -1,5 +1,21 @@
 # RM Hospital branding: implementation report
 
+## 2026-12-01: official-name correction
+
+Official English name: **RAJNISH MEMORIAL HOSPITAL**. Source: the updated 424-file package recorded in `ASSET_MAPPING.md`.
+
+- Replaced all 34 integrated assets (14 website, 20 portal; 19 differ in bytes) at their existing paths. Dimensions/viewBoxes, RM emblem, palette, tagline and UI layout are preserved. Historical reference images remain excluded from production.
+- Corrected applicable repository name references, shared branding, the English-to-Hindi translation key, policy text, website/portal metadata, Hospital and article-publisher structured data, PWA description, notification fallbacks, prescription/invoice headings and exported billing-document titles. Existing Hindi wording and approved custom communication text are preserved.
+- Added the `rajnish-20261201` query version, browser revalidation and CDN no-store headers for branding/manifest assets. Updated the worker release and bypassed its HTTP cache during update checks; existing activation cleanup removes only legacy `hms-*` caches. Patient-data caching and PWA scope remain unchanged. Portal PWA layouts now retain the shared favicon links alongside the Apple icon.
+
+Essential checks passed: all 423 package checksum entries; 34 exact source-file matches and unchanged dimensions; 18 runtime SVG safety checks; both local pages and all 34 served asset bytes/cache headers; manifest/icon links and worker cache cleanup; Hospital JSON-LD and mocked notification fallback/custom-template behavior; 4 existing PWA security tests; both app type checks; changed-code formatting and lint (0 errors, 19 pre-existing hook warnings); `git diff --check`. The old spelling remains only in ignored historical browser snapshots, not applicable source files. No full build or platform regression suite was run.
+
+Deployment remains separate: rebuild/redeploy both apps to activate cache changes, correct any hosted official-name override and stored CMS/organization/provider-template settings listed in `CONFIGURATION_REQUIRED.md`, and accept the portal's existing worker-update prompt. No deployment, hosted CDN purge, message delivery, database mutation or alteration of issued clinical/financial records was performed. Updated print masters stay in the supplied private package.
+
+Cache configuration follows the installed Next.js 16.4.6 guides: `apps/website/node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/headers.md` and `03-file-conventions/public-folder.md`.
+
+## Previous branding integration (historical report)
+
 Branch `feature/rm-branding`. Status uses the project's classification.
 
 Assets are from package **v2.0** ("refined vector identity"): v1 had auto-traced contours and detached stray pixels, v2 redraws the emblem as clean vector shapes. All 421 v1 paths and dimensions are preserved, so the replacement was a drop-in (checksums verified, 71 SVGs rescanned, runtime files re-copied and re-checked by eye at logo, footer and 512 px icon size).

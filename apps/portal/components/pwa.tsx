@@ -33,7 +33,7 @@ export function PortalPWA() {
     window.addEventListener('offline', online);
     if ('serviceWorker' in navigator && window.isSecureContext)
       void navigator.serviceWorker
-        .register('/sw.js', { scope: '/' })
+        .register('/sw.js', { scope: '/', updateViaCache: 'none' })
         .then((reg) => {
           const check = () => {
             if (reg.waiting) {

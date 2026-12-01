@@ -2,9 +2,11 @@
 // Contact details are intentionally NOT defaulted: they come from env/settings and are omitted until supplied.
 // NEXT_PUBLIC_* values must be referenced as literal `process.env.NEXT_PUBLIC_X` so Next.js can inline them.
 const text = (value: string | undefined, fallback = '') => (value && value.trim()) || fallback;
+// Keep deployed filenames and pathnames stable while bypassing older browser/CDN asset entries.
+export const brandingAsset = (path: string) => `${path}?v=rajnish-20261201`;
 
 export const brand = {
-  officialName: text(process.env.NEXT_PUBLIC_HOSPITAL_OFFICIAL_NAME, 'Rajneesh Memorial Hospital'),
+  officialName: text(process.env.NEXT_PUBLIC_HOSPITAL_OFFICIAL_NAME, 'RAJNISH MEMORIAL HOSPITAL'),
   shortName: text(process.env.NEXT_PUBLIC_HOSPITAL_SHORT_NAME, 'RM Hospital'),
   portalName: 'RM Hospital Portal',
   portalShortName: 'RM HMS',
@@ -25,23 +27,26 @@ export const brand = {
   // Served from each app's own public/branding/logos (the website and portal deploy separately).
   logos: {
     base: '/branding/logos',
-    horizontal: '/branding/logos/rm-primary-horizontal.svg',
-    horizontalCompact: '/branding/logos/rm-horizontal-no-tagline.svg',
-    horizontalWhite: '/branding/logos/rm-horizontal-white.svg',
-    stacked: '/branding/logos/rm-original-layout.svg',
-    stackedWhite: '/branding/logos/rm-reverse-white.svg',
-    bilingual: '/branding/logos/rm-bilingual.svg',
-    symbol: '/branding/logos/rm-symbol.svg',
-    symbolWhite: '/branding/logos/rm-symbol-white.svg',
+    horizontal: brandingAsset('/branding/logos/rm-primary-horizontal.svg'),
+    horizontalCompact: brandingAsset('/branding/logos/rm-horizontal-no-tagline.svg'),
+    horizontalWhite: brandingAsset('/branding/logos/rm-horizontal-white.svg'),
+    stacked: brandingAsset('/branding/logos/rm-original-layout.svg'),
+    stackedWhite: brandingAsset('/branding/logos/rm-reverse-white.svg'),
+    bilingual: brandingAsset('/branding/logos/rm-bilingual.svg'),
+    symbol: brandingAsset('/branding/logos/rm-symbol.svg'),
+    symbolWhite: brandingAsset('/branding/logos/rm-symbol-white.svg'),
   },
   favicons: {
-    svg: '/branding/favicons/favicon.svg',
-    ico: '/branding/favicons/favicon.ico',
-    png16: '/branding/favicons/favicon-16x16.png',
-    png32: '/branding/favicons/favicon-32x32.png',
-    png48: '/branding/favicons/favicon-48x48.png',
+    svg: brandingAsset('/branding/favicons/favicon.svg'),
+    ico: brandingAsset('/branding/favicons/favicon.ico'),
+    png16: brandingAsset('/branding/favicons/favicon-16x16.png'),
+    png32: brandingAsset('/branding/favicons/favicon-32x32.png'),
+    png48: brandingAsset('/branding/favicons/favicon-48x48.png'),
   },
-  social: { openGraph: '/branding/social/open-graph-1200x630.png', openGraphSize: [1200, 630] as const },
+  social: {
+    openGraph: brandingAsset('/branding/social/open-graph-1200x630.png'),
+    openGraphSize: [1200, 630] as const,
+  },
 } as const;
 
 // Shape matches Next.js `metadata.icons.icon`; shared so the website and portal advertise identical favicons.

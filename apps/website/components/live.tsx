@@ -1,6 +1,6 @@
 import { PageHero } from './page-hero';
 import { ApprovedMedia } from './approved-media';
-import { Button, Icon, SectionHeading, Notice, L } from '@hms/ui';
+import { brand, Button, Icon, SectionHeading, Notice, L } from '@hms/ui';
 import {
   publicCatalog,
   publicContent,
@@ -192,7 +192,8 @@ export async function LiveHome() {
     ? {
         '@context': 'https://schema.org',
         '@type': 'Hospital',
-        name: s.name,
+        name: brand.officialName,
+        alternateName: brand.shortName,
         address: s.address,
         telephone: s.phone,
         email: s.email,
@@ -211,7 +212,7 @@ export async function LiveHome() {
         <div className="site-container hero-grid">
           <div className="hero-copy">
             <span className="eyebrow">
-              <L en="Rajneesh Memorial Hospital" />
+              <L en={brand.officialName} />
             </span>
             <h1>
               {hero ? (
@@ -611,7 +612,7 @@ export async function LivePage({
   > = {
     about: {
       title: 'About RM Hospital',
-      description: 'Rajneesh Memorial Hospital · patient information and connected outpatient services.',
+      description: `${brand.officialName} · patient information and connected outpatient services.`,
       blocks: [
         [
           'Our mission',

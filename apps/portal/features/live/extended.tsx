@@ -196,7 +196,7 @@ function PrintPrescription({ rx, demo = false }: { rx: Rx; demo?: boolean }) {
       <span className="eyebrow">
         {demo ? 'Fictional sample · not for medical use' : 'Clinical record · clinician attestation'}
       </span>
-      <h2>{brand.shortName}</h2>
+      <h2>{brand.officialName}</h2>
       {rx.status === 'void' && (
         <Notice tone="warning">
           <L
@@ -302,7 +302,7 @@ export function InvoiceButton({ id, demo = false }: { id: string; demo?: boolean
       {a.feedback}
       {invoice && (
         <div className="ops-print">
-          <h2>{brand.shortName}</h2>
+          <h2>{brand.officialName}</h2>
           <p>
             {demo ? 'Sample invoice' : 'Invoice'} · {invoice.number}
           </p>

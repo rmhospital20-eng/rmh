@@ -1,6 +1,6 @@
 /** Reviewed interface phrases only. Never applied to clinician or patient-authored records. */
 export const phase3bHindi: Record<string, string> = {
-  'Rajneesh Memorial Hospital': 'राजनीश मेमोरियल हॉस्पिटल',
+  'RAJNISH MEMORIAL HOSPITAL': 'राजनीश मेमोरियल हॉस्पिटल',
   'Your care.': 'आपकी देखभाल।',
   'One clear next step.': 'हर कदम पर स्पष्टता।',
   'Find your doctor, plan your appointment and keep your care information together.':

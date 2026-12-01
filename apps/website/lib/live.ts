@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { brand } from '@hms/ui';
 import { type PolicyDocument } from '@hms/types';
 import { showcaseCatalog, showcaseContent, showcaseSettings } from './showcase';
 import type { HealthEditorial } from './health-articles';
@@ -23,7 +24,7 @@ export const demoPublic =
     (process.env.HMS_DEMO_MODE === 'true' ||
       (!localBackendConfigured && process.env.HMS_PUBLIC_SHOWCASE !== 'false')));
 export const publicLive = !demoPublic;
-export const hospitalName = 'Rajneesh Memorial Hospital';
+export const hospitalName = brand.officialName;
 export const hospitalDescription =
   'Find your doctor, plan an outpatient visit and stay connected to your care.';
 // Legacy exports remain for existing components. Approved public settings are the sole contact source.

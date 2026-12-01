@@ -1,6 +1,6 @@
 # Hospital Management System (OPD-first)
 
-Rajneesh Memorial Hospital (RM Hospital): a Next.js / TypeScript monorepo with a public website and separate HMS portal. Supabase PostgreSQL/Auth/Storage; Razorpay adapters; portal-only PWA. **Local development only until clinical, legal, infrastructure and production approval.**
+RAJNISH MEMORIAL HOSPITAL (RM Hospital): a Next.js / TypeScript monorepo with a public website and separate HMS portal. Supabase PostgreSQL/Auth/Storage; Razorpay adapters; portal-only PWA. **Local development only until clinical, legal, infrastructure and production approval.**
 
 Latest work: [Phase 3B implementation, local preview and remaining gaps](docs/PHASE-3B.md), [asset sources](docs/PHASE-3B-ASSETS.md). Migrations **001–039** are retained in order. Policies require independent approval/publication; no generated policy is legally approved. For safe synthetic operational development use the isolated Phase 3B commands in that handover. The historical setup/checklists below describe earlier phases.
 

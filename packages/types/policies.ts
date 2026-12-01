@@ -32,7 +32,7 @@ export const policyDrafts: Record<PolicyKind, PolicyDocument> = {
       section(
         'identity',
         'Hospital identity and scope',
-        'Rajneesh Memorial Hospital (RM Hospital) uses this policy to explain the handling of personal information through its website, appointment service and hospital portal. It covers visitors, patients, authorised representatives and account holders. The approved legal operator, hospital address and privacy contact must appear in the contact section before this policy takes effect. This policy does not replace the information and consent required for a clinical procedure.',
+        'RAJNISH MEMORIAL HOSPITAL (RM Hospital) uses this policy to explain the handling of personal information through its website, appointment service and hospital portal. It covers visitors, patients, authorised representatives and account holders. The approved legal operator, hospital address and privacy contact must appear in the contact section before this policy takes effect. This policy does not replace the information and consent required for a clinical procedure.',
         'अस्पताल की पहचान और दायरा',
         'राजनीश मेमोरियल हॉस्पिटल (आरएम हॉस्पिटल) की यह नीति वेबसाइट, अपॉइंटमेंट सेवा और अस्पताल पोर्टल पर व्यक्तिगत जानकारी के उपयोग को समझाती है। यह आगंतुकों, रोगियों, अधिकृत प्रतिनिधियों और खाताधारकों पर लागू है। नीति प्रभावी होने से पहले स्वीकृत कानूनी संचालक, अस्पताल का पता और गोपनीयता संपर्क दर्ज होना आवश्यक है। यह किसी चिकित्सा प्रक्रिया की जानकारी और सहमति का स्थान नहीं लेती।',
       ),

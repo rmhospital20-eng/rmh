@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Brand, Button, Field, Notice, Badge, L } from '@hms/ui';
+import { brand, Brand, Button, Field, Notice, Badge, L } from '@hms/ui';
 import { localDay, when, rupees, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel, Tabs, downloadCsv, lastDays } from './shared';
@@ -146,7 +146,9 @@ export function PrintDocument({ data, onClose }: { data: PrintData; onClose?: ()
   const download = () => {
     const el = document.getElementById(id);
     if (!el) return;
-    const html = `<!doctype html><meta charset="utf-8"><title>${title}</title><style>${css}</style>${el.innerHTML}`;
+    const pageTitle = document.createElement('title');
+    pageTitle.textContent = `${brand.officialName} — ${title}`;
+    const html = `<!doctype html><meta charset="utf-8">${pageTitle.outerHTML}<style>${css}</style>${el.innerHTML}`;
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     const a = document.createElement('a');
     a.href = url;

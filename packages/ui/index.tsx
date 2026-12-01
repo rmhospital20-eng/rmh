@@ -11,7 +11,7 @@ export {
   translate,
   changeLanguage,
 } from './locale';
-export { brand, faviconLinks } from './brand';
+export { brand, brandingAsset, faviconLinks } from './brand';
 export const { Icon, Brand, Button, Badge, Empty, Notice, Avatar, Field, SectionHeading } = createUI({
   L,
   Localized,

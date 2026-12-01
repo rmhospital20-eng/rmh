@@ -1,11 +1,13 @@
 # RM Hospital brand assets: mapping and policy
 
-Source package: `RM_Hospital_Media_Assets` (version 2.0 "refined vector identity", 424 files, `CHECKSUMS.sha256` verified, kept outside the repository).
+Source package: `D:\qa_learning\hms_lc\RM_Hospital_Full_Media_Assets_V2_Refined_RAJNISH_UPDATED\RM_Hospital_Media_Assets` (version 2.0, RAJNISH name correction, 424 files; all 423 entries in `CHECKSUMS.sha256` verified on 2026-12-01; kept outside the repository).
 Only runtime assets are committed. Print masters, editable document templates, stamps, ID cards, source boards and raster size variants stay in the package (or an internal drive) and are **not** served publicly.
 
 ## Committed runtime assets
 
 Each app serves its own copy because the website and portal deploy as separate Vercel projects. There are no other duplicates.
+
+The name correction replaces all 34 integrated files at the same paths (19 differ in bytes). All dimensions, SVG viewBoxes, RM emblem geometry, colours and tagline are preserved. Runtime URLs append `?v=rajnish-20261201` to bypass previous browser/CDN entries; this does not rename any file or change its pathname. `09_source_reference/` is excluded from production.
 
 | Package file                                                     | Repo path (both apps unless noted)                    | Used for                                                    |
 | ---------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------- |

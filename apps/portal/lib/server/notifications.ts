@@ -1,4 +1,5 @@
 import 'server-only';
+import { brand } from '@hms/ui';
 import { env, rpc, scope, serviceClient } from './supabase';
 import { gateway, settle, checkRefund, paymentConfig } from './razorpay';
 type Job = {
@@ -51,8 +52,9 @@ async function deliver(j: Job) {
   const custom = await rpc<{ subject: string; body: string } | null>(serviceClient(), 'hms_v6_job_text', {
     p_job: j.id,
   }).catch(() => null);
-  const msg = custom?.body || texts[j.template];
-  const subject = custom?.subject || 'Hospital appointment update';
+  const fallback = texts[j.template];
+  const msg = custom?.body || (fallback ? `${brand.officialName}: ${fallback}` : undefined);
+  const subject = custom?.subject || `${brand.officialName} appointment update`;
   if (!msg) throw new Error('Unknown template');
   let response: Response;
   if (j.channel === 'email') {

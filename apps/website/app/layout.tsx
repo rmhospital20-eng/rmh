@@ -43,8 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ...baseMetadata,
     robots: { index, follow: index },
     title: {
-      default: `${settings.name || hospitalName} | ${brand.tagline}`,
-      template: `%s | ${settings.name || hospitalName}`,
+      default: `${hospitalName} | ${brand.tagline}`,
+      template: `%s | ${hospitalName}`,
     },
     description: settings.description || hospitalDescription,
     alternates: { canonical: `/${language}`, languages: { en: '/en', hi: '/hi', 'x-default': '/en' } },

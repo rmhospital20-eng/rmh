@@ -1,11 +1,12 @@
 import { doctors, services, articles } from '@hms/types';
+import { brand } from '@hms/ui';
 import { healthDrafts, editorialBody, healthSeoTitles } from './health-articles';
 import type { Catalog, HospitalPublicSettings, PublicEntry } from './live';
 
 // EDIT THESE PLACEHOLDERS HERE. This source is used only by the local design preview.
 // Approved operational content continues to come from the database.
 export const showcaseSettings: HospitalPublicSettings = {
-  name: 'Rajneesh Memorial Hospital',
+  name: brand.officialName,
   address: 'Hospital Road, near Railway Station, Sasaram, Rohtas, Bihar 821115',
   phone: '+91 00000 00000',
   email: 'care@rmhospital.example',
