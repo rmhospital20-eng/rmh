@@ -2,6 +2,7 @@ import 'server-only';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { demoPublic, type PublicEntry } from './live';
+import { showcaseMedia } from './showcase';
 import type { HealthSection } from './health-articles';
 
 export type HealthCardData = {
@@ -20,8 +21,9 @@ export type HealthCardData = {
 export async function healthCard(entry: PublicEntry, allEntries: PublicEntry[]): Promise<HealthCardData> {
   const editorial = demoPublic ? entry.editorial : undefined;
   const media = allEntries.find((e) => e.mediaSlot === `article-${entry.slug}` && e.mediaPath && e.mediaAlt);
-  let image = editorial?.image || media?.mediaPath;
-  const imageAlt = editorial?.imageAlt || media?.mediaAlt || '';
+  const illustration = demoPublic ? showcaseMedia[`article-${entry.slug}`] : undefined;
+  let image = editorial?.image || media?.mediaPath || illustration?.src;
+  const imageAlt = editorial?.imageAlt || media?.mediaAlt || illustration?.alt || '';
   if (image) {
     const root = path.resolve(process.cwd(), 'public'),
       file = path.resolve(root, '.' + image);

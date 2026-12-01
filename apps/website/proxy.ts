@@ -8,6 +8,11 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set('x-hms-language', language === 'hi' ? 'hi' : 'en');
   const publicPath = match ? url.pathname.slice(3) || '/' : url.pathname;
+  if (/^\/blog\/?$/.test(publicPath)) {
+    url.pathname = `/${language === 'hi' ? 'hi' : 'en'}/health-library`;
+    url.searchParams.delete('lang');
+    return NextResponse.redirect(url, 308);
+  }
   const blogArticle = publicPath.match(/^\/blog\/([^/]+)\/?$/);
   if (blogArticle) {
     url.pathname = `/${language === 'hi' ? 'hi' : 'en'}/health-library/${blogArticle[1]}`;

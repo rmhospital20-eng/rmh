@@ -1,0 +1,50 @@
+[
+  {
+    "asset": "apps/website/public/images/health/fever.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. A plain digital thermometer with a blank display on a clean bedside table beside a glass of water and a small notebook, softly lit Indian home, close editorial still life. No readable display. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/chikungunya.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. Close natural photograph of an Indian adult gently supporting their wrist while resting at home, thoughtful and calm, everyday clothing, emphasis on joint discomfort without exaggerated pain, no diagnosis implied. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/malaria.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. A healthcare professional wearing gloves preparing a sealed malaria rapid diagnostic test kit on a clean clinic work surface, no blood, no needles in a person, no readable labels or visible test result. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/heat.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. A broad brim sunhat, reusable steel water bottle and folded light cotton cloth on a shaded outdoor bench, bright summer sunlight beyond the shade, no people. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/children.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. An Indian parent comforting a school-age child sitting upright on a sofa with a cup of water nearby, a warm everyday home, child relaxed and awake, no medicine, no distress. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/blood-pressure.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. Close editorial photograph of a healthcare professional fitting a blood pressure cuff correctly on an Indian adult’s bare upper arm while the adult sits at a table, arm supported at heart height, display turned away, no readable numbers. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/diabetes.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. A tidy home glucose monitoring kit with a plain meter with blank screen and sealed test strips beside a balanced plate of vegetables, dal and chapati on an Indian dining table, no brands, no fingers being pricked. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  },
+  {
+    "asset": "apps/website/public/images/health/covid.png",
+    "tool": "built-in image_gen",
+    "generatedOn": "2026-12-01",
+    "prompt": "Use case: photorealistic-natural. Original premium hospital health-library educational photograph, landscape 1536x1024. A blue surgical mask resting beside an open window with fresh natural air and a plain closed tissue box, soft light, clean contemporary Indian home interior, no people. Natural textures, calm realistic lighting, subtle teal and navy accents, uncluttered composition with a clear main subject. No text, logos, watermarks, treatment claims or branding. Illustrative editorial scene, not an actual RM Hospital patient or facility."
+  }
+]

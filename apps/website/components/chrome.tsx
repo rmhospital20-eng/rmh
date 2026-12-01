@@ -8,7 +8,6 @@ const nav = [
   ['Doctors', '/doctors'],
   ['Specialties', '/services'],
   ['Health library', '/health-library'],
-  ['Blog', '/blog'],
   ['Contact', '/contact'],
 ];
 export async function WebsiteHeader() {
@@ -162,9 +161,6 @@ export async function WebsiteFooter() {
             </LanguageLink>
             <LanguageLink href="/health-library">
               <L en="Health library" />
-            </LanguageLink>
-            <LanguageLink href="/blog">
-              <L en="Blog" hi="ब्लॉग" />
             </LanguageLink>
             <LanguageLink href="/faq">
               <L en="FAQs" hi="अक्सर पूछे जाने वाले प्रश्न" />

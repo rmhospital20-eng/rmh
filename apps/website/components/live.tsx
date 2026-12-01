@@ -425,14 +425,7 @@ export async function LivePage({
   const [section, slug] = parts;
   const [catalog, entries, s] = await Promise.all([publicCatalog(), publicContent(), publicSettings()]);
   if (section === 'health-library' || section === 'blog') {
-    if (!slug)
-      return (
-        <HealthLibraryHub
-          entries={entries}
-          mode={section === 'blog' ? 'blog' : 'library'}
-          initialSeason={season}
-        />
-      );
+    if (!slug) return <HealthLibraryHub entries={entries} initialSeason={season} />;
     const article = entries.find((e) => e.kind === 'article' && e.slug === slug);
     if (!article) notFound();
     return <HealthArticlePage entry={article} entries={entries} language={language} />;

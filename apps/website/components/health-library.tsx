@@ -26,20 +26,17 @@ export async function HealthCardRow({
 }
 export async function HealthLibraryHub({
   entries,
-  mode = 'library',
   initialSeason = '',
 }: {
   entries: PublicEntry[];
-  mode?: 'library' | 'blog';
   initialSeason?: string;
 }) {
   const cards = await Promise.all(
     entries.filter((e) => e.kind === 'article').map((e) => healthCard(e, entries)),
   );
   const featured = cards[0],
-    blog = mode === 'blog',
-    name = blog ? 'RM Health Journal' : 'Health library';
-  const canonical = new URL(`/en/${blog ? 'blog' : 'health-library'}`, siteUrl).href;
+    name = 'Health library';
+  const canonical = new URL('/en/health-library', siteUrl).href;
   return (
     <div className="health-hub" lang="en">
       <script
@@ -47,7 +44,7 @@ export async function HealthLibraryHub({
         dangerouslySetInnerHTML={{
           __html: json({
             '@context': 'https://schema.org',
-            '@type': blog ? 'Blog' : 'CollectionPage',
+            '@type': 'CollectionPage',
             name,
             url: canonical,
             inLanguage: 'en',
@@ -68,37 +65,23 @@ export async function HealthLibraryHub({
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <a href="/">Home</a>
             <span>/</span>
-            <span>{blog ? 'Blog' : 'Health library'}</span>
+            <span>Health library</span>
           </nav>
           <div className="health-hero-grid">
             <div className="health-hero-copy">
               <p className="eyebrow">{name}</p>
               <h1>
-                {blog ? (
-                  <>
-                    Better health,
-                    <br />
-                    <em>one good read at a time.</em>
-                  </>
-                ) : (
-                  <>
-                    Clear answers.
-                    <br />
-                    <em>Healthier everyday choices.</em>
-                  </>
-                )}
+                Clear answers.
+                <br />
+                <em>Healthier everyday choices.</em>
               </h1>
               <p>
-                {blog
-                  ? 'Seasonal stories, everyday care and answers to the questions families ask most.'
-                  : 'Understand common symptoms, discover practical prevention and know when it’s time to ask for help.'}
+                Understand common symptoms, discover practical prevention and know when it’s time to ask for
+                help.
               </p>
               <div className="health-hero-links">
                 <a className="btn btn-primary" href="#library-browser">
-                  {blog ? 'Explore the journal' : 'Explore health topics'}
-                </a>
-                <a href={blog ? '/health-library' : '/blog'}>
-                  {blog ? 'Visit the health library' : 'Visit our health journal'}
+                  Explore health topics
                 </a>
               </div>
               <div className="health-local-context">
@@ -133,7 +116,7 @@ export async function HealthLibraryHub({
             ['Monsoon', 'Monsoon essentials', 'Mosquito prevention and safer hydration'],
             ['Year-round', 'Everyday health', 'Small steps, informed decisions'],
           ].map(([season, title, description]) => (
-            <a key={season} href={`/${blog ? 'blog' : 'health-library'}?season=${season}#library-browser`}>
+            <a key={season} href={`/health-library?season=${season}#library-browser`}>
               <span className="health-collection-icon">
                 <Icon
                   name={season === 'Winter' ? 'shield' : season === 'Monsoon' ? 'calendar' : 'stethoscope'}
@@ -191,9 +174,15 @@ export async function HealthArticlePage({
     editorial?.sections || bodySections(language === 'hi' ? entry.bodyHi || entry.body : entry.body);
   const contentLanguage = language === 'hi' && entry.bodyHi ? 'hi' : 'en';
   const canonical = new URL(`/${contentLanguage}/health-library/${entry.slug}`, siteUrl).href;
+  const relatedScore = (candidate: PublicEntry) => {
+    const explicit = editorial?.related?.indexOf(candidate.slug) ?? -1;
+    if (explicit >= 0) return 100 - explicit;
+    const overlap = candidate.editorial?.tags.filter((tag) => editorial?.tags.includes(tag)).length || 0;
+    return (candidate.category === entry.category ? 10 : 0) + overlap;
+  };
   const related = entries
     .filter((e) => e.kind === 'article' && e.slug !== entry.slug)
-    .sort((a, b) => Number(b.category === entry.category) - Number(a.category === entry.category))
+    .sort((a, b) => relatedScore(b) - relatedScore(a))
     .slice(0, 3);
   const author = entry.author || hospitalName,
     published = entry.publishedAt || undefined;
@@ -285,7 +274,7 @@ export async function HealthArticlePage({
               ...sections.map((s) => ({ id: s.id, title: s.title })),
               ...(editorial
                 ? [
-                    { id: 'urgent-help', title: 'When to get urgent help' },
+                    { id: 'urgent-help', title: editorial.adviceTitle || 'When to get urgent help' },
                     { id: 'questions', title: 'Common questions' },
                     { id: 'references', title: 'Sources & further reading' },
                   ]
@@ -352,7 +341,7 @@ export async function HealthArticlePage({
               <section id="urgent-help" className="health-urgent-help">
                 <Icon name="alert" size={23} />
                 <div>
-                  <h2>When to get urgent help</h2>
+                  <h2>{editorial.adviceTitle || 'When to get urgent help'}</h2>
                   <p>{editorial.warning}</p>
                 </div>
               </section>
@@ -398,7 +387,6 @@ export async function HealthArticlePage({
           <div className="health-article-end">
             <span>Continue exploring</span>
             <a href="/health-library">Back to the health library</a>
-            <a href="/blog">More from the health journal</a>
           </div>
         </article>
       </div>

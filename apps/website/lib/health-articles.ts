@@ -1,4 +1,5 @@
 /** Original educational drafts for local preview. Clinical approval is required before publication. */
+import { indiaHealthDrafts } from './health-india';
 export type HealthSection = {
   id: string;
   title: string;
@@ -7,6 +8,8 @@ export type HealthSection = {
   sources?: number[];
 };
 export type HealthEditorial = {
+  adviceTitle?: string;
+  related?: string[];
   season: 'Winter' | 'Monsoon' | 'Summer' | 'Year-round';
   tags: string[];
   image: string;
@@ -19,7 +22,14 @@ export type HealthEditorial = {
   updated: string;
   status: 'clinical-review-pending';
 };
-type Draft = { slug: string; title: string; summary: string; category: string; editorial: HealthEditorial };
+type Draft = {
+  slug: string;
+  title: string;
+  seoTitle?: string;
+  summary: string;
+  category: string;
+  editorial: HealthEditorial;
+};
 const photo = {
   respiratory: {
     image: '/images/health/respiratory.png',
@@ -40,6 +50,39 @@ const photo = {
   skin: {
     image: '/images/health/skin.png',
     imageAlt: 'Fresh towels, clean socks and sandals arranged on a tiled surface; illustrative photograph',
+  },
+  fever: {
+    image: '/images/health/fever.png',
+    imageAlt: 'A digital thermometer and symptom notebook on a bedside table; illustrative photograph',
+  },
+  chikungunya: {
+    image: '/images/health/chikungunya.png',
+    imageAlt: 'An adult supporting a sore wrist while resting at home; illustrative photograph',
+  },
+  malaria: {
+    image: '/images/health/malaria.png',
+    imageAlt: 'A healthcare professional preparing a sealed malaria testing kit; illustrative photograph',
+  },
+  heat: {
+    image: '/images/health/heat.png',
+    imageAlt: 'A sunhat and water bottle resting in the shade on a summer day; illustrative photograph',
+  },
+  children: {
+    image: '/images/health/children.png',
+    imageAlt:
+      'A parent comforting an awake child at home with drinking water nearby; illustrative photograph',
+  },
+  'blood-pressure': {
+    image: '/images/health/blood-pressure.png',
+    imageAlt: 'A healthcare professional fitting an upper-arm blood pressure cuff; illustrative photograph',
+  },
+  diabetes: {
+    image: '/images/health/diabetes.png',
+    imageAlt: 'A glucose monitoring kit beside a balanced Indian meal; illustrative photograph',
+  },
+  covid: {
+    image: '/images/health/covid.png',
+    imageAlt: 'A mask beside an open window and tissue box; illustrative photograph',
   },
 };
 const source = (title: string, url: string) => ({ title, url });
@@ -65,6 +108,7 @@ const draft = (
 });
 
 export const healthDrafts: Draft[] = [
+  ...indiaHealthDrafts,
   draft(
     'cold-flu-symptoms-home-care',
     'Cold or flu? Symptoms, home care and when to get help',
@@ -125,7 +169,7 @@ export const healthDrafts: Draft[] = [
     'A practical guide to checking temperature, staying hydrated and avoiding assumptions about “viral fever”.',
     'Everyday care',
     {
-      ...photo.respiratory,
+      ...photo['fever'],
       season: 'Year-round',
       tags: ['fever', 'viral fever', 'temperature', 'बुखार'],
       answer:
@@ -230,7 +274,7 @@ export const healthDrafts: Draft[] = [
     'Understand the overlap with dengue and how to approach persistent joint pain after an infection.',
     'Seasonal health',
     {
-      ...photo.mosquito,
+      ...photo['chikungunya'],
       season: 'Monsoon',
       tags: ['chikungunya', 'joint pain', 'mosquito', 'चिकनगुनिया'],
       answer:
@@ -278,7 +322,7 @@ export const healthDrafts: Draft[] = [
     'Malaria is treatable, but delaying assessment can be dangerous. Learn what to report and how to reduce bites.',
     'Seasonal health',
     {
-      ...photo.mosquito,
+      ...photo['malaria'],
       season: 'Monsoon',
       tags: ['malaria', 'fever', 'chills', 'mosquito', 'मलेरिया'],
       answer:
@@ -365,7 +409,7 @@ export const healthDrafts: Draft[] = [
     'Know how to cool someone safely and which signs make heat illness an emergency.',
     'Seasonal health',
     {
-      ...photo.hydration,
+      ...photo['heat'],
       season: 'Summer',
       tags: ['heat', 'heatstroke', 'summer', 'dehydration', 'लू'],
       answer:
@@ -456,7 +500,7 @@ export const healthDrafts: Draft[] = [
     'Age matters. Learn which simple measures may help and which symptoms need urgent paediatric assessment.',
     'Children’s health',
     {
-      ...photo.respiratory,
+      ...photo['children'],
       season: 'Winter',
       tags: ['children', 'baby', 'cough', 'cold', 'fever', 'बच्चे'],
       answer:
@@ -542,7 +586,7 @@ export const healthDrafts: Draft[] = [
     'Understand symptom-free hypertension, follow-up readings and everyday changes that support treatment.',
     'Long-term health',
     {
-      ...photo.wellbeing,
+      ...photo['blood-pressure'],
       season: 'Year-round',
       tags: ['blood pressure', 'hypertension', 'BP', 'heart', 'बीपी'],
       answer:
@@ -584,7 +628,7 @@ export const healthDrafts: Draft[] = [
     'Know which changes to report and why blood tests and an individual care plan matter more than a quick-fix claim.',
     'Long-term health',
     {
-      ...photo.wellbeing,
+      ...photo['diabetes'],
       season: 'Year-round',
       tags: ['diabetes', 'blood sugar', 'glucose', 'thirst', 'शुगर', 'मधुमेह'],
       answer:
@@ -627,7 +671,7 @@ export const healthDrafts: Draft[] = [
     'A practical overview of respiratory symptoms, protecting vulnerable people and getting timely treatment advice.',
     'Seasonal health',
     {
-      ...photo.respiratory,
+      ...photo['covid'],
       season: 'Year-round',
       tags: ['covid', 'coronavirus', 'viral', 'respiratory', 'कोविड'],
       answer:
@@ -679,7 +723,7 @@ export function editorialBody(e: HealthEditorial) {
   return [
     e.answer,
     ...e.sections.flatMap((s) => [`## ${s.title}`, ...s.paragraphs, ...(s.bullets || [])]),
-    `## When to get urgent help`,
+    `## ${e.adviceTitle || 'When to get urgent help'}`,
     e.warning,
     ...e.faqs.flatMap((f) => [`## ${f.question}`, f.answer]),
     '## Sources',

@@ -116,7 +116,7 @@ export function HealthExplorer({
           <span className="sr-only">Search health articles</span>
           <input
             type="search"
-            placeholder="Search a symptom or topic, e.g. fever"
+            placeholder="Search symptoms, food habits or seasonal care"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

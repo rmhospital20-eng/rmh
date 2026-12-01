@@ -88,14 +88,18 @@ export const showcaseContent: PublicEntry[] = [
         'covid-19-symptoms-care-prevention',
         'fever-in-adults-when-to-see-doctor',
       ];
-      return order.indexOf(a.slug) - order.indexOf(b.slug);
+      const rank = (slug: string) => {
+        const index = order.indexOf(slug);
+        return index < 0 ? order.length : index;
+      };
+      return rank(a.slug) - rank(b.slug);
     })
     .map((a) => ({
       ...entry('article', a.slug, a.title, a.summary, editorialBody(a.editorial)),
       category: a.category,
       author: 'RM Hospital editorial preview',
       reviewer: 'Clinical review pending',
-      seoTitle: healthSeoTitles[a.slug] || a.title,
+      seoTitle: a.seoTitle || healthSeoTitles[a.slug] || a.title,
       seoDescription: a.summary,
       updatedAt: a.editorial.updated,
       editorial: a.editorial,
@@ -148,6 +152,18 @@ export const showcaseMedia: Record<string, { src: string; alt: string }> = {
       { src: `/images/${d.slug}.webp`, alt: `Illustrative portrait for the fictional ${d.name}` },
     ]),
   ),
+  'article-prepare-for-your-visit': {
+    src: '/images/patient-guide.webp',
+    alt: 'Illustrative patient preparing for a hospital visit',
+  },
+  'article-understanding-follow-ups': {
+    src: '/images/consultation.webp',
+    alt: 'Illustrative clinician and patient discussing follow-up care',
+  },
+  'article-booking-guide': {
+    src: '/images/reception.webp',
+    alt: 'Illustrative reception area for planning a hospital visit',
+  },
   'home-hero': { src: '/images/care-team.webp', alt: 'Illustrative care team in a bright clinical setting' },
   'about-hero': {
     src: '/images/reception.webp',
