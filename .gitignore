@@ -13,3 +13,10 @@ tests/db/.state/
 
 # Isolated Phase 3B local preview and build outputs
 **/.next-phase3b*/
+
+# Generated logs and local browser-tool snapshots
+*.log
+.playwright-mcp/
+
+# Reproducible audit run output; retain authored audit reports
+/docs/audits/*/evidence/
