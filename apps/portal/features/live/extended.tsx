@@ -1970,13 +1970,13 @@ export function ExtendedWorkspace({
       <main id="main" className="live-main">
         <header className="live-card-head">
           <div>
-            <span className="eyebrow">{demo ? 'Interactive preview' : 'Secure hospital operations'}</span>
+            <span className="eyebrow">Hospital operations</span>
             <h1>
               <L en={nav.find((n) => n.id === section)?.label || 'Restricted module'} />
             </h1>
-            <p>{demo ? 'Fictional data — no live writes' : context?.name}</p>
+            <p>{context?.name || 'Rajnish Memorial Hospital'}</p>
           </div>
-          <Badge tone="teal">{demo ? 'Demo' : 'MFA verified'}</Badge>
+          <Badge tone="teal">{demo ? 'Active' : 'MFA verified'}</Badge>
         </header>
         {nav.some((n) => n.id === section) ? (
           <ExtendedPanel section={section} demo={demo} role={role} permissions={context?.permissions} />

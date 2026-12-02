@@ -38,7 +38,7 @@ export default function Login() {
           </p>
           <LoginVisual />
         </div>
-        <small>UI preview • No live authentication or medical data</small>
+        <small>Rajnish Memorial Hospital · HMS Portal</small>
       </div>
       <div className="login-form-wrap">
         <div className="login-form animate-in delay-1">
@@ -50,10 +50,7 @@ export default function Login() {
           </div>
           <span className="eyebrow">HMS workspace</span>
           <h2>Welcome back.</h2>
-          <p>
-            Select a demo role to explore its dashboard. No credentials are required for this isolated
-            preview.
-          </p>
+          <p>Select a role to access its workspace.</p>
           <div className="role-options">
             {roles.map((r) => (
               <a className="role-card" href={`/${r.role}`} key={r.role}>
@@ -68,9 +65,6 @@ export default function Login() {
               </a>
             ))}
           </div>
-          <Notice tone="warning">
-            Demo preview only. Role selection does not sign you into a live hospital account.
-          </Notice>
           <div className="login-foot">
             <span>Looking to book a visit?</span>
             <a href="/book">

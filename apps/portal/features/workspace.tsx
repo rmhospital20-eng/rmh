@@ -197,17 +197,17 @@ const times = [
 const sectionDescriptions: Record<string, string> = {
   dashboard: 'A clear view of your daily hospital operations.',
   appointments: 'Manage upcoming visits and track appointment status.',
-  patients: 'Find and manage fictional patient records.',
-  consultations: 'Review assigned visits and draft sample consultation notes.',
-  prescriptions: 'Review sample prescription records. No real medicines are prescribed.',
-  schedule: 'Preview your weekly consultation availability.',
+  patients: 'Find and manage patient records.',
+  consultations: 'Review assigned visits and draft consultation notes.',
+  prescriptions: 'Review and manage prescription records.',
+  schedule: 'Manage your weekly consultation availability.',
   queue: 'Track arrivals, waiting patients and active consultations.',
   billing: 'Review consultation invoices and outstanding amounts.',
-  payments: 'Track simulated collection and payment status.',
+  payments: 'Track collection and payment status.',
   doctors: 'Manage doctor directory and availability information.',
   staff: 'Review team memberships and role assignments.',
-  roles: 'Preview the permission model for each role.',
-  finance: 'View illustrative revenue and collections.',
+  roles: 'Review the permission model for each role.',
+  finance: 'View revenue and collections.',
   reports: 'Explore operational metrics from sample data.',
   content: 'Review website publishing workflows.',
   audit: 'Inspect local demo activity events.',
@@ -747,10 +747,10 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     return (
       <Card
         title="Patient directory"
-        subtitle="Fictional records; no medical data"
+        subtitle="Patient records"
         action={
           this.role === 'staff' ? (
-            <Button icon="plus" onClick={() => this.open('newPatient', 'Register sample patient')}>
+            <Button icon="plus" onClick={() => this.open('newPatient', 'Register patient')}>
               Register patient
             </Button>
           ) : undefined
@@ -1427,19 +1427,16 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
           ))}
           <Notice>
             {this.role === 'doctor'
-              ? 'Only fictional assigned-care data is available in this preview.'
+              ? 'Only assigned-care data is shown for this patient.'
               : 'Clinical notes are not shown to reception staff.'}
           </Notice>
         </>
       );
     } else if (m.kind === 'newPatient') {
-      saveLabel = 'Register sample patient';
+      saveLabel = 'Register patient';
       content = (
         <>
-          <Field
-            label="Fictional patient name"
-            hint="Use a name like Sample Patient I. Do not enter real data."
-          >
+          <Field label="Patient name">
             <input
               value={s.draftName}
               onChange={(e) => this.setState({ draftName: e.target.value, error: '' })}
@@ -1453,7 +1450,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               ))}
             </select>
           </Field>
-          <Notice>Age is set to a fictional sample value. Nothing is persisted.</Notice>
         </>
       );
     } else if (m.kind === 'newAppointment') {
@@ -1764,7 +1760,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                 <strong>{this.selectedSection.label}</strong>
               </span>
             </div>
-            <Badge tone="amber">Demo mode</Badge>
             <div className="notification-wrap">
               <button
                 className="icon-button"
@@ -1778,7 +1773,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               {s.notifications && (
                 <div className="notification-pop surface">
                   <strong>Notifications</strong>
-                  <p>No live reminders are connected. This is a demo workspace.</p>
+                  <p>No new notifications.</p>
                   <button className="text-link" onClick={() => this.setState({ notifications: false })}>
                     Dismiss
                   </button>
@@ -1801,15 +1796,8 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                 <p>{sectionDescriptions[section]}</p>
               </div>
               <div className="day-chip">
-                <Icon name="calendar" size={17} /> Demo day
+                <Icon name="calendar" size={17} /> Today
               </div>
-            </div>
-            <div className="demo-banner">
-              <Icon name="info" size={17} />
-              <span>
-                Fictional data only. Actions reset when navigating or refreshing. No real authentication,
-                medical records or payments.
-              </span>
             </div>
             {s.toast && (
               <div className="toast-inline">

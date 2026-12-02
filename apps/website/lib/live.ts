@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { brand, hospitalDisplayText } from '@hms/ui';
-import { type PolicyDocument } from '@hms/types';
+import { policyDrafts, type PolicyDocument } from '@hms/types';
 import { resolveContentMode, publishablePhone } from './content-mode';
 import { publishedCatalog } from './published-catalog';
 import type { HealthEditorial } from './health-articles';
@@ -188,9 +188,11 @@ export const publicSettings = cache(async (): Promise<HospitalPublicSettings> =>
     email: settings.email && !/\.example(?:$|[/\s])/i.test(settings.email) ? settings.email : undefined,
   };
 });
-export const publicPolicies = cache(
-  async () => (await publicRPC<PolicyDocument[]>('hms_public_policies', org())) || [],
-);
+export const publicPolicies = cache(async () => {
+  const rows = (await publicRPC<PolicyDocument[]>('hms_public_policies', org())) || [];
+  if (rows.length > 0 || !stagingUnblocked) return rows;
+  return Object.values(policyDrafts);
+});
 export async function canIndex() {
   return !demoPublic && process.env.HMS_ALLOW_INDEXING === 'true' && !!(await publicSettings()).launchReady;
 }

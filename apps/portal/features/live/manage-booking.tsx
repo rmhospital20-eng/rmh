@@ -335,14 +335,6 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
             />
           </p>
         </div>
-        {demo && (
-          <Notice tone="warning">
-            <L
-              en="Preview only. Use the pre-filled fictional booking; no OTP, appointment or refund is real."
-              hi="केवल डेमो। पहले से भरी काल्पनिक बुकिंग का उपयोग करें; कोई वास्तविक ओटीपी, अपॉइंटमेंट या धनवापसी नहीं होगी।"
-            />
-          </Notice>
-        )}
         <section className="surface booking-panel stack">
           <h2>
             <L en="1. Verify your mobile" hi="1. मोबाइल नंबर सत्यापित करें" />

@@ -156,7 +156,7 @@ const DEMO_MODULES: Record<string, DemoModuleConfig> = {
     description: 'Staging readiness status across database, auth, storage, and messaging.',
     rows: [
       { id: 'INT-1', title: 'Supabase Database & Migrations', subtitle: 'Migrations 001–045 applied', status: 'Ready', tone: 'green' },
-      { id: 'INT-2', title: 'Staging Demo Mode', subtitle: 'Unlocked for E2E testing', status: 'Active', tone: 'teal' },
+      { id: 'INT-2', title: 'Staging Environment', subtitle: 'Unlocked for E2E testing', status: 'Active', tone: 'teal' },
     ],
   },
 };
@@ -187,7 +187,7 @@ export function DemoExtendedModule({ section }: { section: string }) {
         };
       }),
     );
-    setNotice('Staging preview state updated.');
+    setNotice('Updated.');
   }
 
   function addItem(e: React.FormEvent) {
@@ -205,7 +205,7 @@ export function DemoExtendedModule({ section }: { section: string }) {
       ...prev,
     ]);
     setDraft('');
-    setNotice(`Added "${text}" in staging preview.`);
+    setNotice(`Added "${text}".`);
   }
 
   return (
