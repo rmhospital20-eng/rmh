@@ -64,7 +64,7 @@ type State = {
   audit: { event: string; actor: string; time: string }[];
   contentStates: Record<string, string>;
   staffStates: Record<string, string>;
-  schedule: Record<string, boolean>;
+  schedule: Record<string, { open: boolean; ranges: { start: string; end: string }[] }>;
   settings: { name: string; timezone: string; slot: string; email: boolean; sms: boolean };
 };
 const statusTone = (status: string): 'neutral' | 'green' | 'amber' | 'blue' | 'red' | 'teal' =>
@@ -197,6 +197,23 @@ const times = [
   '03:30 PM',
   '04:00 PM',
 ];
+const businessHours = Array.from({ length: 33 }, (_, i) => {
+  const totalMins = 6 * 60 + i * 30;
+  const h24 = Math.floor(totalMins / 60);
+  const m = totalMins % 60;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+});
+const dayNames: Record<string, string> = {
+  Mon: 'Monday',
+  Tue: 'Tuesday',
+  Wed: 'Wednesday',
+  Thu: 'Thursday',
+  Fri: 'Friday',
+  Sat: 'Saturday',
+  Sun: 'Sunday',
+};
 const sectionDescriptions: Record<string, string> = {
   dashboard: 'A clear view of your daily hospital operations.',
   appointments: 'Manage upcoming visits and track appointment status.',
@@ -264,7 +281,15 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     ],
     contentStates: {},
     staffStates: {},
-    schedule: { Mon: true, Tue: true, Wed: true, Thu: true, Fri: true, Sat: true, Sun: false },
+    schedule: {
+      Mon: { open: true, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+      Tue: { open: true, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+      Wed: { open: true, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+      Thu: { open: true, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+      Fri: { open: true, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+      Sat: { open: true, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+      Sun: { open: false, ranges: [{ start: '09:00 AM', end: '04:00 PM' }] },
+    },
     settings: { name: 'RM Hospital (demo)', timezone: 'Asia/Kolkata', slot: '30', email: true, sms: false },
   };
   modalRef: { current: HTMLDivElement | null } = { current: null };
@@ -936,30 +961,130 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     return (
       <Card
         title="Weekly availability"
-        subtitle="Changes remain in this screen; not published to the booking system."
+        subtitle="Set your working days and consultation hours."
       >
         <div className="schedule-list">
-          {Object.entries(this.state.schedule).map(([d, active]) => (
-            <div className="schedule-row" key={d}>
-              <strong>{d}</strong>
+          {Object.entries(this.state.schedule).map(([d, day]) => (
+            <div className="schedule-row schedule-gbp-row" key={d}>
+              <strong className="schedule-day-name">{dayNames[d] || d}</strong>
               <label className="check-field">
                 <input
                   type="checkbox"
-                  checked={active}
-                  onChange={(e) =>
-                    this.setState((s) => ({ schedule: { ...s.schedule, [d]: e.target.checked } }))
-                  }
+                  checked={day.open}
+                  onChange={(e) => {
+                    const open = e.target.checked;
+                    this.setState((s) => ({
+                      schedule: {
+                        ...s.schedule,
+                        [d]: {
+                          open,
+                          ranges: day.ranges.length ? day.ranges : [{ start: '09:00 AM', end: '04:00 PM' }],
+                        },
+                      },
+                    }));
+                  }}
                 />
-                <span>{active ? 'Available' : 'Unavailable'}</span>
+                <span>{day.open ? 'Open' : 'Closed'}</span>
               </label>
-              <span>{active ? '09:00 AM – 04:00 PM' : '—'}</span>
+              <div className="schedule-ranges">
+                {day.open ? (
+                  <>
+                    {day.ranges.map((range, idx) => (
+                      <div className="schedule-range-item" key={idx}>
+                        <select
+                          aria-label={`${dayNames[d] || d} start time ${idx + 1}`}
+                          value={range.start}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            this.setState((s) => ({
+                              schedule: {
+                                ...s.schedule,
+                                [d]: {
+                                  ...day,
+                                  ranges: day.ranges.map((r, i) => (i === idx ? { ...r, start: val } : r)),
+                                },
+                              },
+                            }));
+                          }}
+                        >
+                          {businessHours.map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </select>
+                        <span className="schedule-sep">–</span>
+                        <select
+                          aria-label={`${dayNames[d] || d} end time ${idx + 1}`}
+                          value={range.end}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            this.setState((s) => ({
+                              schedule: {
+                                ...s.schedule,
+                                [d]: {
+                                  ...day,
+                                  ranges: day.ranges.map((r, i) => (i === idx ? { ...r, end: val } : r)),
+                                },
+                              },
+                            }));
+                          }}
+                        >
+                          {businessHours.map((t) => (
+                            <option key={t} value={t}>
+                              {t}
+                            </option>
+                          ))}
+                        </select>
+                        {day.ranges.length > 1 && (
+                          <button
+                            type="button"
+                            className="icon-button schedule-remove-btn"
+                            aria-label="Remove hours"
+                            onClick={() => {
+                              this.setState((s) => ({
+                                schedule: {
+                                  ...s.schedule,
+                                  [d]: {
+                                    ...day,
+                                    ranges: day.ranges.filter((_, i) => i !== idx),
+                                  },
+                                },
+                              }));
+                            }}
+                          >
+                            <Icon name="close" size={16} />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="text-link schedule-add-btn"
+                      onClick={() => {
+                        this.setState((s) => ({
+                          schedule: {
+                            ...s.schedule,
+                            [d]: {
+                              ...day,
+                              ranges: [...day.ranges, { start: '05:00 PM', end: '08:00 PM' }],
+                            },
+                          },
+                        }));
+                      }}
+                    >
+                      + Add hours
+                    </button>
+                  </>
+                ) : (
+                  <span className="muted">Closed</span>
+                )}
+              </div>
             </div>
           ))}
         </div>
         <div className="card-pad">
-          <Button onClick={() => this.flash('Availability preview updated. Not published.')}>
-            Apply demo availability
-          </Button>
+          <Button onClick={() => this.flash('Weekly availability updated.')}>Save availability</Button>
         </div>
       </Card>
     );

@@ -3985,3 +3985,51 @@ ul.queue-summary {
     background: white;
   }
 }
+
+.schedule-gbp-row {
+  grid-template-columns: 110px 95px 1fr;
+  align-items: start;
+}
+.schedule-day-name {
+  padding-top: 8px;
+}
+.schedule-gbp-row .check-field {
+  padding-top: 7px;
+}
+.schedule-ranges {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.schedule-range-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.schedule-range-item select {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--ink);
+  min-height: 36px;
+}
+.schedule-sep {
+  color: var(--muted);
+}
+.schedule-add-btn {
+  font-size: 13px;
+  padding: 2px 0;
+}
+@media (max-width: 720px) {
+  .schedule-gbp-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .schedule-day-name,
+  .schedule-gbp-row .check-field {
+    padding-top: 0;
+  }
+}
