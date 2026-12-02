@@ -40,6 +40,7 @@ type State = {
   search: string;
   filter: string;
   menu: boolean;
+  collapsed: boolean;
   modal: Modal | null;
   toast: string;
   notifications: boolean;
@@ -221,6 +222,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     search: '',
     filter: 'All',
     menu: false,
+    collapsed: false,
     modal: null,
     toast: '',
     notifications: false,
@@ -265,6 +267,30 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
   };
   modalRef: { current: HTMLDivElement | null } = { current: null };
   previousFocus: HTMLElement | null = null;
+  profileWrapRef: { current: HTMLDivElement | null } = { current: null };
+  notifWrapRef: { current: HTMLDivElement | null } = { current: null };
+  handleDocumentClick = (e: MouseEvent) => {
+    const target = e.target as Node | null;
+    if (this.state.profileMenu && this.profileWrapRef.current && !this.profileWrapRef.current.contains(target)) {
+      this.setState({ profileMenu: false });
+    }
+    if (this.state.notifications && this.notifWrapRef.current && !this.notifWrapRef.current.contains(target)) {
+      this.setState({ notifications: false });
+    }
+  };
+  handleDocumentKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && (this.state.profileMenu || this.state.notifications)) {
+      this.setState({ profileMenu: false, notifications: false });
+    }
+  };
+  componentDidMount() {
+    document.addEventListener('mousedown', this.handleDocumentClick);
+    document.addEventListener('keydown', this.handleDocumentKey);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('mousedown', this.handleDocumentClick);
+    document.removeEventListener('keydown', this.handleDocumentKey);
+  }
   componentDidUpdate(
     _p: Readonly<{ role: Role; section: string; websiteUrl: string }>,
     prev: Readonly<State>,
@@ -1689,10 +1715,10 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
       settings: () => this.settings(),
     };
     return (
-      <div className="workspace">
+      <div className={`workspace ${s.collapsed ? 'workspace-collapsed' : ''}`}>
         <aside className={`sidebar ${s.menu ? 'sidebar-open' : ''}`} aria-label="Portal navigation">
           <div className="sidebar-brand">
-            <Brand href={this.link('dashboard')} sub="HMS workspace" />
+            <Brand href={this.link('dashboard')} />
             <button
               className="icon-button sidebar-close"
               aria-label="Close navigation"
@@ -1701,6 +1727,17 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               <Icon name="close" />
             </button>
           </div>
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            aria-label={s.collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!s.collapsed}
+            onClick={() => this.setState({ collapsed: !s.collapsed })}
+          >
+            <span aria-hidden="true" style={{ fontSize: '14px', fontWeight: 700, lineHeight: 1 }}>
+              {s.collapsed ? '›' : '‹'}
+            </span>
+          </button>
           <nav className="side-nav">
             {roleNav[role].map((g) => (
               <div key={g.group}>
@@ -1711,30 +1748,16 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                     href={this.link(i.id)}
                     className={section === i.id ? 'active' : ''}
                     aria-current={section === i.id ? 'page' : undefined}
+                    title={s.collapsed ? i.label : undefined}
                   >
                     <Icon name={i.icon} size={19} />
-                    {i.label}
+                    <span className="nav-label">{i.label}</span>
                     {section === i.id && <span className="nav-active-dot" />}
                   </a>
                 ))}
               </div>
             ))}
           </nav>
-          <div className="sidebar-bottom">
-            <a href={this.props.websiteUrl}>
-              <Icon name="eye" size={18} /> Public website <Icon name="arrow" size={14} />
-            </a>
-            <a href="/login">
-              <Icon name="logout" size={18} /> Exit demo role
-            </a>
-            <div className="sidebar-user">
-              <Avatar initials={user.initials} />
-              <div>
-                <strong>{user.name}</strong>
-                <small>{roleLabels[role]}</small>
-              </div>
-            </div>
-          </div>
         </aside>
         {s.menu && (
           <button
@@ -1754,9 +1777,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               >
                 <Icon name="menu" size={23} />
               </button>
-              <span className="header-brand">
-                <Brand href={this.link('dashboard')} />
-              </span>
               <span className="header-breadcrumb">
                 <span>
                   <L en="Workspace" />
@@ -1766,7 +1786,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               </span>
             </div>
             <LanguageSwitch />
-            <div className="notification-wrap">
+            <div className="notification-wrap" ref={(el) => { this.notifWrapRef.current = el; }}>
               <button
                 className="icon-button"
                 aria-label="Notifications"
@@ -1786,7 +1806,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                 </div>
               )}
             </div>
-            <div className="profile-menu-wrap">
+            <div className="profile-menu-wrap" ref={(el) => { this.profileWrapRef.current = el; }}>
               <button
                 type="button"
                 className="profile-trigger"

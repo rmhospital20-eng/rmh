@@ -22,11 +22,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        {process.env.NODE_ENV !== 'production' && (
-          <div className="local-environment">
-            Local development · synthetic data only · external providers disabled
-          </div>
-        )}
         <PatientLanguageBar />
         {children}
       </body>
