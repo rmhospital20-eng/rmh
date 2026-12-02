@@ -26,10 +26,7 @@ export const roleNav: Record<
     },
     {
       group: 'Manage',
-      items: [
-        { id: 'schedule', label: 'Availability', icon: 'clock' },
-        { id: 'settings', label: 'My profile', icon: 'settings' },
-      ],
+      items: [{ id: 'schedule', label: 'Availability', icon: 'clock' }],
     },
   ],
   staff: [
@@ -49,7 +46,6 @@ export const roleNav: Record<
         { id: 'payments', label: 'Payments', icon: 'wallet' },
       ],
     },
-    { group: 'Manage', items: [{ id: 'settings', label: 'My profile', icon: 'settings' }] },
   ],
   admin: [
     {

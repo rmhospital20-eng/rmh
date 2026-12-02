@@ -17,7 +17,8 @@ export default async function WorkspacePage({
   const role = p.role as Role;
   if (!['doctor', 'staff', 'admin'].includes(role)) notFound();
   const section = p.section?.[0] || 'dashboard';
-  const inRoleNav = roleNav[role].some((g) => g.items.some((i) => i.id === section));
+  const inRoleNav =
+    section === 'settings' || roleNav[role].some((g) => g.items.some((i) => i.id === section));
   if ((p.section?.length || 0) > 1 || (demoEnabled && !extraSection(section) && !inRoleNav))
     notFound();
   if (!demoEnabled) {

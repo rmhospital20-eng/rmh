@@ -1,6 +1,6 @@
 'use client';
 import * as React from 'react';
-import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, L } from '@hms/ui';
+import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, LanguageSwitch, L } from '@hms/ui';
 import {
   doctors,
   articles,
@@ -43,6 +43,7 @@ type State = {
   modal: Modal | null;
   toast: string;
   notifications: boolean;
+  profileMenu: boolean;
   draftName: string;
   draftDoctor: string;
   draftTime: string;
@@ -223,6 +224,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     modal: null,
     toast: '',
     notifications: false,
+    profileMenu: false,
     draftName: '',
     draftDoctor: doctors[0].name,
     draftTime: times[0],
@@ -634,7 +636,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
           </Card>
           <Card
             title={this.role === 'admin' ? 'Appointment overview' : 'Care queue'}
-            subtitle="Status breakdown · demo data"
+            subtitle="Status breakdown"
           >
             <div className="queue-summary">
               <div
@@ -648,17 +650,19 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                   <small>Today</small>
                 </div>
               </div>
-              {[
-                ['Completed', completed, '#14877a'],
-                ['Waiting', waiting, '#e5ad62'],
-                ['Other visits', t.length - completed - waiting, '#c6dbd5'],
-              ].map(([l, n, c]) => (
-                <div className="legend" key={String(l)}>
-                  <span style={{ background: String(c) }} />
-                  <strong>{l}</strong>
-                  <b>{n}</b>
-                </div>
-              ))}
+              <div className="queue-legends">
+                {[
+                  ['Completed', completed, '#14877a'],
+                  ['Waiting', waiting, '#e5ad62'],
+                  ['Other visits', t.length - completed - waiting, '#c6dbd5'],
+                ].map(([l, n, c]) => (
+                  <div className="legend" key={String(l)}>
+                    <span style={{ background: String(c) }} />
+                    <strong>{l}</strong>
+                    <b>{n}</b>
+                  </div>
+                ))}
+              </div>
             </div>
           </Card>
         </div>
@@ -1260,7 +1264,15 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
       <div className="stack">
         <Card
           title={this.role === 'admin' ? 'Hospital configuration' : 'My profile'}
-          subtitle="Sample settings are local to this page"
+          subtitle="Account & app preferences"
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => window.dispatchEvent(new Event('hms:pwa-install'))}
+            >
+              Install app
+            </Button>
+          }
         >
           <div className="card-pad stack">
             <div className="person">
@@ -1689,16 +1701,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               <Icon name="close" />
             </button>
           </div>
-          <div className="workspace-switch">
-            <span className="workspace-switch-icon">
-              <Icon name="building" size={18} />
-            </span>
-            <div className="grow">
-              <strong>RM Hospital</strong>
-              <small>Main branch · Demo</small>
-            </div>
-            <Icon name="down" size={15} />
-          </div>
           <nav className="side-nav">
             {roleNav[role].map((g) => (
               <div key={g.group}>
@@ -1743,7 +1745,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
         )}
         <div className="work-main">
           <header className="work-header">
-            <div className="flex grow">
+            <div className="flex grow" style={{ gap: '12px', alignItems: 'center' }}>
               <button
                 className="icon-button mobile-toggle"
                 aria-label="Open navigation"
@@ -1752,20 +1754,24 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               >
                 <Icon name="menu" size={23} />
               </button>
+              <span className="header-brand">
+                <Brand href={this.link('dashboard')} />
+              </span>
               <span className="header-breadcrumb">
                 <span>
                   <L en="Workspace" />
                 </span>
                 <Icon name="chevron" size={15} />
-                <strong>{this.selectedSection.label}</strong>
+                <strong>{section === 'settings' ? 'My profile' : this.selectedSection.label}</strong>
               </span>
             </div>
+            <LanguageSwitch />
             <div className="notification-wrap">
               <button
                 className="icon-button"
                 aria-label="Notifications"
                 aria-expanded={s.notifications}
-                onClick={() => this.setState({ notifications: !s.notifications })}
+                onClick={() => this.setState({ notifications: !s.notifications, profileMenu: false })}
               >
                 <Icon name="bell" size={21} />
                 <span className="notification-dot" />
@@ -1780,7 +1786,40 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                 </div>
               )}
             </div>
-            <Avatar initials={user.initials} />
+            <div className="profile-menu-wrap">
+              <button
+                type="button"
+                className="profile-trigger"
+                aria-label="Account menu"
+                aria-expanded={s.profileMenu}
+                onClick={() => this.setState({ profileMenu: !s.profileMenu, notifications: false })}
+              >
+                <Avatar initials={user.initials} />
+              </button>
+              {s.profileMenu && (
+                <div className="profile-pop surface">
+                  <div className="profile-pop-head">
+                    <strong>{user.name}</strong>
+                    <small>{roleLabels[role]}</small>
+                  </div>
+                  <a href={this.link('settings')} onClick={() => this.setState({ profileMenu: false })}>
+                    <Icon name="settings" size={16} /> My profile
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      this.setState({ profileMenu: false });
+                      window.dispatchEvent(new Event('hms:pwa-install'));
+                    }}
+                  >
+                    <Icon name="plus" size={16} /> Install app
+                  </button>
+                  <a href="/login">
+                    <Icon name="logout" size={16} /> Sign out
+                  </a>
+                </div>
+              )}
+            </div>
           </header>
           <main id="main" className="work-content">
             <div className="work-title">
@@ -1813,7 +1852,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
             )}
             <div className="page-content">{pages[section]?.()}</div>
             <footer className="work-footer">
-              RM HMS · UI preview <span>Privacy-first architecture · Demo data</span>
+              RM HMS <span>Rajnish Memorial Hospital</span>
             </footer>
           </main>
         </div>

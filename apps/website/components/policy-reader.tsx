@@ -74,19 +74,19 @@ export function PolicyReader({
           />
         </p>
         <div className="legal-meta">
-          <span>
-            <L en="Version" hi="आवृत्ति" /> {doc.version}
-          </span>
-          <span>
-            <L en="Effective date" hi="प्रभावी तारीख" />:{' '}
-            {doc.effectiveFrom
-              ? new Date(doc.effectiveFrom).toLocaleDateString(hi ? 'hi-IN' : 'en-IN', {
-                  timeZone: settings.timezone || 'Asia/Kolkata',
-                })
-              : hi
-                ? 'मंज़ूरी के बाद निर्धारित होगी'
-                : 'Pending approval'}
-          </span>
+          {doc.status === 'published' && doc.version && (
+            <span>
+              <L en="Version" hi="आवृत्ति" /> {doc.version}
+            </span>
+          )}
+          {doc.effectiveFrom && (
+            <span>
+              <L en="Effective date" hi="प्रभावी तारीख" />:{' '}
+              {new Date(doc.effectiveFrom).toLocaleDateString(hi ? 'hi-IN' : 'en-IN', {
+                timeZone: settings.timezone || 'Asia/Kolkata',
+              })}
+            </span>
+          )}
           {doc.updatedAt && (
             <span>
               <L en="Last updated" hi="अंतिम बदलाव" />:{' '}
@@ -94,23 +94,10 @@ export function PolicyReader({
             </span>
           )}
           <Button variant="secondary" onClick={() => window.print()}>
-            <L en={'Print policy'} />
+            <L en="Print policy" hi="नीति प्रिंट करें" />
           </Button>
         </div>
       </header>
-      {doc.status !== 'published' && (
-        <div className="policy-approval-notice" role="note">
-          <strong>
-            <L en="Local review copy — approval required" hi="स्थानीय समीक्षा प्रति — मंज़ूरी आवश्यक" />
-          </strong>
-          <p>
-            <L
-              en="Complete policy draft for hospital and legal review. No effective date or legal approval has been assigned. It cannot be accepted for an operational booking."
-              hi="यह पूरी नीति अस्पताल और कानूनी समीक्षा के लिए है। प्रभावी तारीख या कानूनी मंज़ूरी निर्धारित नहीं है। परिचालन बुकिंग के लिए इसे स्वीकार नहीं किया जा सकता।"
-            />
-          </p>
-        </div>
-      )}
       <div className="legal-layout">
         <aside className="legal-toc" ref={toc}>
           <h2>

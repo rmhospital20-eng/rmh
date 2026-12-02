@@ -2553,7 +2553,7 @@ body:has(.pwa-strip) .portal-language-bar {
 
 /* Unified workforce chrome and compact authentication */
 :root {
-  --portal-header-height: 66px;
+  --portal-header-height: 0px;
 }
 .pwa-strip {
   min-height: var(--portal-header-height);
@@ -2986,7 +2986,7 @@ body:has(.pwa-strip) .portal-language-bar {
 }
 @media (max-width: 760px) {
   :root {
-    --portal-header-height: 60px;
+    --portal-header-height: 0px;
   }
   .pwa-strip {
     padding: 10px 14px;
@@ -3130,13 +3130,82 @@ body:has(.pwa-strip) .portal-language-bar {
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 12px;
 }
-.queue-summary {
+ul.queue-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 10px;
   list-style: none;
   padding: 0;
   margin: 0;
+}
+.work-card .queue-summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 8px 20px 20px;
+}
+.queue-legends {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  min-width: 150px;
+}
+.header-brand {
+  display: inline-flex;
+  align-items: center;
+}
+.profile-menu-wrap {
+  position: relative;
+}
+.profile-trigger {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.profile-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 210px;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  z-index: 30;
+  box-shadow: 0 12px 32px rgb(15 35 48 / 12%);
+}
+.profile-pop-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  display: grid;
+  gap: 2px;
+}
+.profile-pop-head small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.profile-pop a,
+.profile-pop button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.profile-pop a:hover,
+.profile-pop button:hover {
+  background: var(--mint-soft);
 }
 .queue-summary li {
   border: 1px solid var(--line);
