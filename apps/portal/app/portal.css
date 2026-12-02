@@ -2775,10 +2775,15 @@ body:has(.pwa-strip) .portal-language-bar {
   scrollbar-width: thin;
   scrollbar-color: rgb(58 88 105 / 28%) transparent;
 }
+.sidebar {
+  padding: 0 12px 12px;
+  overflow: visible;
+}
 .sidebar-brand {
-  padding-bottom: 14px;
+  height: 60px;
+  padding: 0 6px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .sidebar-brand .brand {
   display: inline-flex;
@@ -2792,17 +2797,24 @@ body:has(.pwa-strip) .portal-language-bar {
 .workspace.workspace-collapsed {
   grid-template-columns: 74px minmax(0, 1fr);
 }
-.sidebar {
-  overflow: visible;
-}
 .side-nav {
   flex: 1;
+  gap: 10px;
+  align-content: start;
   overflow-y: auto;
   overflow-x: hidden;
 }
+.nav-group {
+  margin: 0 0 4px;
+}
+.side-nav a {
+  padding: 6px 10px;
+  margin: 1px 0;
+  min-height: 34px;
+}
 .sidebar-collapse-btn {
   position: absolute;
-  top: 72px;
+  top: 68px;
   right: -14px;
   width: 28px;
   height: 28px;
@@ -2826,15 +2838,26 @@ body:has(.pwa-strip) .portal-language-bar {
   justify-content: center;
   padding-inline: 0;
 }
-.workspace-collapsed .sidebar-brand .brand > span:last-child,
+.workspace-collapsed .sidebar-brand .brand {
+  width: 42px;
+  overflow: hidden;
+  justify-content: flex-start;
+}
 .workspace-collapsed .nav-group,
 .workspace-collapsed .nav-label,
 .workspace-collapsed .nav-active-dot {
   display: none;
 }
+.workspace-collapsed .side-nav {
+  gap: 2px;
+}
+.workspace-collapsed .side-nav > div {
+  display: contents;
+}
 .workspace-collapsed .side-nav a {
   justify-content: center;
   padding-inline: 0;
+  min-height: 38px;
 }
 .work-header {
   top: var(--portal-header-height);
