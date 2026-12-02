@@ -128,6 +128,7 @@ export async function publicRPC<T>(name: string, params: Record<string, string>)
 const org = () => ({ p_slug: process.env.HMS_ORGANIZATION_SLUG || '' });
 const scope = () => ({ ...org(), p_branch: process.env.HMS_BRANCH_CODE || '' });
 const stagingUnblocked =
+  process.env.NODE_ENV !== 'production' ||
   process.env.HMS_STAGING_DEMO === 'true' ||
   process.env.VERCEL_ENV === 'preview' ||
   process.env.VERCEL_GIT_COMMIT_REF === 'staging';
