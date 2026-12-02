@@ -1715,133 +1715,142 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
       settings: () => this.settings(),
     };
     return (
-      <div className={`workspace ${s.collapsed ? 'workspace-collapsed' : ''}`}>
-        <aside className={`sidebar ${s.menu ? 'sidebar-open' : ''}`} aria-label="Portal navigation">
-          <div className="sidebar-brand">
-            <Brand href={this.link('dashboard')} />
+      <div className="portal-frame">
+        <header className="work-header">
+          <div className="flex grow" style={{ gap: '14px', alignItems: 'center', minWidth: 0 }}>
             <button
-              className="icon-button sidebar-close"
+              className="icon-button mobile-toggle"
+              aria-label="Open navigation"
+              aria-expanded={s.menu}
+              onClick={() => this.setState({ menu: !s.menu })}
+            >
+              <Icon name="menu" size={23} />
+            </button>
+            <Brand href={this.link('dashboard')} />
+            <span className="header-breadcrumb">
+              <span>
+                <L en="Workspace" />
+              </span>
+              <Icon name="chevron" size={15} />
+              <strong>{section === 'settings' ? 'My profile' : this.selectedSection.label}</strong>
+            </span>
+          </div>
+          <div className="notification-wrap" ref={(el) => { this.notifWrapRef.current = el; }}>
+            <button
+              className="icon-button"
+              aria-label="Notifications"
+              aria-expanded={s.notifications}
+              onClick={() => this.setState({ notifications: !s.notifications, profileMenu: false })}
+            >
+              <Icon name="bell" size={21} />
+              <span className="notification-dot" />
+            </button>
+            {s.notifications && (
+              <div className="notification-pop surface">
+                <strong>Notifications</strong>
+                <p>No new notifications.</p>
+                <button className="text-link" onClick={() => this.setState({ notifications: false })}>
+                  Dismiss
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="profile-menu-wrap" ref={(el) => { this.profileWrapRef.current = el; }}>
+            <button
+              type="button"
+              className="profile-trigger"
+              aria-label="Account menu"
+              aria-expanded={s.profileMenu}
+              onClick={() => this.setState({ profileMenu: !s.profileMenu, notifications: false })}
+            >
+              <Avatar initials={user.initials} />
+            </button>
+            {s.profileMenu && (
+              <div className="profile-pop surface">
+                <div className="profile-pop-head">
+                  <strong>{user.name}</strong>
+                  <small>{roleLabels[role]}</small>
+                </div>
+                <div className="profile-pop-lang">
+                  <span>
+                    <L en="Language" hi="भाषा" />
+                  </span>
+                  <LanguageSwitch />
+                </div>
+                <a href={this.link('settings')} onClick={() => this.setState({ profileMenu: false })}>
+                  <Icon name="settings" size={16} /> My profile
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    this.setState({ profileMenu: false });
+                    window.dispatchEvent(new Event('hms:pwa-install'));
+                  }}
+                >
+                  <Icon name="plus" size={16} /> Install app
+                </button>
+                <a href="/login">
+                  <Icon name="logout" size={16} /> Sign out
+                </a>
+              </div>
+            )}
+          </div>
+        </header>
+        <div className={`workspace ${s.collapsed ? 'workspace-collapsed' : ''}`}>
+          <aside className={`sidebar ${s.menu ? 'sidebar-open' : ''}`} aria-label="Portal navigation">
+            <div className="sidebar-mobile-head">
+              <span className="nav-group" style={{ margin: 0 }}>
+                Menu
+              </span>
+              <button
+                className="icon-button sidebar-close"
+                aria-label="Close navigation"
+                onClick={() => this.setState({ menu: false })}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <button
+              type="button"
+              className="sidebar-collapse-btn"
+              aria-label={s.collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!s.collapsed}
+              onClick={() => this.setState({ collapsed: !s.collapsed })}
+            >
+              <span aria-hidden="true" style={{ fontSize: '14px', fontWeight: 700, lineHeight: 1 }}>
+                {s.collapsed ? '›' : '‹'}
+              </span>
+            </button>
+            <nav className="side-nav">
+              {roleNav[role].map((g) => (
+                <div key={g.group}>
+                  <span className="nav-group">{g.group}</span>
+                  {g.items.map((i) => (
+                    <a
+                      key={i.id}
+                      href={this.link(i.id)}
+                      className={section === i.id ? 'active' : ''}
+                      aria-current={section === i.id ? 'page' : undefined}
+                      title={s.collapsed ? i.label : undefined}
+                    >
+                      <Icon name={i.icon} size={19} />
+                      <span className="nav-label">{i.label}</span>
+                      {section === i.id && <span className="nav-active-dot" />}
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          </aside>
+          {s.menu && (
+            <button
+              className="mobile-scrim"
               aria-label="Close navigation"
               onClick={() => this.setState({ menu: false })}
-            >
-              <Icon name="close" />
-            </button>
-          </div>
-          <button
-            type="button"
-            className="sidebar-collapse-btn"
-            aria-label={s.collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!s.collapsed}
-            onClick={() => this.setState({ collapsed: !s.collapsed })}
-          >
-            <span aria-hidden="true" style={{ fontSize: '14px', fontWeight: 700, lineHeight: 1 }}>
-              {s.collapsed ? '›' : '‹'}
-            </span>
-          </button>
-          <nav className="side-nav">
-            {roleNav[role].map((g) => (
-              <div key={g.group}>
-                <span className="nav-group">{g.group}</span>
-                {g.items.map((i) => (
-                  <a
-                    key={i.id}
-                    href={this.link(i.id)}
-                    className={section === i.id ? 'active' : ''}
-                    aria-current={section === i.id ? 'page' : undefined}
-                    title={s.collapsed ? i.label : undefined}
-                  >
-                    <Icon name={i.icon} size={19} />
-                    <span className="nav-label">{i.label}</span>
-                    {section === i.id && <span className="nav-active-dot" />}
-                  </a>
-                ))}
-              </div>
-            ))}
-          </nav>
-        </aside>
-        {s.menu && (
-          <button
-            className="mobile-scrim"
-            aria-label="Close navigation"
-            onClick={() => this.setState({ menu: false })}
-          />
-        )}
-        <div className="work-main">
-          <header className="work-header">
-            <div className="flex grow" style={{ gap: '12px', alignItems: 'center' }}>
-              <button
-                className="icon-button mobile-toggle"
-                aria-label="Open navigation"
-                aria-expanded={s.menu}
-                onClick={() => this.setState({ menu: !s.menu })}
-              >
-                <Icon name="menu" size={23} />
-              </button>
-              <span className="header-breadcrumb">
-                <span>
-                  <L en="Workspace" />
-                </span>
-                <Icon name="chevron" size={15} />
-                <strong>{section === 'settings' ? 'My profile' : this.selectedSection.label}</strong>
-              </span>
-            </div>
-            <LanguageSwitch />
-            <div className="notification-wrap" ref={(el) => { this.notifWrapRef.current = el; }}>
-              <button
-                className="icon-button"
-                aria-label="Notifications"
-                aria-expanded={s.notifications}
-                onClick={() => this.setState({ notifications: !s.notifications, profileMenu: false })}
-              >
-                <Icon name="bell" size={21} />
-                <span className="notification-dot" />
-              </button>
-              {s.notifications && (
-                <div className="notification-pop surface">
-                  <strong>Notifications</strong>
-                  <p>No new notifications.</p>
-                  <button className="text-link" onClick={() => this.setState({ notifications: false })}>
-                    Dismiss
-                  </button>
-                </div>
-              )}
-            </div>
-            <div className="profile-menu-wrap" ref={(el) => { this.profileWrapRef.current = el; }}>
-              <button
-                type="button"
-                className="profile-trigger"
-                aria-label="Account menu"
-                aria-expanded={s.profileMenu}
-                onClick={() => this.setState({ profileMenu: !s.profileMenu, notifications: false })}
-              >
-                <Avatar initials={user.initials} />
-              </button>
-              {s.profileMenu && (
-                <div className="profile-pop surface">
-                  <div className="profile-pop-head">
-                    <strong>{user.name}</strong>
-                    <small>{roleLabels[role]}</small>
-                  </div>
-                  <a href={this.link('settings')} onClick={() => this.setState({ profileMenu: false })}>
-                    <Icon name="settings" size={16} /> My profile
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      this.setState({ profileMenu: false });
-                      window.dispatchEvent(new Event('hms:pwa-install'));
-                    }}
-                  >
-                    <Icon name="plus" size={16} /> Install app
-                  </button>
-                  <a href="/login">
-                    <Icon name="logout" size={16} /> Sign out
-                  </a>
-                </div>
-              )}
-            </div>
-          </header>
-          <main id="main" className="work-content">
+            />
+          )}
+          <div className="work-main">
+            <main id="main" className="work-content">
             <div className="work-title">
               <div>
                 <div className="flex wrap">
@@ -1875,6 +1884,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               RM HMS <span>Rajnish Memorial Hospital</span>
             </footer>
           </main>
+          </div>
         </div>
         {this.modal()}
       </div>
