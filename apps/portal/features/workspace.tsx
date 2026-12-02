@@ -45,6 +45,7 @@ type State = {
   toast: string;
   notifications: boolean;
   profileMenu: boolean;
+  activeQueue: number | null;
   draftName: string;
   draftDoctor: string;
   draftTime: string;
@@ -227,6 +228,7 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     toast: '',
     notifications: false,
     profileMenu: false,
+    activeQueue: null,
     draftName: '',
     draftDoctor: doctors[0].name,
     draftTime: times[0],
@@ -621,32 +623,63 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
             title={this.role === 'admin' ? 'Appointment overview' : 'Care queue'}
             subtitle="Status breakdown"
           >
-            <div className="queue-summary">
-              <div
-                className="donut"
-                style={{
-                  background: `conic-gradient(#14877a 0 ${t.length ? (completed / t.length) * 100 : 0}%,#e5ad62 ${t.length ? (completed / t.length) * 100 : 0}% ${t.length ? ((completed + waiting) / t.length) * 100 : 0}%,#d9e8e4 0)`,
-                }}
-              >
-                <div>
-                  <strong>{t.length}</strong>
-                  <small>Today</small>
-                </div>
-              </div>
-              <div className="queue-legends">
-                {[
-                  ['Completed', completed, '#14877a'],
-                  ['Waiting', waiting, '#e5ad62'],
-                  ['Other visits', t.length - completed - waiting, '#c6dbd5'],
-                ].map(([l, n, c]) => (
-                  <div className="legend" key={String(l)}>
-                    <span style={{ background: String(c) }} />
-                    <strong>{l}</strong>
-                    <b>{n}</b>
+            {(() => {
+              const segments = [
+                { label: 'Completed', count: completed, color: '#14877a' },
+                { label: 'Waiting', count: waiting, color: '#e5ad62' },
+                { label: 'Other visits', count: Math.max(0, t.length - completed - waiting), color: '#c6dbd5' },
+              ];
+              const total = t.length || 1;
+              const r = 60;
+              const circ = 2 * Math.PI * r;
+              let offset = 0;
+              const active = this.state.activeQueue !== null ? segments[this.state.activeQueue] : null;
+              return (
+                <div className="queue-summary queue-chart-only">
+                  <div className="donut-svg-wrap" onMouseLeave={() => this.setState({ activeQueue: null })}>
+                    <svg viewBox="0 0 160 160" className="donut-svg" role="img" aria-label="Care queue status chart">
+                      <circle cx="80" cy="80" r={r} fill="none" stroke="#eef4f2" strokeWidth="18" />
+                      {segments.map((seg, i) => {
+                        const len = (seg.count / total) * circ;
+                        const dashOffset = -offset;
+                        offset += len;
+                        if (seg.count <= 0) return null;
+                        const isActive = this.state.activeQueue === i;
+                        return (
+                          <circle
+                            key={seg.label}
+                            cx="80"
+                            cy="80"
+                            r={r}
+                            fill="none"
+                            stroke={seg.color}
+                            strokeWidth={isActive ? 22 : 18}
+                            strokeDasharray={`${len} ${circ}`}
+                            strokeDashoffset={dashOffset}
+                            transform="rotate(-90 80 80)"
+                            style={{ cursor: 'pointer', transition: 'stroke-width 0.15s ease' }}
+                            tabIndex={0}
+                            aria-label={`${seg.label}: ${seg.count}`}
+                            onMouseEnter={() => this.setState({ activeQueue: i })}
+                            onFocus={() => this.setState({ activeQueue: i })}
+                            onBlur={() => this.setState({ activeQueue: null })}
+                            onClick={() => this.setState({ activeQueue: isActive ? null : i })}
+                          >
+                            <title>{`${seg.label}: ${seg.count}`}</title>
+                          </circle>
+                        );
+                      })}
+                    </svg>
+                    <div className="donut-center" aria-live="polite">
+                      <strong>{active ? active.count : t.length}</strong>
+                      <small style={active ? { color: '#0f2330', fontWeight: 700 } : undefined}>
+                        {active ? active.label : 'Today'}
+                      </small>
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              );
+            })()}
           </Card>
         </div>
         <div className="dashboard-grid bottom-grid">

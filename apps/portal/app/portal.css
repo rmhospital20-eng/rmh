@@ -3284,15 +3284,39 @@ ul.queue-summary {
 .work-card .queue-summary {
   display: flex;
   align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-  padding: 8px 20px 20px;
+  justify-content: center;
+  padding: 12px 20px 24px;
 }
-.queue-legends {
+.donut-svg-wrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
   display: grid;
-  gap: 10px;
-  flex: 1;
-  min-width: 150px;
+  place-items: center;
+}
+.donut-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 18px;
+}
+.donut-center strong {
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.donut-center small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
 }
 .header-brand {
   display: inline-flex;
