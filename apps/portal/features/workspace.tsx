@@ -593,49 +593,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
             ];
     return (
       <>
-        <div className="welcome-panel animate-in">
-          <div>
-            <span className="eyebrow">Hospital workspace</span>
-            <h2>
-              {this.role === 'doctor'
-                ? 'Your day, at a glance.'
-                : this.role === 'staff'
-                  ? 'Keep the day moving.'
-                  : 'Your hospital, at a glance.'}
-            </h2>
-            <p>
-              {this.role === 'doctor'
-                ? 'Review assigned appointments and prepare for your next consultation.'
-                : this.role === 'staff'
-                  ? 'Manage patient arrivals, appointments and collections from one place.'
-                  : 'Monitor appointments, staffing, collections and content workflows.'}
-            </p>
-            <div className="flex wrap" style={{ marginTop: 16 }}>
-              <Button href={this.link('appointments')} icon="calendar">
-                <L en="View appointments" />
-              </Button>
-              {this.role === 'staff' && (
-                <Button
-                  variant="secondary"
-                  icon="plus"
-                  onClick={() => this.open('newAppointment', 'New demo appointment')}
-                >
-                  New appointment
-                </Button>
-              )}
-              {this.role === 'admin' && (
-                <Button variant="secondary" href={this.link('reports')}>
-                  View reports
-                </Button>
-              )}
-            </div>
-          </div>
-          <div className="welcome-summary">
-            <strong>{t.length}</strong>
-            <span>visits today</span>
-            <small>{completed} completed</small>
-          </div>
-        </div>
         <div className="metrics-grid">
           {metrics.map(([label, value, icon, sub, tone]) => (
             <Metric
@@ -1863,9 +1820,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                 </h1>
                 <p>{sectionDescriptions[section]}</p>
               </div>
-              <div className="day-chip">
-                <Icon name="calendar" size={17} /> Today
-              </div>
             </div>
             {s.toast && (
               <div className="toast-inline">
@@ -1880,9 +1834,6 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
               </div>
             )}
             <div className="page-content">{pages[section]?.()}</div>
-            <footer className="work-footer">
-              RM HMS <span>Rajnish Memorial Hospital</span>
-            </footer>
           </main>
           </div>
         </div>
