@@ -65,7 +65,13 @@ export default async function WorkspacePage({
     'audit',
     'settings',
   ]);
-  if (!workspaceSections.has(section) && extraSection(section))
-    return <ExtendedWorkspace role={role} section={section} demo />;
-  return <Workspace key={`${role}/${section}`} role={role} section={section} websiteUrl={websiteUrl} />;
+  return (
+    <Workspace
+      key={`${role}/${section}`}
+      role={role}
+      section={section}
+      websiteUrl={websiteUrl}
+      extended={!workspaceSections.has(section) && extraSection(section)}
+    />
+  );
 }

@@ -2237,11 +2237,30 @@ body:has(.pwa-strip) .portal-language-bar {
   grid-template-columns: 2fr 1fr 1fr;
   gap: 8px;
 }
-.ops-panel input,
+.ops-panel input:not([type='checkbox']):not([type='radio']),
 .ops-panel textarea,
 .ops-panel select {
   min-width: 0;
   width: 100%;
+}
+.ops-panel .check-field input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ops-panel .stack > .btn,
+.ops-panel > .btn {
+  justify-self: start;
+}
+.ops-panel .inline-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ops-panel .inline-form .field {
+  flex: 1;
+  min-width: 220px;
 }
 .ops-muted {
   font-size: 12px;

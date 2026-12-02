@@ -122,7 +122,7 @@ const sampleCare: Care = {
       reference: 'APT-1002',
       status: 'in_consultation',
       created_at: now,
-      note: 'Fictional consultation note',
+      note: 'Consultation note',
       vitals: [{ pulse: 76, systolic: 120, diastolic: 80, spo2: 98 }],
       diagnoses: ['Demo observation'],
     },

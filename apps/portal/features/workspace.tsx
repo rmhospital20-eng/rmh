@@ -1,6 +1,8 @@
 'use client';
 import * as React from 'react';
 import { Brand, Button, Icon, Avatar, Badge, Notice, Field, Empty, LanguageSwitch, L } from '@hms/ui';
+import { ExtendedPanel } from './live/extended';
+import { extendedNav } from '../lib/extended-nav';
 import {
   doctors,
   articles,
@@ -233,7 +235,10 @@ const sectionDescriptions: Record<string, string> = {
   audit: 'Inspect local demo activity events.',
   settings: 'Review configuration and preferences.',
 };
-export class Workspace extends React.Component<{ role: Role; section: string; websiteUrl: string }, State> {
+export class Workspace extends React.Component<
+  { role: Role; section: string; websiteUrl: string; extended?: boolean },
+  State
+> {
   state: State = {
     appointments: initialAppointments.map((a) => ({ ...a })),
     patients: initialPatients.map((p) => ({ ...p })),
@@ -478,7 +483,10 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
     }
   };
   get selectedSection() {
-    return roleNav[this.role].flatMap((g) => g.items).find((x) => x.id === this.props.section)!;
+    const found = roleNav[this.role].flatMap((g) => g.items).find((x) => x.id === this.props.section);
+    if (found) return found;
+    const ext = extendedNav.find((n) => n.id === this.props.section);
+    return ext ? { id: ext.id, label: ext.label, icon: ext.icon } : { id: this.props.section, label: 'Overview', icon: 'grid' };
   }
   filteredAppointments() {
     const s = this.state;
@@ -1991,7 +1999,13 @@ export class Workspace extends React.Component<{ role: Role; section: string; we
                 </button>
               </div>
             )}
-            <div className="page-content">{pages[section]?.()}</div>
+            <div className="page-content">
+              {this.props.extended ? (
+                <ExtendedPanel section={section} demo role={role} />
+              ) : (
+                pages[section]?.()
+              )}
+            </div>
           </main>
           </div>
         </div>
