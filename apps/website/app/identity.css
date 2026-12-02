@@ -1,0 +1,123 @@
+.identity-preview-banner {
+  background: #d9f0f0;
+  color: #0a3054;
+  padding: 9px 20px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.principal-introduction {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: 36px;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.principal-portrait,
+.principal-portrait-fallback {
+  min-height: 280px;
+  border-radius: 12px;
+  background: #f2f8fa;
+}
+.principal-portrait-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 24px;
+  color: #33485a;
+}
+.principal-copy h2 {
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.25;
+  margin: 8px 0 12px;
+}
+.principal-copy p {
+  line-height: 1.75;
+}
+.principal-role {
+  font-weight: 600;
+  color: #33485a;
+}
+.principal-review-note {
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: #536575;
+  line-height: 1.7;
+}
+.principal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.doctor-booking-unavailable {
+  display: block;
+  max-width: 360px;
+  font-size: 14px;
+  color: #536575;
+  line-height: 1.6;
+}
+.doctor-grid.doctor-grid-single {
+  grid-template-columns: minmax(0, 640px);
+}
+.doctor-grid-single .doctor-directory-card {
+  display: flex;
+  flex-direction: column;
+}
+.doctor-grid-single .doctor-initials {
+  margin: 24px 24px 0;
+}
+.doctor-grid-single .doctor-card-body {
+  padding: 24px;
+}
+.portrait-pending {
+  padding: 24px;
+  background: #f2f8fa;
+  color: #536575;
+  border-radius: 10px;
+}
+.hospital-about {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hospital-about .detail-card:last-child {
+  grid-column: 1/-1;
+}
+.hospital-about p {
+  line-height: 1.8;
+}
+@media (max-width: 760px) {
+  .principal-introduction {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    gap: 22px;
+  }
+  .principal-portrait,
+  .principal-portrait-fallback {
+    min-height: 180px;
+  }
+  .principal-actions {
+    display: grid;
+    gap: 14px;
+  }
+  .principal-actions .btn {
+    width: 100%;
+  }
+  .hospital-about {
+    grid-template-columns: 1fr;
+  }
+  .doctor-grid-single .doctor-card-body {
+    padding: 20px;
+  }
+  .principal-copy {
+    min-width: 0;
+  }
+}

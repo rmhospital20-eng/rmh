@@ -190,7 +190,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
       client = await sessionClient(denial.requestId);
     denial.path = action;
     const q = req.nextUrl.searchParams;
-    if (action === 'catalog') return reply(await rpc(client, 'hms_catalog', scope()));
+    if (action === 'catalog') {
+      const catalog=await rpc<Record<string,unknown>|null>(client,'hms_catalog',scope());
+      if(catalog?.onlineEnabled){try{paymentConfig();}catch{return reply({...catalog,onlineEnabled:false});}}
+      return reply(catalog);
+    }
     if (action === 'public/policies')
       return reply(await rpc(client, 'hms_public_policies', { p_slug: scope().p_slug }));
     if (action === 'public/settings') return reply(await rpc(client, 'hms_public_settings', scope()));

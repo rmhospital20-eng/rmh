@@ -1,0 +1,1053 @@
+{
+  "schemaVersion": 1,
+  "workstream": "Website Identity, Media and Content Management",
+  "phase": "Website content Phase 1",
+  "reviewedOn": "2026-12-01",
+  "publicationState": "INTERNAL_DRAFT",
+  "verificationStatuses": [
+    "OWNER_PROVIDED",
+    "SOURCE_DOCUMENTED",
+    "VERIFIED",
+    "SAMPLE",
+    "PENDING_VERIFICATION",
+    "CONFLICTING_INFORMATION",
+    "NOT_AVAILABLE"
+  ],
+  "publicationPolicy": "No automatic import or runtime use. All productionApproved flags start false. A populated value is not evidence. SAMPLE, unresolved, missing and conflicting values must never be published. Owner approval alone cannot verify medical credentials. Withhold optional content with missing rights/evidence. Last verification dates stay null until actual verification.",
+  "hospitalId": "rm-hospital-sasaram",
+  "doctorId": "dr-ambedkar-ranjan",
+  "hospital": {
+    "officialName": {
+      "value": "RAJNISH MEMORIAL HOSPITAL",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-001"
+      ],
+      "notes": ""
+    },
+    "shortName": {
+      "value": "RM Hospital",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-001"
+      ],
+      "notes": ""
+    },
+    "hindiName": {
+      "value": "रजनीश मेमोरियल हॉस्पिटल",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-001"
+      ],
+      "notes": "Current owner spelling supersedes provisional राजनीश in legacy translations; registered spelling still to be matched to documents."
+    },
+    "logoReferences": {
+      "value": {
+        "horizontal": "apps/website/public/branding/logos/rm-horizontal-no-tagline.svg",
+        "full": "apps/website/public/branding/logos/rm-primary-horizontal.svg",
+        "bilingual": "apps/website/public/branding/logos/rm-bilingual.svg",
+        "registry": "packages/ui/brand.ts"
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER",
+        "SRC-REPO-BRAND"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-041"
+      ],
+      "notes": "Preserve approved RM identity. Separate historical originality/trademark questions remain open; no asset regenerated."
+    },
+    "description": {
+      "value": {
+        "contentRef": "bilingual-content.json#/pages/home/blocks/introduction"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-030",
+        "RM-PR-031"
+      ],
+      "notes": "Original editorial draft."
+    },
+    "mission": {
+      "value": {
+        "en": "To support informed healthcare decisions through respectful communication and clear information.",
+        "hi": "सम्मानपूर्ण संवाद और स्पष्ट जानकारी के माध्यम से स्वास्थ्य संबंधी सोच-समझकर लिए गए निर्णयों में सहयोग करना।"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-036"
+      ],
+      "notes": "Proposed mission; not an established hospital statement."
+    },
+    "vision": {
+      "value": {
+        "en": "To make reliable hospital information and visit planning easier for people in Sasaram and Rohtas.",
+        "hi": "सासाराम और रोहतास के लोगों के लिए अस्पताल की विश्वसनीय जानकारी और मुलाकात की योजना बनाना आसान करना।"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-036"
+      ],
+      "notes": "Proposed vision; owner review required."
+    },
+    "values": {
+      "value": {
+        "en": [
+          "Respect",
+          "Clear communication",
+          "Privacy",
+          "Informed decisions"
+        ],
+        "hi": [
+          "सम्मान",
+          "स्पष्ट संवाद",
+          "गोपनीयता",
+          "जानकारी के आधार पर निर्णय"
+        ]
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-036"
+      ],
+      "notes": "Proposed values, not verified practices."
+    },
+    "establishmentYear": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-010"
+      ],
+      "notes": "Earliest supplied coverage is not proof of establishment."
+    },
+    "ownership": {
+      "value": {
+        "ownerDoctorRef": "dr-ambedkar-ranjan",
+        "legalOperator": null
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-011"
+      ],
+      "notes": "Owner confirms Dr. Ambedkar Ranjan owns the hospital; legal entity and documents unavailable."
+    },
+    "history": {
+      "value": {
+        "timelineRef": "media-inventory.json#/timeline"
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2022",
+        "SRC-NEWS-2023",
+        "SRC-RADIO-2025",
+        "SRC-NEWS-PRISON-100",
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035"
+      ],
+      "notes": "Original clippings/announcement now inspected. Timeline distinguishes printed coverage/event dates, screenshot share dates and owner-only radio date; prison event matching unresolved. No founding year or continuous operation inferred."
+    },
+    "fullAddress": {
+      "value": "Rauza Road, Sasaram, near Vidhyasagar School, Rohtas, Bihar, India",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3",
+        "SRC-PRESCRIPTION-1",
+        "SRC-PRESCRIPTION-2"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002"
+      ],
+      "notes": "Owner chat supplies current road/landmark. Pads also print Patel Complex near Ishwar Chandra Vidyasagar School. Exact spelling, full postal address, PIN and entrance remain to be approved; previous historical address retained in source register."
+    },
+    "landmark": {
+      "value": "Near Vidhyasagar School",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3",
+        "SRC-PRESCRIPTION-1"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002"
+      ],
+      "notes": "Owner chat spelling retained for review; pad prints Ishwar Chandra Vidyasagar School. Exact English/Hindi locality spelling pending."
+    },
+    "city": {
+      "value": "Sasaram",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002"
+      ],
+      "notes": ""
+    },
+    "district": {
+      "value": "Rohtas",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002"
+      ],
+      "notes": ""
+    },
+    "state": {
+      "value": "Bihar",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002"
+      ],
+      "notes": ""
+    },
+    "country": {
+      "value": "India",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002"
+      ],
+      "notes": ""
+    },
+    "pinCode": {
+      "value": "821115",
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-003"
+      ],
+      "notes": "Owner-suggested development value; postal evidence not obtained."
+    },
+    "primaryPhone": {
+      "value": "+917870596004",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CONTACT-PHASE3",
+        "SRC-FEE-BOARD",
+        "SRC-PRESCRIPTION-1",
+        "SRC-PRESCRIPTION-2"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-004"
+      ],
+      "notes": "Owner explicitly supplies primary phone; printed sources corroborate digits. Not independently called or verified; public runtime still requires published settings."
+    },
+    "appointmentPhone": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-005"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "whatsapp": {
+      "value": "+917870596004",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CONTACT-PHASE3"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-006"
+      ],
+      "notes": "Owner explicitly confirms WhatsApp on same number. No message sent or provider activated; production publication remains pending."
+    },
+    "email": {
+      "value": "care@rmhospital.example",
+      "status": "SAMPLE",
+      "sources": [
+        "SRC-DEV"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-007"
+      ],
+      "notes": "Reserved example domain; no mail delivery or live mailto action."
+    },
+    "websiteDomain": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-008"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "googleMapsLink": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-009"
+      ],
+      "notes": "Do not substitute existing city-centre map."
+    },
+    "latitude": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-009"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "longitude": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-009"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "socialMediaLinks": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-025"
+      ],
+      "notes": "Four Facebook share references are evidence leads, not verified official hospital account URLs."
+    },
+    "opdWorkingDays": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-021"
+      ],
+      "notes": "Saturday weekly closing supplied; exact working-day list not inferred. Old Monday–Saturday sample conflicts and is retired from current draft."
+    },
+    "opdWorkingHours": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-021"
+      ],
+      "notes": "Doctor consultation window supplied separately; full OPD opening hours not confirmed. Old 09:00–19:00 sample retired."
+    },
+    "doctorConsultationSchedule": {
+      "value": {
+        "start": "10:00",
+        "end": "16:00",
+        "timezone": "Asia/Kolkata",
+        "days": null
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-020"
+      ],
+      "notes": "Owner chat reports 10 AM–4 PM and weekly Saturday closing. Confirm actual working days, schedule exceptions and branch record before publication/booking; this does not establish full OPD hours."
+    },
+    "appointmentBookingRules": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-037"
+      ],
+      "notes": "Existing booking system rules remain authoritative; confirm hospital-specific arrival, walk-in, booking and support arrangements."
+    },
+    "consultationFee": {
+      "value": {
+        "amount": 600,
+        "currency": "INR",
+        "unit": "rupees"
+      },
+      "status": "CONFLICTING_INFORMATION",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3",
+        "SRC-FEE-BOARD"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-019"
+      ],
+      "notes": "Latest supplied chat says INR 600; undated photographed tariff board says INR 500, emergency INR 1000. Old INR 500 was a development sample. Confirm current applicable tariff before publication or billing. No operational fee changed."
+    },
+    "followUpRules": {
+      "value": {
+        "sourceReportedNote": "Prescription pad prints a 15-day fee note",
+        "approvedPolicy": null
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-PRESCRIPTION-1",
+        "SRC-PRESCRIPTION-2"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-022"
+      ],
+      "notes": "Pads print a note that a fee applies after 15 days; does not establish a complete free-follow-up eligibility policy. Existing operational rules unchanged."
+    },
+    "holidays": {
+      "value": {
+        "weeklyClosingDay": "Saturday",
+        "otherHolidays": null
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-022"
+      ],
+      "notes": "Saturday closing reported in supplied chat; operational holiday calendar unchanged."
+    },
+    "emergencyAvailability": {
+      "value": {
+        "ownerReportedHours": "24 hours",
+        "verification": "Pending current service scope, staffing and limitations"
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3",
+        "SRC-FEE-BOARD",
+        "SRC-PRESCRIPTION-1"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-023"
+      ],
+      "notes": "New sources report emergency availability; not independently verified or approved for public claims. Do not infer ICU, trauma capacity or formal emergency-specialist qualifications."
+    },
+    "facilities": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-PRESCRIPTION-1",
+        "SRC-FEE-BOARD"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-024"
+      ],
+      "notes": "Pads/board list ECG, PFT, oxygen, nebulizer and chargeable procedures; current equipment/service availability and specialist scope require confirmation. Do not import tariff lines as verified services."
+    },
+    "paymentMethods": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-038"
+      ],
+      "notes": "Existing payment/refund code does not establish which methods the hospital currently accepts."
+    },
+    "patientSupport": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-039"
+      ],
+      "notes": "Confirm reception, accessibility, language support and grievance/privacy contacts without inventing staffing or response times."
+    },
+    "registrationDetails": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-011"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "licenses": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-011"
+      ],
+      "notes": "Determine applicable licences with hospital documents; no registration number inferred from a list row."
+    },
+    "registrationAuthority": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-011"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "certifications": {
+      "value": null,
+      "status": "NOT_AVAILABLE",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-011"
+      ],
+      "notes": "No certification or accreditation evidence supplied; omit claims."
+    },
+    "doctorMedicalRegistration": {
+      "value": {
+        "doctorRef": "dr-ambedkar-ranjan",
+        "fieldRefs": [
+          "doctor.medicalRegistrationNumber",
+          "doctor.registrationCouncil"
+        ]
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-014"
+      ],
+      "notes": ""
+    }
+  },
+  "doctor": {
+    "displayName": {
+      "value": "Dr. Ambedkar Ranjan",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-012"
+      ],
+      "notes": ""
+    },
+    "hindiName": {
+      "value": "डॉ. अंबेडकर रंजन",
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-012"
+      ],
+      "notes": ""
+    },
+    "role": {
+      "value": {
+        "en": "Principal Doctor and Hospital Owner",
+        "hi": "प्रमुख चिकित्सक एवं अस्पताल के स्वामी"
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-012",
+        "RM-PR-011"
+      ],
+      "notes": ""
+    },
+    "professionalDesignation": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-012",
+        "RM-PR-018"
+      ],
+      "notes": "Use owner-provided role only; do not adopt directory specialist labels as credentials."
+    },
+    "qualifications": {
+      "value": [
+        "MBBS",
+        "MD (Medicine)",
+        "PGDGM"
+      ],
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2022",
+        "SRC-OWNER-CHAT-PHASE3",
+        "SRC-PRESCRIPTION-1",
+        "SRC-PRESCRIPTION-2"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-013"
+      ],
+      "notes": "New pads and owner chat report PGDGM as well as MBBS/MD. Degree certificates, registration and exact recognized designation remain unverified. No specialist title inferred.",
+      "sourceReviewedOn": "2026-12-01",
+      "documentaryVerificationStatus": "PENDING_VERIFICATION"
+    },
+    "medicalRegistrationNumber": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-014"
+      ],
+      "notes": "Owner evidence and approval required; omit until confirmed."
+    },
+    "registrationCouncil": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER-CHAT-PHASE3"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-014"
+      ],
+      "notes": "Chat reports registration with National Medical Commission, but supplies no number or register result. Registration council remains unset pending documentary/official identity-matched verification."
+    },
+    "previousExperience": {
+      "value": [
+        "Reported clinical experience at BHU, Varanasi",
+        "Reported Senior Resident experience at BHU Trauma Centre"
+      ],
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2022"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-015"
+      ],
+      "notes": "Original 2022 clipping reports previous BHU/Trauma Centre work; employment documents, dates, department and institutional confirmation still pending. No current BHU affiliation claimed.",
+      "sourceReviewedOn": "2026-12-01",
+      "documentaryVerificationStatus": "PENDING_VERIFICATION"
+    },
+    "currentSpecialties": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-018"
+      ],
+      "notes": "Directory labels differ (general physician / geriatric medicine). No formally credentialed specialty confirmed."
+    },
+    "clinicalInterests": {
+      "value": {
+        "confirmed": [],
+        "reportedPending": [
+          "Care of older adults",
+          "General medical conditions"
+        ]
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-NEWS-2022",
+        "SRC-MEDSYNAPSE"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-018"
+      ],
+      "notes": "Historical clipping now inspected, including specialist wording. Interests and current scope still pending doctor/credential confirmation; news title is not a formal specialist qualification."
+    },
+    "languages": {
+      "value": [
+        "Hindi",
+        "English"
+      ],
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-040"
+      ],
+      "notes": "Owner-suggested development value; spoken proficiency not confirmed."
+    },
+    "shortBiography": {
+      "value": {
+        "contentRef": "bilingual-content.json#/pages/doctor/blocks/shortBiography"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-016",
+        "RM-PR-030",
+        "RM-PR-031"
+      ],
+      "notes": ""
+    },
+    "professionalBiography": {
+      "value": {
+        "contentRef": "bilingual-content.json#/pages/doctor/blocks/detailedBiography"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-016",
+        "RM-PR-030",
+        "RM-PR-031"
+      ],
+      "notes": "Source images inspected; new community coverage and radio date distinction reflected in canonical bilingual draft. Doctor approval remains pending."
+    },
+    "photograph": {
+      "value": null,
+      "status": "NOT_AVAILABLE",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-017"
+      ],
+      "notes": "Authorized photograph pending. Fictional doctor images must never be assigned to this doctor."
+    },
+    "consultationFee": {
+      "value": {
+        "fieldRef": "hospital.consultationFee"
+      },
+      "status": "SAMPLE",
+      "sources": [
+        "SRC-DEV"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-019"
+      ],
+      "notes": "Reference only; value is owned by hospital record."
+    },
+    "consultationTimings": {
+      "value": {
+        "fieldRef": "hospital.doctorConsultationSchedule"
+      },
+      "status": "SAMPLE",
+      "sources": [
+        "SRC-DEV"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-020"
+      ],
+      "notes": ""
+    },
+    "followUpPolicy": {
+      "value": {
+        "fieldRef": "hospital.followUpRules"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-022"
+      ],
+      "notes": ""
+    },
+    "appointmentAvailability": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-020",
+        "RM-PR-034"
+      ],
+      "notes": "Resolve operational doctor ID first; future availability must come from existing dates/slots APIs."
+    },
+    "mediaAppearances": {
+      "value": {
+        "storyRefs": [
+          "migraine-awareness-akashvani-2025",
+          "dr-ambedkar-ranjan-media-coverage-2022"
+        ]
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2022",
+        "SRC-RADIO-2025",
+        "SRC-SCREEN-PROFILE"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-029",
+        "RM-PR-035"
+      ],
+      "notes": "Clipping, announcement and profile-share screenshot inspected. Radio programme scheduled; no proof of airing. Calendar date is owner-provided only."
+    },
+    "communityInitiatives": {
+      "value": {
+        "storyRefs": [
+          "free-health-checkup-camp-2023",
+          "sasaram-prison-health-camp-coverage-2023"
+        ]
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2023",
+        "SRC-NEWS-PRISON-100",
+        "SRC-NEWS-PRISON-70"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035",
+        "RM-PR-043"
+      ],
+      "notes": "March camp announcement and July prison-camp report inspected. Newspaper names doctor among multiple prison-camp clinicians; hospital organizer role and relationship of prison reports unresolved. No attendance total or outcome adopted.",
+      "sourceReviewedOn": "2026-12-01"
+    },
+    "operationalDoctorId": {
+      "value": null,
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-034"
+      ],
+      "notes": "No database identity queried or guessed. Match using authorized admin records, organization, branch, membership and registration evidence; never name-only matching."
+    }
+  }
+}

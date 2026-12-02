@@ -13,7 +13,7 @@ export async function v3<T = unknown>(path: string, data?: unknown): Promise<T> 
 }
 export type CancellationPolicy = { feePaise: number; freeHours: number; version: number };
 export type CancellationQuote = {
-  refundInfo?: { etaMinDays: number; etaMaxDays: number; method: string; estimate: boolean };
+  refundInfo?: import('../../lib/refund-presentation').RefundTiming | null;
   eligible: boolean;
   cancelled?: boolean;
   reason?: string;

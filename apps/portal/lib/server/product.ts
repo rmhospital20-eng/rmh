@@ -2,11 +2,14 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { rpc, type sessionClient } from './supabase';
+import { websiteGet, websitePost } from './website';
 type Client = Awaited<ReturnType<typeof sessionClient>>;
 type Args = { p_org: string; p_branch: string };
 const id = z.string().uuid();
 const text = (max: number) => z.string().trim().max(max);
 export async function productGet(c: Client, path: string, args: Args) {
+  const website = await websiteGet(c, path, args);
+  if (website !== undefined) return website;
   switch (path) {
     case 'product/family-grants':
       return rpc(c, 'hms_product_family_manage', { ...args, p_action: 'read' });
@@ -38,6 +41,8 @@ export async function productGet(c: Client, path: string, args: Args) {
   }
 }
 export async function productPost(c: Client, path: string, b: unknown, args: Args) {
+  const website = await websitePost(c, path, b, args);
+  if (website !== undefined) return website;
   switch (path) {
     case 'product/family-grant': {
       const x = z
@@ -143,6 +148,7 @@ export async function productPost(c: Client, path: string, b: unknown, args: Arg
       const x = z
         .object({
           id: id.nullable().optional(),
+          expected: z.iso.datetime({ offset: true }).optional(),
           document: z.object({
             kind: z.enum(['privacy', 'terms', 'refund']),
             version: text(50).min(1),
@@ -152,7 +158,7 @@ export async function productPost(c: Client, path: string, b: unknown, args: Arg
           }),
         })
         .parse(b);
-      return rpc(c, 'hms_product_policy_save', { ...args, p_id: x.id || null, p_document: x.document });
+      return rpc(c, 'hms_website_policy_save', { ...args, p_id: x.id || null, p_expected: x.expected || null, p_document: x.document });
     }
     case 'product/policy/transition': {
       const x = z
@@ -160,15 +166,17 @@ export async function productPost(c: Client, path: string, b: unknown, args: Arg
           id,
           action: z.enum(['submit', 'return', 'approve', 'publish']),
           effective: z.iso.datetime().optional(),
+          expected: z.iso.datetime({ offset: true }),
           reference: text(300).optional(),
         })
         .parse(b);
-      return rpc(c, 'hms_product_policy_transition', {
+      return rpc(c, 'hms_website_policy_transition', {
         ...args,
         p_id: x.id,
         p_action: x.action,
         p_effective: x.effective || null,
         p_reference: x.reference || null,
+        p_expected: x.expected,
       });
     }
     case 'product/settings': {
@@ -176,9 +184,10 @@ export async function productPost(c: Client, path: string, b: unknown, args: Arg
         .object({
           action: z.enum(['save', 'submit', 'approve', 'publish']),
           data: z.record(z.string(), text(1500)).optional(),
+          expected: text(80).optional(),
         })
         .parse(b);
-      return rpc(c, 'hms_product_settings', { ...args, p_action: x.action, p_data: x.data || null });
+      return rpc(c, 'hms_product_settings', { ...args, p_action: x.action, p_data: { ...x.data, _expectedUpdatedAt: x.expected || '' } });
     }
     case 'product/doctor/save': {
       const x = z

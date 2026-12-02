@@ -15,6 +15,7 @@ type PolicyRow = {
   status: string;
   effective_from: string | null;
   approval_reference: string | null;
+  updated_at: string;
 };
 export function PolicyManagement({ permissions = [] }: { permissions?: string[] }) {
   const [rows, setRows] = useState<PolicyRow[]>([]),
@@ -46,6 +47,7 @@ export function PolicyManagement({ permissions = [] }: { permissions?: string[] 
     void a.run(async () => {
       await v2('product/policy/transition', {
         id: selected,
+        expected: current?.updated_at,
         action,
         ...(action === 'approve'
           ? { reference, effective: new Date(effective + 'T00:00:00+05:30').toISOString() }
@@ -207,7 +209,7 @@ export function PolicyManagement({ permissions = [] }: { permissions?: string[] 
               disabled={a.busy}
               onClick={() =>
                 void a.run(async () => {
-                  const id = await v2<string>('product/policy/save', { id: selected, document: doc });
+                  const id = await v2<string>('product/policy/save', { id: selected, expected: current?.updated_at, document: doc });
                   setSelected(id);
                   await refresh();
                 }, 'Draft saved; publication still requires approval.')
@@ -268,8 +270,21 @@ export function PolicyManagement({ permissions = [] }: { permissions?: string[] 
     </div>
   );
 }
-type Settings = { draft?: Record<string, string>; published?: Record<string, string>; status?: string };
+type Settings = { draft?: Record<string, string>; published?: Record<string, string>; status?: string; updated_at?: string };
 const settingLabels: Record<string, string> = {
+  shortName: 'Short hospital name',
+  hindiName: 'Hindi hospital name',
+  appointmentPhone: 'Appointment phone (optional)',
+  landmark: 'Landmark',
+  city: 'City',
+  district: 'District',
+  state: 'State',
+  pinCode: 'PIN code',
+  country: 'Country',
+  mapQuery: 'Approved Maps address query (no arbitrary URL or guessed coordinates)',
+  facebookUrl: 'Official Facebook URL (optional)',
+  youtubeUrl: 'Official YouTube URL (optional)',
+  instagramUrl: 'Official Instagram URL (optional)',
   name: 'Hospital display name',
   legalOperator: 'Verified legal operator',
   address: 'Hospital postal address',
@@ -300,7 +315,7 @@ export function HospitalPublicSettings({ permissions = [] }: { permissions?: str
   }, []);
   const action = (action: string) =>
     void a.run(async () => {
-      await v2('product/settings', { action, ...(action === 'save' ? { data: draft } : {}) });
+      await v2('product/settings', { action, expected: s.updated_at, ...(action === 'save' ? { data: draft } : {}) });
       await refresh();
     }, 'Public settings workflow updated.');
   return (

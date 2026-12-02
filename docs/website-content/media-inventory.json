@@ -1,0 +1,685 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-01",
+  "publicationState": "INTERNAL_DRAFT",
+  "stories": [
+    {
+      "id": "migraine-awareness-akashvani-2025",
+      "slug": "migraine-awareness-akashvani-2025",
+      "title": {
+        "en": "Migraine Awareness Programme with Dr. Ambedkar Ranjan",
+        "hi": "डॉ. अंबेडकर रंजन के साथ माइग्रेन जागरूकता कार्यक्रम"
+      },
+      "originalHindiHeadline": "घूमता माइक्रोफोन",
+      "shortSummary": {
+        "en": "An Akashvani Sasaram announcement advertises a 9 PM migraine-awareness conversation between Dr. Ambedkar Ranjan and Chanda Devi. The image has no printed calendar date.",
+        "hi": "आकाशवाणी सासाराम की घोषणा में डॉ. अंबेडकर रंजन के साथ चंदा देवी की माइग्रेन संबंधी बातचीत रात 9 बजे सुनने के लिए कहा गया है। चित्र में कैलेंडर की तारीख नहीं दी गई है।"
+      },
+      "editorialSummary": {
+        "en": "The supplied announcement names Prasar Bharati, Akashvani Sasaram and the programme Ghoomta Microphone. It describes Chanda Devi’s conversation with Dr. Ambedkar Ranjan about migraine and states “tonight at 9:00”. The owner supplied 16 June 2025 separately; the image itself is undated. It establishes an advertised schedule, without confirming that the programme aired. No recording or broadcast transcript has been obtained.",
+        "hi": "प्राप्त घोषणा में प्रसार भारती, आकाशवाणी सासाराम और घूमता माइक्रोफोन कार्यक्रम का नाम है। इसमें माइग्रेन पर डॉ. अंबेडकर रंजन के साथ चंदा देवी की बातचीत का उल्लेख और आज रात्रि 9 बजे का समय दिया गया है। स्वामी ने अलग से 16 जून 2025 की तारीख बताई थी; चित्र में तारीख नहीं छपी है। इससे निर्धारित कार्यक्रम की घोषणा का प्रमाण मिलता है, प्रसारण होने की पुष्टि नहीं। रिकॉर्डिंग या प्रसारित बातचीत की प्रतिलिपि उपलब्ध नहीं हुई है।"
+      },
+      "eventDate": null,
+      "publicationDate": null,
+      "sourceAttribution": "Prasar Bharati — Akashvani Sasaram",
+      "sources": [
+        "SRC-RADIO-2025",
+        "SRC-OWNER"
+      ],
+      "originalSourceUrls": [],
+      "associatedDoctor": "dr-ambedkar-ranjan",
+      "assetRefs": [
+        "asset-radio-announcement"
+      ],
+      "suggestedThumbnail": "asset-radio-announcement",
+      "alternativeText": {
+        "en": "Akashvani Sasaram announcement for a scheduled migraine awareness programme",
+        "hi": "माइग्रेन जागरूकता कार्यक्रम के निर्धारित प्रसारण की आकाशवाणी सासाराम की घोषणा"
+      },
+      "seoTitle": {
+        "en": "Migraine Awareness Announcement | RM Hospital",
+        "hi": "माइग्रेन जागरूकता की घोषणा | आरएम हॉस्पिटल"
+      },
+      "seoDescription": {
+        "en": "An Akashvani Sasaram announcement advertises a 9 PM migraine-awareness conversation between Dr. Ambedkar Ranjan and Chanda Devi. The image has no printed calendar date.",
+        "hi": "आकाशवाणी सासाराम की घोषणा में डॉ. अंबेडकर रंजन के साथ चंदा देवी की माइग्रेन संबंधी बातचीत रात 9 बजे सुनने के लिए कहा गया है। चित्र में कैलेंडर की तारीख नहीं दी गई है।"
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "evidenceBasis": "Original supplied image visually inspected; historical source documentation only. Credentials, present services, permissions and video metadata remain unverified.",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-029",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-035"
+      ],
+      "category": [
+        "Radio",
+        "Health Awareness"
+      ],
+      "scheduledBroadcast": {
+        "date": "2025-06-16",
+        "time": "21:00",
+        "timezone": "Asia/Kolkata",
+        "status": "OWNER_PROVIDED",
+        "sources": [
+          "SRC-RADIO-2025"
+        ],
+        "lastVerificationDate": null,
+        "requiresOwnerApproval": true,
+        "productionApproved": false,
+        "releaseChecks": [
+          "RM-PR-029"
+        ],
+        "notes": "21:00 is visible in the source; calendar date remains owner-provided. No broadcast completion established."
+      },
+      "broadcastOccurred": null,
+      "recordingUrl": null,
+      "transcript": null,
+      "participants": [
+        "Dr. Ambedkar Ranjan",
+        "Chanda Devi"
+      ],
+      "sourceReviewedOn": "2026-12-01",
+      "internalTranscriptionRef": "internal-source-transcriptions.md",
+      "ownerReportedAnnouncementDate": "2025-06-16",
+      "dateEvidence": {
+        "printedDate": null,
+        "ownerReportedDate": "2025-06-16",
+        "ownerSource": "SRC-OWNER",
+        "printedTime": "21:00",
+        "notes": "The word today cannot establish a calendar date without the original dated post."
+      },
+      "announcementTextTranscriptionRef": "internal-source-transcriptions.md#src-radio-2025--akashvani-sasaram-announcement",
+      "preparedAssetRefs": [
+        "media-2025-akashvani-migraine-source-viewer",
+        "media-2025-akashvani-migraine-source-contain",
+        "media-2025-akashvani-migraine-card",
+        "media-2025-akashvani-migraine-card-mobile",
+        "media-2025-akashvani-migraine-social",
+        "placeholder-radio-recording"
+      ]
+    },
+    {
+      "id": "free-health-checkup-camp-2023",
+      "slug": "free-health-checkup-camp-2023",
+      "title": {
+        "en": "Free Health Check-up Camp in Memory of Ramkripal Mahato",
+        "hi": "रामकृपाल महतो की स्मृति में निःशुल्क स्वास्थ्य जांच शिविर"
+      },
+      "originalHindiHeadline": "रामकृपाल महतो के स्मृति में निःशुल्क स्वास्थ्य जांच शिविर आज",
+      "shortSummary": {
+        "en": "Bihar Darshan News’s 26 March 2023 clipping announces a free memorial health-check and consultation camp at Middle School, Amri, in the Agrer police-station area, led by Dr. Ambedkar Ranjan and his team.",
+        "hi": "बिहार दर्शन न्यूज़ की 26 मार्च 2023 की कतरन में डॉ. अंबेडकर रंजन और उनकी टीम के नेतृत्व में अगरेर थाना क्षेत्र के अमरी मध्य विद्यालय में स्मृति स्वास्थ्य जांच और परामर्श शिविर की घोषणा है।"
+      },
+      "editorialSummary": {
+        "en": "The clipping announces a camp in memory of Ramkripal Mahato on 26 March 2023, from 9 AM to 5 PM, at Middle School, Amri, Agrer. It lists heart-related checks, blood sugar, blood pressure and haemoglobin checks, consultation and free medicines as intended camp provisions. The report names Dr. Ambedkar Ranjan’s clinical team and describes support from Kind Pharma proprietor Vinay Kumar Mehta, Juhi Kumari, Sunit Rai and Arun Kumar of Dr. Lal Path Labs; one collaborator locality is unreadable. A supplied Facebook screenshot dated 26 March links an additional announcement video; a separate earlier-described share is dated 27 March. These remain distinct social references, and neither is a verified video upload date. This historical announcement does not establish attendance, outcomes, completion or present-day free services.",
+        "hi": "कतरन में रामकृपाल महतो की स्मृति में 26 मार्च 2023 को सुबह 9 से शाम 5 बजे तक मध्य विद्यालय, अमरी, अगरेर में शिविर की घोषणा है। इसमें हृदय संबंधी जांच, शुगर, ब्लड प्रेशर, हीमोग्लोबिन की जांच, परामर्श और निःशुल्क दवाओं का प्रस्तावित उल्लेख है। रिपोर्ट में डॉ. अंबेडकर रंजन की चिकित्सा टीम तथा काइंड फार्मा के विनय कुमार मेहता, जूही कुमारी, सुनीत राय और डॉ. लाल पैथ लैब के अरुण कुमार के सहयोग का उल्लेख है; एक सहयोगी के गांव का नाम स्पष्ट नहीं है। प्राप्त फेसबुक स्क्रीनशॉट में 26 मार्च को अतिरिक्त घोषणा वीडियो का लिंक है, जबकि पहले बताए गए अलग साझा करने की तारीख 27 मार्च है। इन सामाजिक संदर्भों को अलग रखा गया है; इनमें से किसी को वीडियो की अपलोड तारीख नहीं माना गया है। यह ऐतिहासिक घोषणा आयोजन पूरा होने, उपस्थिति, परिणामों या वर्तमान निःशुल्क सेवाओं का प्रमाण नहीं है।"
+      },
+      "eventDate": "2023-03-26",
+      "publicationDate": "2023-03-26",
+      "sourceAttribution": "Bihar Darshan News",
+      "sources": [
+        "SRC-NEWS-2023",
+        "SRC-YT-CAMP",
+        "SRC-SCREEN-CAMP-REPORT",
+        "SRC-SCREEN-CAMP-ANNOUNCEMENT",
+        "SRC-YT-CAMP-ANNOUNCEMENT"
+      ],
+      "originalSourceUrls": [
+        "https://www.youtube.com/watch?v=1f6AQOg5doI",
+        "https://www.youtube.com/watch?v=kOm5uUPhwv4"
+      ],
+      "associatedDoctor": "dr-ambedkar-ranjan",
+      "assetRefs": [
+        "asset-camp-clipping",
+        "asset-camp-video",
+        "asset-camp-report-screenshot",
+        "asset-camp-announcement-screenshot",
+        "asset-camp-announcement-video"
+      ],
+      "suggestedThumbnail": "asset-camp-clipping",
+      "alternativeText": {
+        "en": "Newspaper announcement of a health camp in memory of Ramkripal Mahato",
+        "hi": "रामकृपाल महतो की स्मृति में स्वास्थ्य शिविर की समाचारपत्र घोषणा"
+      },
+      "seoTitle": {
+        "en": "Community Health Camp, March 2023 | RM Hospital",
+        "hi": "सामुदायिक स्वास्थ्य शिविर, मार्च 2023 | आरएम हॉस्पिटल"
+      },
+      "seoDescription": {
+        "en": "Bihar Darshan News’s 26 March 2023 clipping announces a free memorial health-check and consultation camp at Middle School, Amri, in the Agrer police-station area, led by Dr. Ambedkar Ranjan and his team.",
+        "hi": "बिहार दर्शन न्यूज़ की 26 मार्च 2023 की कतरन में डॉ. अंबेडकर रंजन और उनकी टीम के नेतृत्व में अगरेर थाना क्षेत्र के अमरी मध्य विद्यालय में स्मृति स्वास्थ्य जांच और परामर्श शिविर की घोषणा है।"
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "evidenceBasis": "Original supplied image visually inspected; historical source documentation only. Credentials, present services, permissions and video metadata remain unverified.",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-027",
+        "RM-PR-028",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-035"
+      ],
+      "category": [
+        "Community Healthcare",
+        "Newspaper",
+        "Video"
+      ],
+      "eventStatus": "ANNOUNCED_COMPLETION_UNVERIFIED",
+      "socialShareDate": "2023-03-27",
+      "socialSourceRefs": [
+        "SRC-SCREEN-CAMP-ANNOUNCEMENT"
+      ],
+      "socialMappingStatus": "Screenshot source identified; no verified mapping to the four opaque Facebook share URLs.",
+      "venue": {
+        "hi": "मध्य विद्यालय, अमरी, अगरेर",
+        "en": "Middle School, Amri, Agrer police-station area",
+        "source": "SRC-NEWS-2023",
+        "notes": "Visible poster and report; English transliteration requires owner/local review."
+      },
+      "eventTimings": {
+        "start": "09:00",
+        "end": "17:00",
+        "timezone": "Asia/Kolkata",
+        "source": "SRC-NEWS-2023"
+      },
+      "organizers": {
+        "clinicalTeam": "Dr. Ambedkar Ranjan and team",
+        "sourceReportedSupporters": [
+          "Vinay Kumar Mehta, Kind Pharma",
+          "Juhi Kumari (village/local title partly unreadable)",
+          "Sunit Rai",
+          "Arun Kumar, Dr. Lal Path Labs"
+        ],
+        "formalOrganizer": null,
+        "source": "SRC-NEWS-2023"
+      },
+      "checkupServices": {
+        "hi": [
+          "हृदय संबंधी जांच",
+          "शुगर",
+          "ब्लड प्रेशर",
+          "हीमोग्लोबिन",
+          "परामर्श",
+          "निःशुल्क दवाओं की घोषणा"
+        ],
+        "en": [
+          "Heart-related checks (test unspecified)",
+          "Blood sugar",
+          "Blood pressure",
+          "Haemoglobin",
+          "Consultation",
+          "Announced free medicines"
+        ],
+        "source": "SRC-NEWS-2023",
+        "notes": "Historical planned provisions only; do not infer ECG or a particular test method."
+      },
+      "originalHindiSubheadline": "डॉ० आंबेडकर रंजन के नेतृत्व में होगा मरीजों का इलाज",
+      "video": {
+        "id": "1f6AQOg5doI",
+        "url": "https://www.youtube.com/watch?v=1f6AQOg5doI",
+        "titleHi": "रामकृपाल महतो की स्मृति में लगा जांच शिविर - विनय",
+        "durationSeconds": 1642,
+        "publicationDate": null,
+        "metadataStatus": "OWNER_PROVIDED",
+        "embeddingPermission": "PENDING_VERIFICATION",
+        "titleEvidence": "SRC-SCREEN-CAMP-REPORT",
+        "durationEvidence": "SRC-OWNER (duration not visible in newly supplied crop)"
+      },
+      "sourceReviewedOn": "2026-12-01",
+      "internalTranscriptionRef": "internal-source-transcriptions.md",
+      "socialShareDateEvidence": "2023-03-27 is OWNER_PROVIDED for related coverage; 2023-03-26 is visible in a separate screenshot for another video.",
+      "additionalVideos": [
+        {
+          "id": "kOm5uUPhwv4",
+          "url": "https://www.youtube.com/watch?v=kOm5uUPhwv4",
+          "titleHi": "डॉ आंबेडकर रंजन के नेतृत्व में होगा मरीजों का इलाज",
+          "durationSeconds": null,
+          "publicationDate": null,
+          "metadataStatus": "SOURCE_DOCUMENTED_SCREENSHOT_ONLY",
+          "embeddingPermission": "PENDING_VERIFICATION",
+          "sources": [
+            "SRC-SCREEN-CAMP-ANNOUNCEMENT",
+            "SRC-YT-CAMP-ANNOUNCEMENT"
+          ]
+        }
+      ],
+      "preparedAssetRefs": [
+        "media-2023-memorial-health-camp-source-viewer",
+        "media-2023-memorial-health-camp-source-contain",
+        "media-2023-memorial-health-camp-card",
+        "media-2023-memorial-health-camp-card-mobile",
+        "media-2023-memorial-health-camp-social",
+        "media-video-1f6aqog5doi-poster",
+        "media-video-kom5uuphwv4-poster",
+        "placeholder-community-photograph"
+      ]
+    },
+    {
+      "id": "dr-ambedkar-ranjan-media-coverage-2022",
+      "slug": "dr-ambedkar-ranjan-media-coverage-2022",
+      "title": {
+        "en": "Dr. Ambedkar Ranjan and Rajnish Memorial Hospital Featured in Bihar Darshan News",
+        "hi": "बिहार दर्शन न्यूज़ में डॉ. अंबेडकर रंजन एवं रजनीश मेमोरियल हॉस्पिटल"
+      },
+      "originalHindiHeadline": "रजनीश मेमोरियल हॉस्पिटल के डॉ० अम्बेडकर रंजन शहर में बनाई चर्चा",
+      "shortSummary": {
+        "en": "A Bihar Darshan News clipping dated 26 December 2022 features Dr. Ambedkar Ranjan and RAJNISH MEMORIAL HOSPITAL at a historical Rauza Road, Patel Complex address in Sasaram.",
+        "hi": "26 दिसंबर 2022 की बिहार दर्शन न्यूज़ की कतरन में डॉ. अंबेडकर रंजन और सासाराम के रौज़ा रोड, पटेल कॉम्प्लेक्स के ऐतिहासिक पते पर रजनीश मेमोरियल हॉस्पिटल का उल्लेख है।"
+      },
+      "editorialSummary": {
+        "en": "The inspected clipping reports MBBS and MD qualifications, previous BHU and Trauma Centre experience, and a historical hospital address. The photographed signboard also shows MD (Medicine). The report uses specialist and promotional language and describes oxygen, ECG, nebulizer and 24-hour emergency provision as claims made at that time. These descriptions do not verify current credentials, institutional affiliation, equipment, hours or outcomes. A separate supplied Facebook screenshot dates a share of the associated interview to 26 December 2022; the YouTube upload date remains unknown.",
+        "hi": "देखी गई कतरन में एमबीबीएस और एमडी योग्यताओं, बीएचयू तथा ट्रॉमा सेंटर के पूर्व अनुभव और अस्पताल के पुराने पते का उल्लेख है। कतरन में दिख रहे साइनबोर्ड पर एमडी (मेडिसिन) भी दिखाई देता है। रिपोर्ट में विशेषज्ञ और प्रचारात्मक शब्दों के साथ उस समय ऑक्सीजन, ईसीजी, नेबुलाइज़र और 24 घंटे आपात सेवा उपलब्ध होने के दावे हैं। इनसे वर्तमान योग्यताओं, संस्थागत संबद्धता, उपकरणों, समय या उपचार परिणामों का सत्यापन नहीं होता। अलग से प्राप्त फेसबुक स्क्रीनशॉट में संबंधित साक्षात्कार साझा करने की तारीख 26 दिसंबर 2022 है; यूट्यूब पर अपलोड की तारीख अज्ञात है।"
+      },
+      "eventDate": null,
+      "publicationDate": "2022-12-26",
+      "sourceAttribution": "Bihar Darshan News",
+      "sources": [
+        "SRC-NEWS-2022",
+        "SRC-YT-PROFILE",
+        "SRC-SCREEN-PROFILE"
+      ],
+      "originalSourceUrls": [
+        "https://www.youtube.com/watch?v=J6gssk8mtfc"
+      ],
+      "associatedDoctor": "dr-ambedkar-ranjan",
+      "assetRefs": [
+        "asset-profile-clipping",
+        "asset-profile-video",
+        "asset-profile-social-screenshot"
+      ],
+      "suggestedThumbnail": "asset-profile-clipping",
+      "alternativeText": {
+        "en": "Bihar Darshan News clipping about Dr. Ambedkar Ranjan and RAJNISH MEMORIAL HOSPITAL",
+        "hi": "डॉ. अंबेडकर रंजन और रजनीश मेमोरियल हॉस्पिटल से संबंधित बिहार दर्शन न्यूज़ की कतरन"
+      },
+      "seoTitle": {
+        "en": "Dr. Ambedkar Ranjan: 2022 Media Coverage | RM Hospital",
+        "hi": "डॉ. अंबेडकर रंजन: 2022 की मीडिया कवरेज | आरएम हॉस्पिटल"
+      },
+      "seoDescription": {
+        "en": "A Bihar Darshan News clipping dated 26 December 2022 features Dr. Ambedkar Ranjan and RAJNISH MEMORIAL HOSPITAL at a historical Rauza Road, Patel Complex address in Sasaram.",
+        "hi": "26 दिसंबर 2022 की बिहार दर्शन न्यूज़ की कतरन में डॉ. अंबेडकर रंजन और सासाराम के रौज़ा रोड, पटेल कॉम्प्लेक्स के ऐतिहासिक पते पर रजनीश मेमोरियल हॉस्पिटल का उल्लेख है।"
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "evidenceBasis": "Original supplied image visually inspected; historical source documentation only. Credentials, present services, permissions and video metadata remain unverified.",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-013",
+        "RM-PR-015",
+        "RM-PR-018",
+        "RM-PR-024",
+        "RM-PR-026",
+        "RM-PR-027",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-035"
+      ],
+      "category": [
+        "Newspaper",
+        "Doctor Interview",
+        "Hospital Coverage"
+      ],
+      "coverageDate": "2022-12-26",
+      "video": {
+        "id": "J6gssk8mtfc",
+        "url": "https://www.youtube.com/watch?v=J6gssk8mtfc",
+        "titleHi": "डॉ० आंबेडकर रंजन वृद्धाजनित रोग विशेषज्ञ के रूप में बनाई अपनी पहचान",
+        "durationSeconds": 1196,
+        "publicationDate": null,
+        "metadataStatus": "OWNER_PROVIDED",
+        "embeddingPermission": "PENDING_VERIFICATION",
+        "titleEvidence": "SRC-SCREEN-PROFILE",
+        "durationEvidence": "SRC-OWNER (duration not visible in newly supplied crop)"
+      },
+      "sourceReviewedOn": "2026-12-01",
+      "internalTranscriptionRef": "internal-source-transcriptions.md",
+      "socialShareDate": "2022-12-26",
+      "socialSourceRefs": [
+        "SRC-SCREEN-PROFILE"
+      ],
+      "preparedAssetRefs": [
+        "media-2022-hospital-coverage-source-viewer",
+        "media-2022-hospital-coverage-source-contain",
+        "media-2022-hospital-coverage-card",
+        "media-2022-hospital-coverage-card-mobile",
+        "media-2022-hospital-coverage-social",
+        "media-video-j6gssk8mtfc-poster"
+      ]
+    },
+    {
+      "id": "sasaram-prison-health-camp-coverage-2023",
+      "slug": "sasaram-prison-health-camp-coverage-2023",
+      "title": {
+        "en": "Sasaram Prison Health Camp Coverage",
+        "hi": "सासाराम मंडल कारा के स्वास्थ्य शिविर की कवरेज"
+      },
+      "originalHindiHeadline": "मंडल कारा में निःशुल्क मेडिकल जांच कैंप लगाकर 100 से अधिक बंदियों का हुआ इलाज, दी गई निःशुल्क दवा",
+      "shortSummary": {
+        "en": "A Dainik Bhaskar report dated 7 July 2023 describes an IMA Rohtas health camp at Sasaram divisional jail and names Dr. Ambedkar Ranjan among participating clinicians. Event matching with a second undated clipping remains unresolved.",
+        "hi": "7 जुलाई 2023 की दैनिक भास्कर की रिपोर्ट में सासाराम मंडल कारा में आईएमए रोहतास के स्वास्थ्य शिविर और भाग लेने वाले चिकित्सकों में डॉ. अंबेडकर रंजन का उल्लेख है। दूसरी, बिना तारीख वाली कतरन से आयोजन का मिलान बाकी है।"
+      },
+      "editorialSummary": {
+        "en": "The dated Bhaskar clipping reports an IMA Rohtas medical camp at Sasaram divisional jail, with consultations and free medicines, and names Dr. Ambedkar Ranjan among several doctors. It reports more than 100 inmates examined; a second clipping with no visible masthead or date reports about 70 at a prison camp. The reports may concern different sessions or differing accounts, so a combined attendance figure and exact event date are withheld pending reconciliation. This is a separate community-health dossier from the March memorial camp. Neither report establishes that RM Hospital organized the prison camp, a formal IMA role for the doctor, current services or treatment outcomes. Recognizable people in custody/healthcare photographs require specific publication and institutional permission review.",
+        "hi": "तारीख वाली भास्कर की कतरन में सासाराम मंडल कारा में आईएमए रोहतास के चिकित्सा शिविर, परामर्श और निःशुल्क दवाओं का वर्णन तथा कई चिकित्सकों में डॉ. अंबेडकर रंजन का नाम है। इसमें 100 से अधिक बंदियों की जांच का उल्लेख है, जबकि बिना स्पष्ट प्रकाशन नाम और तारीख वाली दूसरी कतरन में लगभग 70 का उल्लेख है। ये अलग सत्र या अलग विवरण हो सकते हैं; इसलिए मिलान होने तक संयुक्त संख्या और आयोजन की सटीक तारीख नहीं दी गई है। यह मार्च के स्मृति शिविर से अलग सामुदायिक स्वास्थ्य संदर्भ है। इन रिपोर्टों से आरएम हॉस्पिटल का आयोजक होना, चिकित्सक की औपचारिक आईएमए भूमिका, वर्तमान सेवाएँ या उपचार परिणाम प्रमाणित नहीं होते। हिरासत और स्वास्थ्य संबंधी चित्रों में दिख रहे पहचान योग्य लोगों के लिए प्रकाशन तथा संस्थागत अनुमति की विशेष समीक्षा आवश्यक है।"
+      },
+      "eventDate": null,
+      "publicationDate": "2023-07-07",
+      "coverageDate": "2023-07-07",
+      "sourceAttribution": "Dainik Bhaskar (dated clipping); second clipping publisher unknown",
+      "sources": [
+        "SRC-NEWS-PRISON-100",
+        "SRC-NEWS-PRISON-70"
+      ],
+      "originalSourceUrls": [],
+      "associatedDoctor": "dr-ambedkar-ranjan",
+      "assetRefs": [
+        "asset-prison-bhaskar-clipping",
+        "asset-prison-undated-clipping"
+      ],
+      "suggestedThumbnail": "asset-prison-bhaskar-clipping",
+      "alternativeText": {
+        "en": "Newspaper report about a medical camp at Sasaram divisional jail",
+        "hi": "सासाराम मंडल कारा के चिकित्सा शिविर की समाचारपत्र रिपोर्ट"
+      },
+      "seoTitle": {
+        "en": "Sasaram Prison Health Camp Coverage | RM Hospital",
+        "hi": "सासाराम मंडल कारा स्वास्थ्य शिविर की कवरेज | आरएम हॉस्पिटल"
+      },
+      "status": "CONFLICTING_INFORMATION",
+      "evidenceBasis": "Both supplied clippings visually inspected; event equivalence, headcounts and second source date/publisher unresolved.",
+      "sourceReviewedOn": "2026-12-01",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-027",
+        "RM-PR-028",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-035",
+        "RM-PR-043"
+      ],
+      "category": [
+        "Community Healthcare",
+        "Newspaper"
+      ],
+      "internalTranscriptionRef": "internal-source-transcriptions.md",
+      "reportedHeadcounts": [
+        {
+          "source": "SRC-NEWS-PRISON-100",
+          "value": "more than 100"
+        },
+        {
+          "source": "SRC-NEWS-PRISON-70",
+          "value": "about 70"
+        }
+      ],
+      "eventMatching": "UNRESOLVED; provisional single coverage dossier, not assertion of one event or duplicate articles",
+      "organizerAsReported": "IMA Rohtas / Indian Medical Association",
+      "hospitalOrganizerConfirmed": false,
+      "seoDescription": {
+        "en": "A Dainik Bhaskar report dated 7 July 2023 describes an IMA Rohtas health camp at Sasaram divisional jail and names Dr. Ambedkar Ranjan among participating clinicians. Event matching with a second undated clipping remains unresolved.",
+        "hi": "7 जुलाई 2023 की दैनिक भास्कर की रिपोर्ट में सासाराम मंडल कारा में आईएमए रोहतास के स्वास्थ्य शिविर और भाग लेने वाले चिकित्सकों में डॉ. अंबेडकर रंजन का उल्लेख है। दूसरी, बिना तारीख वाली कतरन से आयोजन का मिलान बाकी है।"
+      },
+      "preparedAssetRefs": [
+        "media-2023-prison-health-camp-dated-viewer",
+        "media-2023-prison-health-camp-dated-contain",
+        "media-2023-prison-health-camp-undated-viewer",
+        "media-2023-prison-health-camp-undated-contain",
+        "media-2023-prison-health-camp-card",
+        "media-2023-prison-health-camp-card-mobile",
+        "media-2023-prison-health-camp-social"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2022-12-26",
+      "dateType": "coverage",
+      "storyRef": "dr-ambedkar-ranjan-media-coverage-2022",
+      "description": {
+        "en": "Reported newspaper coverage of the hospital and doctor",
+        "hi": "अस्पताल और चिकित्सक से संबंधित समाचारपत्र कवरेज का संदर्भ"
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2022"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035"
+      ],
+      "sourceReviewedOn": "2026-12-01"
+    },
+    {
+      "date": "2023-03-26",
+      "dateType": "announced-event",
+      "storyRef": "free-health-checkup-camp-2023",
+      "description": {
+        "en": "Announced health camp in memory of Ramkripal Mahato",
+        "hi": "रामकृपाल महतो की स्मृति में स्वास्थ्य शिविर की घोषणा"
+      },
+      "status": "SOURCE_DOCUMENTED",
+      "sources": [
+        "SRC-NEWS-2023"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035"
+      ],
+      "sourceReviewedOn": "2026-12-01"
+    },
+    {
+      "date": "2023-03-26",
+      "dateType": "social-share",
+      "storyRef": "free-health-checkup-camp-2023",
+      "description": {
+        "en": "Screenshot shows a memorial-camp announcement video shared on Facebook",
+        "hi": "स्क्रीनशॉट में स्मृति शिविर का घोषणा वीडियो फेसबुक पर साझा किया हुआ दिखता है"
+      },
+      "sources": [
+        "SRC-SCREEN-CAMP-ANNOUNCEMENT"
+      ],
+      "status": "SOURCE_DOCUMENTED",
+      "sourceReviewedOn": "2026-12-01",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-035"
+      ]
+    },
+    {
+      "date": "2023-03-27",
+      "dateType": "social-share",
+      "storyRef": "free-health-checkup-camp-2023",
+      "description": {
+        "en": "Owner-reported Facebook sharing of related video; post mapping pending",
+        "hi": "संबंधित वीडियो फेसबुक पर साझा करने की स्वामी द्वारा बताई गई तारीख; पोस्ट का मिलान बाकी"
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035"
+      ]
+    },
+    {
+      "date": "2023-07-07",
+      "dateType": "coverage",
+      "storyRef": "sasaram-prison-health-camp-coverage-2023",
+      "description": {
+        "en": "Dainik Bhaskar coverage of a Sasaram prison health camp; event date and relation to undated clipping unresolved",
+        "hi": "सासाराम मंडल कारा के स्वास्थ्य शिविर की दैनिक भास्कर में कवरेज; आयोजन की तारीख और बिना तारीख वाली कतरन से संबंध की पुष्टि बाकी"
+      },
+      "sources": [
+        "SRC-NEWS-PRISON-100"
+      ],
+      "status": "SOURCE_DOCUMENTED",
+      "sourceReviewedOn": "2026-12-01",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035",
+        "RM-PR-043"
+      ]
+    },
+    {
+      "date": "2025-06-16",
+      "dateType": "announcement",
+      "storyRef": "migraine-awareness-akashvani-2025",
+      "description": {
+        "en": "Owner-dated migraine programme announcement; image confirms programme and 21:00 time, not the calendar date or airing",
+        "hi": "माइग्रेन कार्यक्रम की स्वामी द्वारा बताई गई तारीख; चित्र में कार्यक्रम और रात 9 बजे का समय है, कैलेंडर की तारीख या प्रसारण की पुष्टि नहीं"
+      },
+      "status": "OWNER_PROVIDED",
+      "sources": [
+        "SRC-OWNER",
+        "SRC-RADIO-2025"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-035"
+      ]
+    }
+  ],
+  "transcriptionPolicy": "Supplied originals are preserved internally and visually inspected. Internal Hindi transcriptions are in internal-source-transcriptions.md; unreadable spans are marked. Radio calendar date remains owner-provided because no date is printed. No public full-article republication or video/broadcast transcript. New prison coverage is a provisional dossier with unresolved event matching/headcounts.",
+  "unmappedFacebookSources": [
+    "SRC-FB-1",
+    "SRC-FB-2",
+    "SRC-FB-3",
+    "SRC-FB-4"
+  ],
+  "videoPreparation": [
+    {
+      "videoId": "J6gssk8mtfc",
+      "storyRef": "dr-ambedkar-ranjan-media-coverage-2022",
+      "sourceMetadataRef": "media-inventory.json#/stories/2/video",
+      "sourceReportedTitleRef": "media-inventory.json#/stories/2/video/titleHi",
+      "independentlyVerifiedTitle": null,
+      "publisherAsReported": "Bihar Darshan News",
+      "publisherVerification": "PENDING_VERIFICATION",
+      "watchUrl": "https://www.youtube.com/watch?v=J6gssk8mtfc",
+      "fallbackWatchUrl": "https://www.youtube.com/watch?v=J6gssk8mtfc",
+      "futurePrivacyEnhancedEmbedUrl": "https://www.youtube-nocookie.com/embed/J6gssk8mtfc",
+      "durationSeconds": 1196,
+      "durationSource": "SRC-OWNER; prior screenshot description only, not independently verified",
+      "verifiedPublicationDate": null,
+      "thumbnailAvailability": "No official thumbnail retrieved; neutral local development fallback only",
+      "officialThumbnailUrl": null,
+      "embeddingAvailability": null,
+      "fallbackPosterAssetId": "media-video-j6gssk8mtfc-poster",
+      "externalCheck": {
+        "accessedOn": "2026-12-01",
+        "watchResult": "Online fetch throttled",
+        "oembedUrl": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DJ6gssk8mtfc&format=json",
+        "oembedResult": "Online fetch throttled"
+      },
+      "status": "PENDING_VERIFICATION",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-033"
+      ],
+      "notes": "Prepared URL formats are inert metadata, not proof of embeddability or permission. Do not show links/player in production before review."
+    },
+    {
+      "videoId": "1f6AQOg5doI",
+      "storyRef": "free-health-checkup-camp-2023",
+      "sourceMetadataRef": "media-inventory.json#/stories/1/video",
+      "sourceReportedTitleRef": "media-inventory.json#/stories/1/video/titleHi",
+      "independentlyVerifiedTitle": null,
+      "publisherAsReported": "Bihar Darshan News",
+      "publisherVerification": "PENDING_VERIFICATION",
+      "watchUrl": "https://www.youtube.com/watch?v=1f6AQOg5doI",
+      "fallbackWatchUrl": "https://www.youtube.com/watch?v=1f6AQOg5doI",
+      "futurePrivacyEnhancedEmbedUrl": "https://www.youtube-nocookie.com/embed/1f6AQOg5doI",
+      "durationSeconds": 1642,
+      "durationSource": "SRC-OWNER; prior screenshot description only, not independently verified",
+      "verifiedPublicationDate": null,
+      "thumbnailAvailability": "No official thumbnail retrieved; neutral local development fallback only",
+      "officialThumbnailUrl": null,
+      "embeddingAvailability": null,
+      "fallbackPosterAssetId": "media-video-1f6aqog5doi-poster",
+      "externalCheck": {
+        "accessedOn": "2026-12-01",
+        "watchResult": "Online fetch throttled",
+        "oembedUrl": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D1f6AQOg5doI&format=json",
+        "oembedResult": "Online fetch throttled"
+      },
+      "status": "PENDING_VERIFICATION",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-033"
+      ],
+      "notes": "Prepared URL formats are inert metadata, not proof of embeddability or permission. Do not show links/player in production before review."
+    },
+    {
+      "videoId": "kOm5uUPhwv4",
+      "storyRef": "free-health-checkup-camp-2023",
+      "sourceMetadataRef": "media-inventory.json#/stories/1/additionalVideos/0",
+      "sourceReportedTitleRef": "media-inventory.json#/stories/1/additionalVideos/0/titleHi",
+      "independentlyVerifiedTitle": null,
+      "publisherAsReported": "Bihar Darshan News",
+      "publisherVerification": "PENDING_VERIFICATION",
+      "watchUrl": "https://www.youtube.com/watch?v=kOm5uUPhwv4",
+      "fallbackWatchUrl": "https://www.youtube.com/watch?v=kOm5uUPhwv4",
+      "futurePrivacyEnhancedEmbedUrl": "https://www.youtube-nocookie.com/embed/kOm5uUPhwv4",
+      "durationSeconds": null,
+      "durationSource": "NOT_AVAILABLE",
+      "verifiedPublicationDate": null,
+      "thumbnailAvailability": "No official thumbnail retrieved; neutral local development fallback only",
+      "officialThumbnailUrl": null,
+      "embeddingAvailability": null,
+      "fallbackPosterAssetId": "media-video-kom5uuphwv4-poster",
+      "externalCheck": {
+        "accessedOn": "2026-12-01",
+        "watchResult": "Online fetch throttled",
+        "oembedUrl": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DkOm5uUPhwv4&format=json",
+        "oembedResult": "Online fetch throttled"
+      },
+      "status": "PENDING_VERIFICATION",
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "publicationPermissionStatus": "PENDING_VERIFICATION",
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-033"
+      ],
+      "notes": "Prepared URL formats are inert metadata, not proof of embeddability or permission. Do not show links/player in production before review."
+    }
+  ]
+}

@@ -517,3 +517,35 @@ html[lang^='hi'] body {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Native scrolling remains available across patient and staff surfaces. */
+html,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(58 88 105 / 28%) transparent;
+}
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(58 88 105 / 28%);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(58 88 105 / 48%);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@media (forced-colors: active) {
+  html,
+  * {
+    scrollbar-color: auto;
+  }
+}

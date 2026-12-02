@@ -24,16 +24,43 @@
 .nav-inner {
   height: 80px;
 }
+.site-header .nav-inner {
+  width: min(1440px, calc(100% - 56px));
+}
 .site-header {
   background: #fff;
   backdrop-filter: none;
 }
 .site-header .desktop-nav {
-  gap: 24px;
+  gap: 18px;
   font-size: 14px;
 }
 .site-header .brand {
   max-width: 240px;
+  flex-shrink: 0;
+}
+.header-manage-booking {
+  padding: 12px 8px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.header-manage-booking:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1279px) {
+  .site-header .desktop-nav {
+    display: none;
+  }
+  .site-header .mobile-menu {
+    display: block;
+  }
+}
+@media (max-width: 1000px) {
+  .header-manage-booking {
+    display: none;
+  }
 }
 .hero {
   background: linear-gradient(110deg, #f4f9f9 0%, #fff 65%);
@@ -622,8 +649,12 @@
   .nav-inner {
     height: 70px;
   }
+  .site-header .nav-inner {
+    width: calc(100% - 32px);
+  }
   .site-header .brand {
     max-width: 210px;
+    flex-shrink: 1;
   }
   .hero {
     padding-block: 32px 48px;

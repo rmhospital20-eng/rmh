@@ -899,7 +899,7 @@ export function NotificationCenter() {
                           : 'amber'
                     }
                   >
-                    {human(j.state)}
+                    <L en={j.state==='sent'?'Accepted by provider':human(j.state)} hi={j.state==='sent'?'प्रदाता ने स्वीकार किया':undefined} />
                   </Badge>{' '}
                   attempts {j.attempts} {j.lastError && <>· {human(j.lastError)}</>} · {when(j.createdAt)}
                 </p>

@@ -175,7 +175,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           /* Pending/processing remains visible for review. */
         }
       }
-      return out(await rpc(c, 'hms_v4_cancel_quote', { p_id: x.id }));
+      return out({...(await rpc<Record<string,unknown>>(c, 'hms_v4_cancel_quote', { p_id: x.id })),refundInfo:await rpc(c,'hms_v6_refund_info',scope())});
     }
     const ctx = await staffContext(c),
       args = { p_org: ctx.organizationId, p_branch: ctx.branchId };

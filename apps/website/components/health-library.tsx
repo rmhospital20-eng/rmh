@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { Button, Icon } from '@hms/ui';
+import { Button, Icon, L, LanguageLink } from '@hms/ui';
 import { demoPublic, hospitalName, type PublicEntry } from '../lib/live';
 import { siteUrl, portalUrl } from '../lib/config';
 import { healthCard, bodySections, healthDate } from '../lib/health-presentation';
@@ -27,9 +27,11 @@ export async function HealthCardRow({
 export async function HealthLibraryHub({
   entries,
   initialSeason = '',
+  language = 'en',
 }: {
   entries: PublicEntry[];
   initialSeason?: string;
+  language?: 'en' | 'hi';
 }) {
   const cards = await Promise.all(
     entries.filter((e) => e.kind === 'article').map((e) => healthCard(e, entries)),
@@ -38,7 +40,7 @@ export async function HealthLibraryHub({
     name = 'Health library';
   const canonical = new URL('/en/health-library', siteUrl).href;
   return (
-    <div className="health-hub" lang="en">
+    <div className="health-hub" lang={language}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -63,47 +65,71 @@ export async function HealthLibraryHub({
       <section className="health-hub-hero">
         <div className="site-container">
           <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <a href="/">Home</a>
+            <LanguageLink href="/">
+              <L en="Home" hi="मुखपृष्ठ" />
+            </LanguageLink>
             <span>/</span>
-            <span>Health library</span>
+            <span>
+              <L en="Health library" hi="स्वास्थ्य जानकारी" />
+            </span>
           </nav>
           <div className="health-hero-grid">
             <div className="health-hero-copy">
-              <p className="eyebrow">{name}</p>
+              <p className="eyebrow">
+                <L en={name} hi="स्वास्थ्य जानकारी" />
+              </p>
               <h1>
-                Clear answers.
+                <L en="Clear answers." hi="स्पष्ट जानकारी।" />
                 <br />
-                <em>Healthier everyday choices.</em>
+                <em>
+                  <L en="Healthier everyday choices." hi="सेहत के लिए समझदारी भरे चुनाव।" />
+                </em>
               </h1>
               <p>
-                Understand common symptoms, discover practical prevention and know when it’s time to ask for
-                help.
+                <L
+                  en="Understand common symptoms, discover practical prevention and know when it’s time to ask for help."
+                  hi="सामान्य लक्षणों को समझें, बचाव की जानकारी पाएँ और जानें कि सहायता कब लेनी चाहिए।"
+                />
               </p>
               <div className="health-hero-links">
                 <a className="btn btn-primary" href="#library-browser">
-                  Explore health topics
+                  <L en="Explore health topics" hi="स्वास्थ्य विषय देखें" />
                 </a>
               </div>
               <div className="health-local-context">
                 <Icon name="map" size={17} />
-                <span>For families in Sasaram, Rohtas and beyond</span>
+                <span>
+                  <L
+                    en="For families in Sasaram, Rohtas and beyond"
+                    hi="सासाराम, रोहतास और आसपास के परिवारों के लिए"
+                  />
+                </span>
               </div>
             </div>
             {featured && (
               <article className="health-featured">
-                <a href={`/health-library/${featured.slug}`}>
+                <LanguageLink href={`/health-library/${featured.slug}`}>
                   <HealthPicture card={featured} priority />
                   <div className="health-featured-copy">
                     <span className="health-featured-label">
-                      {featured.season === 'Winter' ? 'The winter edit' : 'Featured guide'}
+                      <L
+                        en={featured.season === 'Winter' ? 'The winter edit' : 'Featured guide'}
+                        hi={featured.season === 'Winter' ? 'सर्दियों के लिए' : 'विशेष लेख'}
+                      />
                     </span>
-                    <h2>{featured.title}</h2>
+                    <h2>
+                      <L en={featured.title} hi={featured.titleHi} />
+                    </h2>
                     <div className="health-featured-meta">
-                      <span>{featured.category}</span>
-                      <span>{featured.minutes} min read</span>
+                      <span>
+                        <L en={featured.category} />
+                      </span>
+                      <span>
+                        <L en={`${featured.minutes} min read`} hi={`${featured.minutes} मिनट में पढ़ें`} />
+                      </span>
                     </div>
                   </div>
-                </a>
+                </LanguageLink>
               </article>
             )}
           </div>
@@ -116,7 +142,7 @@ export async function HealthLibraryHub({
             ['Monsoon', 'Monsoon essentials', 'Mosquito prevention and safer hydration'],
             ['Year-round', 'Everyday health', 'Small steps, informed decisions'],
           ].map(([season, title, description]) => (
-            <a key={season} href={`/health-library?season=${season}#library-browser`}>
+            <LanguageLink key={season} href={`/health-library?season=${season}#library-browser`}>
               <span className="health-collection-icon">
                 <Icon
                   name={season === 'Winter' ? 'shield' : season === 'Monsoon' ? 'calendar' : 'stethoscope'}
@@ -124,34 +150,38 @@ export async function HealthLibraryHub({
                 />
               </span>
               <span>
-                <strong>{title}</strong>
-                <small>{description}</small>
+                <strong>
+                  <L en={title} />
+                </strong>
+                <small>
+                  <L en={description} />
+                </small>
               </span>
-            </a>
+            </LanguageLink>
           ))}
         </nav>
-        {demoPublic && (
-          <p className="health-editorial-status">
-            <Icon name="file" size={16} />
-            <span>Editorial preview · sourced educational drafts awaiting clinical review.</span>
-          </p>
-        )}
         <HealthExplorer cards={cards} initialSeason={initialSeason} />
         <section className="health-reading-note">
           <div>
-            <p className="eyebrow">Read with confidence</p>
+            <p className="eyebrow">
+              <L en="Read with confidence" hi="समझकर पढ़ें" />
+            </p>
             <h2>
-              A useful starting point.
-              <br />A conversation when you need it.
+              <L en="A useful starting point." hi="जानकारी पाने की उपयोगी शुरुआत।" />
+              <br />
+              <L en="A conversation when you need it." hi="ज़रूरत होने पर चिकित्सक से बात करें।" />
             </h2>
           </div>
           <div>
             <p>
-              Each guide separates everyday care from warning signs, answers common questions and links to its
-              source material. It helps you prepare for a consultation; it cannot diagnose your symptoms or
-              replace personal medical advice.
+              <L
+                en="Each guide separates everyday care from warning signs, answers common questions and links to its source material. It helps you prepare for a consultation; it cannot diagnose your symptoms or replace personal medical advice."
+                hi="हर लेख में सामान्य देखभाल, चेतावनी के संकेत, प्रचलित प्रश्न और स्रोत दिए हैं। यह परामर्श की तैयारी में सहायक है; इससे निदान नहीं होता और यह व्यक्तिगत चिकित्सा सलाह का विकल्प नहीं है।"
+              />
             </p>
-            <a href="/doctors">Find the right doctor for your visit</a>
+            <LanguageLink href="/doctors">
+              <L en="Find the right doctor for your visit" hi="मुलाकात के लिए चिकित्सक खोजें" />
+            </LanguageLink>
           </div>
         </section>
       </div>
@@ -249,20 +279,20 @@ export async function HealthArticlePage({
           <span>{card.minutes} min read</span>
           {card.updated && (
             <span>
-              {card.pending ? 'Draft updated' : 'Reviewed'}{' '}
+              {card.pending ? 'Updated' : 'Reviewed'}{' '}
               <time dateTime={card.updated}>{healthDate(card.updated)}</time>
             </span>
           )}
         </div>
-        <p className={`health-review-label ${card.pending ? 'pending' : 'reviewed'}`}>
-          <Icon name={card.pending ? 'file' : 'shield'} size={16} />
-          {card.pending
-            ? 'Clinical review pending · educational preview'
-            : `Clinical review: ${entry.reviewer}`}
-        </p>
+        {!card.pending && (
+          <p className="health-review-label reviewed">
+            <Icon name="shield" size={16} />
+            Clinical review: {entry.reviewer}
+          </p>
+        )}
         {language === 'hi' && !entry.bodyHi && (
           <p className="health-language-note" lang="hi">
-            यह लेख अभी अंग्रेज़ी में उपलब्ध है। चिकित्सकीय रूप से स्वीकृत हिंदी संस्करण बाद में जोड़ा जाएगा।
+            यह लेख अंग्रेज़ी में पढ़ें।
           </p>
         )}
       </header>
@@ -293,6 +323,7 @@ export async function HealthArticlePage({
             <figure className="health-article-figure">
               <div>
                 <Image
+                  unoptimized={/^\/media\/approved\/[0-9a-f-]{36}\.webp$/i.test(card.image)}
                   src={card.image}
                   alt={card.imageAlt}
                   fill
@@ -362,8 +393,7 @@ export async function HealthArticlePage({
                 <h2>Where this guidance comes from</h2>
                 <p>
                   This original educational summary draws on the sources below. Source material was consulted
-                  on {healthDate(editorial.updated)}; clinical review of this draft is pending. Links may
-                  contain guidance specific to another country.
+                  on {healthDate(editorial.updated)}. Links may contain guidance specific to another country.
                 </p>
                 <ol>
                   {editorial.sources.map((s, i) => (

@@ -14,6 +14,12 @@ export function CallbackForm({ demo, portalUrl }: { demo: boolean; portalUrl: st
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState(''),
     [ok, setOk] = useState(false);
+  if (demo)
+    return (
+      <p>
+        <L en="Contact the hospital for callback enquiries." hi="कॉलबैक के लिए अस्पताल से संपर्क करें।" />
+      </p>
+    );
   return (
     <form
       className="callback-form callback-card"

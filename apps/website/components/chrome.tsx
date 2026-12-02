@@ -1,212 +1,144 @@
-import { demoPublic, hospitalName, publicSettings } from '../lib/live';
-import { Brand, Button, Icon, L, LanguageSwitch, LanguageLink } from '@hms/ui';
+import { headers } from 'next/headers';
+import { publicSettings, publicCatalog, demoPublic } from '../lib/live';
+import { brand, Brand, L, LanguageLink } from '@hms/ui';
 import { portalUrl } from '../lib/config';
+import { patientActions } from '../lib/patient-actions';
+import { WebsiteNavigation } from './website-navigation';
+import { WhatsAppContact } from './whatsapp';
 import { LocationMap } from './location-map';
-const nav = [
-  ['Home', '/'],
-  ['About', '/about'],
-  ['Doctors', '/doctors'],
-  ['Specialties', '/services'],
-  ['Health library', '/health-library'],
-  ['Contact', '/contact'],
-];
 export async function WebsiteHeader() {
-  const settings = await publicSettings();
+  const [settings, catalog] = await Promise.all([publicSettings(), publicCatalog()]);
+  const actions = patientActions(catalog, settings, demoPublic);
   return (
-    <>
-      <div className="utility">
-        <div className="site-container utility-inner">
-          <span>
-            <span className="live-dot" />{' '}
-            {demoPublic
-              ? 'Design preview · sample doctors and contact details'
-              : process.env.NODE_ENV !== 'production'
-                ? 'Local development · synthetic data only'
-                : settings.hours || 'Patient information and appointments'}
-          </span>
-          <span className="utility-links">
-            <LanguageLink href={`${portalUrl}/manage-booking`}>
-              <L en="Manage booking" />
-            </LanguageLink>{' '}
-            ·{' '}
-            <a href="/request-callback">
-              <L en="Request callback" />
-            </a>{' '}
-            ·{' '}
-            <a href={`${portalUrl}/login`}>
-              <Icon name="lock" size={13} /> <L en="Staff login" />
-            </a>
-          </span>
-        </div>
+    <header className="site-header public-header">
+      <div className="site-container nav-inner">
+        <Brand />
+        <WebsiteNavigation bookable={actions.book} patientAccess={actions.access} />
       </div>
-      <header className="site-header">
-        <div className="site-container nav-inner">
-          <Brand name={settings.name || hospitalName} />
-          <nav aria-label="Main navigation" className="desktop-nav">
-            {nav.map(([label, href]) => (
-              <a key={href} href={href}>
-                <L en={label} />
-              </a>
-            ))}
-          </nav>
-          <div className="nav-actions">
-            <LanguageSwitch />
-            <Button href={`${portalUrl}/book`} icon="calendar">
-              <L en={'Book appointment'} />
-            </Button>
-            <details className="mobile-menu">
-              <summary aria-label="Open navigation">
-                <Icon name="menu" size={24} />
-              </summary>
-              <nav aria-label="Mobile navigation">
-                {nav.map(([label, href]) => (
-                  <a key={href} href={href}>
-                    <L en={label} />
-                  </a>
-                ))}
-                <a href={`${portalUrl}/login`}>
-                  <L en="Staff login" />
-                </a>
-                <LanguageLink href={`${portalUrl}/manage-booking`}>
-                  <L en="Manage booking" />
-                </LanguageLink>
-                <Button href={`${portalUrl}/book`}>
-                  <L en={'Book appointment'} />
-                </Button>
-              </nav>
-            </details>
-          </div>
-        </div>
-      </header>
-    </>
+    </header>
   );
 }
 export async function WebsiteFooter() {
-  const settings = await publicSettings();
+  const [s, catalog] = await Promise.all([publicSettings(), publicCatalog()]);
+  const hi = (await headers()).get('x-hms-language') === 'hi';
+  const actions = patientActions(catalog, s, demoPublic);
   return (
-    <footer className="footer premium-footer">
+    <footer className="footer public-footer">
       <div className="site-container">
-        <div className="footer-invitation">
+        <div className="public-footer-heading">
           <div>
-            <span className="eyebrow">
-              <L en="Here for your next step" hi="आपके अगले कदम में साथ" />
-            </span>
+            <p className="home-kicker">
+              <L en="Here to help" hi="आपकी सहायता के लिए" />
+            </p>
             <h2>
-              <L en="Let’s make your visit a little easier." hi="आइए, आपकी मुलाकात आसान बनाएँ।" />
+              <L en="Your next step, made clearer." hi="अगले कदम की स्पष्ट जानकारी।" />
             </h2>
           </div>
-          <div className="footer-invitation-actions">
-            <Button href={`${portalUrl}/book`} icon="calendar">
-              <L en="Book an appointment" />
-            </Button>
-            <a href="/request-callback">
-              <L en="Prefer a callback?" hi="कॉलबैक चाहते हैं?" />
-            </a>
-          </div>
+          <LanguageLink href="/contact">
+            <L en="Contact the hospital" hi="अस्पताल से संपर्क करें" /> →
+          </LanguageLink>
         </div>
-        <div className="footer-grid premium-footer-grid">
+        <div className="public-footer-grid">
           <div className="footer-brand">
-            <Brand name={settings.name || hospitalName} tone="white" tagline />
+            <Brand tone="white" tagline />
             <p>
               <L
-                en="Thoughtful care. Clear information. A more connected hospital experience."
-                hi="संवेदनशील देखभाल। स्पष्ट जानकारी। अस्पताल का जुड़ा हुआ अनुभव।"
+                en="Hospital information and visit planning, in one place."
+                hi="अस्पताल की जानकारी और मुलाकात की योजना, एक जगह।"
               />
             </p>
-            <a className="footer-patient-link" href={`${portalUrl}/patient`}>
-              <Icon name="file" size={17} />
-              <L en="Your patient portal" hi="आपका रोगी पोर्टल" />
-            </a>
           </div>
-          <div className="footer-contact">
+          <nav aria-label={hi ? 'अस्पताल के लिंक' : 'Hospital links'}>
+            <h3>
+              <L en="Explore" hi="अस्पताल के बारे में" />
+            </h3>
+            {[
+              ['About us', 'हमारे बारे में', '/about'],
+              ['Doctors', 'चिकित्सक', '/doctors'],
+              ['Medical services', 'चिकित्सा सेवाएँ', '/services'],
+              ['Facilities', 'सुविधाएँ', '/facilities'],
+              ['Media & Community', 'मीडिया और समुदाय', '/media-community'],
+              ['Health library', 'स्वास्थ्य जानकारी', '/health-library'],
+            ].map(([en, hi, href]) => (
+              <LanguageLink key={href} href={href}>
+                <L en={en} hi={hi} />
+              </LanguageLink>
+            ))}
+          </nav>
+          <nav aria-label={hi ? 'रोगियों की सहायता' : 'Patient support'}>
+            <h3>
+              <L en="Patient support" hi="रोगियों की सहायता" />
+            </h3>
+            {actions.access && (
+              <>
+                <LanguageLink href={portalUrl + '/manage-booking'}>
+                  <L en="Manage booking" hi="बुकिंग प्रबंधित करें" />
+                </LanguageLink>
+                <LanguageLink href={portalUrl + '/patient'}>
+                  <L en="Patient portal" hi="रोगी पोर्टल" />
+                </LanguageLink>
+              </>
+            )}
+            <LanguageLink href="/patient-information">
+              <L en="Patient information" hi="रोगियों के लिए जानकारी" />
+            </LanguageLink>
+            <LanguageLink href="/booking-guide">
+              <L en="Booking guide" hi="बुकिंग की प्रक्रिया" />
+            </LanguageLink>
+            <LanguageLink href="/faq">
+              <L en="Questions & answers" hi="सवाल और जवाब" />
+            </LanguageLink>
+            <LanguageLink href="/contact">
+              <L en="Contact & directions" hi="संपर्क और रास्ता" />
+            </LanguageLink>
+          </nav>
+          <div className="public-footer-contact">
             <h3>
               <L en="Visit & contact" hi="मुलाकात और संपर्क" />
             </h3>
-            {settings.address && (
-              <p className="footer-contact-item">
-                <Icon name="map" size={18} />
-                <span>{settings.address}</span>
+            {s.address && (
+              <p>
+                <L
+                  en={s.address}
+                  hi={demoPublic ? 'रौज़ा रोड, विद्यासागर स्कूल के पास, सासाराम, रोहतास, बिहार' : s.address}
+                />
               </p>
             )}
-            {settings.phone && (
-              <a className="footer-contact-item" href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`}>
-                <Icon name="phone" size={17} />
-                <span>{settings.phone}</span>
-              </a>
-            )}
-            {settings.email && (
-              <a className="footer-contact-item" href={`mailto:${settings.email}`}>
-                <Icon name="mail" size={17} />
-                <span>{settings.email}</span>
-              </a>
-            )}
-            {settings.hours && (
-              <p className="footer-contact-item">
-                <Icon name="clock" size={17} />
-                <span>{settings.hours}</span>
+            {s.phone && <a href={'tel:' + s.phone}>{s.phone}</a>}
+            {s.email && <a href={'mailto:' + s.email}>{s.email}</a>}
+            {Object.entries({ Facebook: s.facebookUrl, YouTube: s.youtubeUrl, Instagram: s.instagramUrl }).map(([label, url]) => url ? <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label}</a> : null)}
+            {s.hours && <p>{s.hours}</p>}
+            {s.whatsapp && <WhatsAppContact inline />}
+            {(s.mapQuery || s.address) && <LocationMap query={s.mapQuery || s.address!} compact />}
+            {!s.address && !s.phone && (
+              <p>
+                <L
+                  en="Contact the hospital for visit information."
+                  hi="मुलाकात की जानकारी के लिए अस्पताल से संपर्क करें।"
+                />
               </p>
             )}
           </div>
-          <div className="footer-quick-links">
-            <h3>
-              <L en="Helpful links" hi="उपयोगी लिंक" />
-            </h3>
-            {nav.slice(1, 4).map(([label, href]) => (
+        </div>
+        <div className="public-footer-bottom">
+          <span>
+            © {new Date().getFullYear()} <L en={s.name || brand.officialName} hi={s.hindiName || brand.hindiName} />
+          </span>
+          <nav aria-label={hi ? 'अस्पताल की नीतियाँ' : 'Hospital policies'}>
+            {[
+              ['Privacy policy', 'गोपनीयता नीति', '/policies/privacy'],
+              ['Terms & conditions', 'नियम और शर्तें', '/policies/terms'],
+              ['Cancellation & refunds', 'रद्दीकरण और धनवापसी', '/policies/refund'],
+            ].map(([en, hi, href]) => (
               <LanguageLink key={href} href={href}>
-                <L en={label} />
+                <L en={en} hi={hi} />
               </LanguageLink>
             ))}
-            <LanguageLink href={`${portalUrl}/manage-booking`}>
-              <L en="Manage appointment" />
-            </LanguageLink>
-            <LanguageLink href="/health-library">
-              <L en="Health library" />
-            </LanguageLink>
-            <LanguageLink href="/faq">
-              <L en="FAQs" hi="अक्सर पूछे जाने वाले प्रश्न" />
-            </LanguageLink>
-            <LanguageLink href={`${portalUrl}/login`}>
-              <L en="Staff login" />
-            </LanguageLink>
-          </div>
-          <div className="footer-location">
-            <h3>
-              <L en="Find us" hi="हमारा स्थान" />
-            </h3>
-            {settings.address ? (
-              <LocationMap query={settings.mapQuery || settings.address} preview={settings.preview} />
-            ) : (
-              <p>
-                <L en="Contact reception for directions." hi="रास्ते के लिए रिसेप्शन से संपर्क करें।" />
-              </p>
-            )}
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span>
-            © {new Date().getFullYear()} {settings.name || hospitalName}
-          </span>
-          <nav aria-label="Hospital policies">
-            <LanguageLink href="/policies/privacy">
-              <L en="Privacy policy" />
-            </LanguageLink>
-            <LanguageLink href="/policies/terms">
-              <L en="Terms and conditions" />
-            </LanguageLink>
-            <LanguageLink href="/policies/refund">
-              <L en="Cancellation & refunds" hi="रद्दीकरण और धनवापसी" />
-            </LanguageLink>
           </nav>
         </div>
-        {settings.preview && (
-          <p className="footer-placeholder-note">
-            Local design preview · fictional doctor profiles and placeholder contact details. Replace before
-            publication.
-          </p>
-        )}
-        <p className="footer-emergency">
+        <p className="public-footer-emergency">
           <L
-            en="Online booking is for planned visits. For an emergency, contact local emergency services."
+            en="Online booking is for planned visits. For emergencies, contact local emergency services."
             hi="ऑनलाइन बुकिंग नियोजित मुलाकात के लिए है। आपात स्थिति में स्थानीय आपात सेवा से संपर्क करें।"
           />
         </p>

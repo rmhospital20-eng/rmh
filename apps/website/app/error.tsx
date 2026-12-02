@@ -2,20 +2,19 @@
 import { Button, L } from '@hms/ui';
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
-    <section className="site-container site-section reading-width">
+    <section className="site-container site-section reading-width error-state">
       <h1>
-        <L en="This page is temporarily unavailable" hi="यह पृष्ठ अभी उपलब्ध नहीं है" />
+        <L en="We could not load this page" hi="यह पृष्ठ नहीं खुल सका" />
       </h1>
       <p>
-        <L
-          en="Please try again or contact reception for assistance with your visit."
-          hi="फिर प्रयास करें या मुलाकात की सहायता के लिए रिसेप्शन से संपर्क करें।"
-        />
+        <L en="Please try again or return to the homepage." hi="कृपया दोबारा प्रयास करें या मुखपृष्ठ पर जाएँ।" />
       </p>
-      <div className="live-public-actions">
-        <Button onClick={reset}>Try again</Button>
+      <div className="contact-inline-actions">
+        <Button onClick={reset}>
+          <L en="Try again" hi="दोबारा प्रयास करें" />
+        </Button>
         <Button href="/" variant="secondary">
-          Return to website
+          <L en="Home" hi="मुखपृष्ठ" />
         </Button>
       </div>
     </section>

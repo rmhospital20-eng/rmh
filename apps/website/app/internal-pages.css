@@ -1,0 +1,273 @@
+/* Compact internal pages share the homepage's navy, teal and quiet card borders. */
+html {
+  scroll-padding-top: 108px;
+}
+main [id] {
+  scroll-margin-top: 108px;
+}
+.public-header {
+  background: rgb(255 255 255 / 96%);
+  backdrop-filter: blur(12px);
+}
+.inner-hero {
+  padding-block: 30px 36px;
+  background: #f1f7f7;
+  border-bottom: 1px solid #dce7e9;
+}
+.inner-hero h1 {
+  font-size: clamp(1.9rem, 3.7vw, 2.8rem);
+  line-height: 1.2;
+  max-width: 26ch;
+}
+.inner-hero p {
+  max-width: 65ch;
+  line-height: 1.7;
+}
+.breadcrumbs {
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+.breadcrumbs > [aria-current='page'] {
+  max-width: 65ch;
+}
+.inner-hero .eyebrow {
+  text-transform: none;
+  letter-spacing: 0.03em;
+}
+.detail-grid {
+  align-items: start;
+  gap: 28px;
+}
+.detail-card {
+  border: 1px solid #d2e1e6;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 28px;
+}
+.detail-card p,
+.guidance-card p,
+.visit-assistance p {
+  line-height: 1.8;
+}
+.public-copy > p {
+  white-space: pre-line;
+}
+.public-copy section + section {
+  margin-top: 28px;
+}
+.public-copy h2,
+.guidance-card h2,
+.visit-assistance h2 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.public-copy strong,
+.principal-copy strong,
+.doctor-profile strong,
+.media-card-body strong,
+.media-editorial strong {
+  color: #0a3054;
+  font-weight: 650;
+}
+.media-card-body em,
+.media-editorial em {
+  font-style: italic;
+}
+.profile-booking {
+  position: sticky;
+  top: 108px;
+  align-self: start;
+}
+.profile-booking .btn {
+  min-width: 0;
+  white-space: normal;
+}
+.home-brand-panel > p,
+.public-footer-bottom > span {
+  text-transform: none;
+}
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(250px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.guidance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guidance-card {
+  padding: 26px;
+  border: 1px solid #d2e1e6;
+  border-radius: 10px;
+}
+.guidance-number {
+  display: inline-block;
+  color: #017478;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.guidance-card h2 {
+  margin: 0 0 12px;
+}
+.guidance-card p {
+  margin: 0;
+  color: #496172;
+}
+.visit-assistance {
+  padding: 28px;
+  border: 1px solid #d2e1e6;
+  border-radius: 12px;
+  background: #f3f8f7;
+}
+.visit-assistance .stack {
+  gap: 12px;
+}
+.visit-assistance .btn {
+  width: 100%;
+  white-space: normal;
+}
+.contact-experience {
+  align-items: start;
+}
+.contact-page-layout .contact-experience {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.contact-map-section {
+  margin-top: 48px;
+}
+.location-map {
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid #c9dade;
+  border-radius: 10px;
+  background: #eaf2f2;
+}
+.location-map iframe {
+  display: block;
+  width: 100%;
+  height: 350px;
+  border: 0;
+}
+.location-map-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  color: #33485a;
+  background: #f3f8f7;
+}
+.location-map-caption a {
+  color: #017478;
+  font-weight: 650;
+}
+.public-footer .location-map {
+  margin-top: 20px;
+  border-color: #ffffff26;
+}
+.location-map-compact iframe {
+  height: 180px;
+}
+.location-map-compact .location-map-caption {
+  padding: 10px 12px;
+  font-size: 0.75rem;
+}
+.public-footer .location-map-caption a {
+  color: #017478;
+}
+.about-history,
+.about-links {
+  grid-column: 1 / -1;
+}
+.about-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.about-history .media-timeline {
+  margin: 0;
+}
+.faq-group {
+  margin-top: 32px;
+}
+.faq-group > h2 {
+  font-size: 0.9rem;
+  color: #017478;
+  margin-bottom: 8px;
+}
+.faq-items summary {
+  min-height: 48px;
+  line-height: 1.6;
+}
+.policy-empty {
+  margin-block: 40px;
+  padding: 30px;
+  border: 1px solid #d2e1e6;
+  border-radius: 12px;
+}
+.policy-toc {
+  top: 108px;
+  max-height: calc(100dvh - 132px);
+}
+.error-state {
+  min-height: 50vh;
+}
+@media (max-width: 900px) {
+  .support-layout,
+  .contact-page-layout .contact-experience {
+    grid-template-columns: 1fr;
+  }
+  .profile-booking {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  html {
+    scroll-padding-top: 92px;
+  }
+  main [id] {
+    scroll-margin-top: 92px;
+  }
+  .site-section {
+    padding-block: 36px;
+  }
+  .inner-hero {
+    padding-block: 22px 28px;
+  }
+  .guidance-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-card,
+  .guidance-card,
+  .visit-assistance {
+    padding: 22px;
+  }
+  .location-map iframe {
+    height: 280px;
+  }
+  .location-map-compact iframe {
+    height: 180px;
+  }
+  .contact-inline-actions {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .public-header,
+  .location-map {
+    display: none !important;
+  }
+  .profile-booking {
+    position: static;
+  }
+}

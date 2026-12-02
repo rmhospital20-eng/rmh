@@ -23,6 +23,15 @@ const id = z.string().uuid(),
   day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   role = z.enum(['doctor', 'receptionist', 'billing', 'content_manager', 'super_admin']);
 const errs: Record<string, string> = {
+  SLUG_ALREADY_EXISTS: 'That canonical URL already belongs to another content item. Open the existing item instead.',
+  CANONICAL_IDENTITY_LOCKED: 'A published URL cannot be changed here. Keep the existing content type and canonical slug.',
+  REVIEW_REFERENCE_REQUIRED: 'Record the completed independent review and its reference.',
+  MEDIA_REVIEW_REQUIRED: 'Complete copyright, privacy, consent and institutional review first.',
+  PROVISIONAL_REVIEW_REQUIRED: 'This provisional story needs explicit verification and privacy resolution.',
+  VIDEO_REVIEW_REQUIRED: 'Verify availability and embedding permission for every attached video.',
+  ASSET_IN_USE: 'This asset is used by published content. Replace or unpublish those uses first.',
+  NOT_FOUND: 'This item is unavailable in your organization.',
+  CONTACT_VALIDATION_REQUIRED: 'Check phone, email, postal code, public links and map details before approval.',
   FORBIDDEN: 'Access denied.',
   NOTICE_CHANGED: 'A policy has changed. Reload the booking policies.',
   LEGAL_APPROVAL_REQUIRED: 'Record a legal approval reference and effective date.',
@@ -85,6 +94,7 @@ const errs: Record<string, string> = {
 };
 function fail(e: unknown) {
   const msg = e instanceof Error ? e.message : '';
+  if (msg.startsWith('WEBSITE_VALIDATION: ')) return out({ error: msg.slice(20, 900) }, 400);
   return out(
     {
       error:
@@ -162,12 +172,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
         }),
       );
     if (path === 'documents/download') {
-      const storagePath = await rpc<string>(c, 'hms_v3_document_access', { p_id: id.parse(q.get('id')) });
-      const { data, error } = await serviceClient()
-        .storage.from('hms-private-documents')
-        .createSignedUrl(storagePath, 60, { download: true });
-      if (error || !data) throw new Error('NOT_FOUND');
-      return out({ url: data.signedUrl });
+      const documentId=id.parse(q.get('id'));
+      await rpc<string>(c, 'hms_v3_document_access', { p_id: documentId });
+      return out({ url: `/api/v2/documents/file/${documentId}` });
     }
     const ctx = await staffContext(c),
       args = { p_org: ctx.organizationId, p_branch: ctx.branchId };

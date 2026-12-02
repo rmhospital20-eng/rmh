@@ -194,9 +194,14 @@
 }
 .health-search-row {
   display: grid;
-  grid-template-columns: 1fr 235px;
+  grid-template-columns: minmax(180px, 1fr) 200px 170px;
   align-items: center;
-  gap: 18px;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 24px;
+  background: #f4f8f8;
+  border: 1px solid #e0eaea;
+  border-radius: 12px;
 }
 .health-search {
   display: flex;
@@ -216,30 +221,30 @@
 .health-search input {
   width: 100%;
   min-width: 0;
-  height: 49px;
+  height: 42px;
   border: 0;
   background: transparent;
   outline: none;
   box-shadow: none;
   padding: 10px 0;
-  font-size: 1rem;
+  font-size: 0.875rem;
   color: #183e53;
 }
 .health-search input:focus {
   outline: none;
   box-shadow: none;
 }
-.health-season-filter {
+.health-select-filter {
   display: flex;
   align-items: center;
   gap: 9px;
   font-size: 0.875rem;
   color: #577580;
 }
-.health-season-filter select {
+.health-select-filter select {
   min-width: 0;
   width: 100%;
-  height: 51px;
+  height: 44px;
   background-color: white;
   border: 1px solid #cbdde1;
   border-radius: 7px;
@@ -247,27 +252,58 @@
   font-size: 0.875rem;
   padding: 10px 30px 10px 12px;
 }
-.health-topic-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin: 21px 0 30px;
-}
-.health-topic-filters button {
+.health-clear-filters {
   cursor: pointer;
-  border: 1px solid #d6e3e7;
-  border-radius: 6px;
-  padding: 10px 15px;
-  min-height: 42px;
+  border: 0;
+  padding: 0 0 18px;
   font: inherit;
-  font-size: 0.875rem;
-  color: #426675;
-  background: white;
+  font-size: 0.8125rem;
+  color: #007a7d;
+  background: transparent;
+  text-decoration: underline;
 }
-.health-topic-filters button[aria-pressed='true'] {
-  background: #087d80;
+.health-pagination {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 30px;
+}
+.health-pagination button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid #cbdde1;
+  border-radius: 8px;
+  background: white;
+  color: #244c60;
+  font: inherit;
+  cursor: pointer;
+}
+.health-pagination button[aria-current='page'] {
+  background: #007a7d;
+  border-color: #007a7d;
   color: white;
-  border-color: #087d80;
+}
+.health-pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.health-pagination button:focus-visible,
+.health-select-filter select:focus-visible {
+  outline: 2px solid #007a7d;
+  outline-offset: 3px;
+}
+.health-browser-heading h2 {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 760px) {
+  .health-browser .health-search-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .health-search {
+    grid-column: 1 / -1;
+  }
 }
 .health-card-grid {
   display: grid;

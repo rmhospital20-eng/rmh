@@ -14,6 +14,7 @@ export type HealthEditorial = {
   tags: string[];
   image: string;
   imageAlt: string;
+  imageAltHi?: string;
   answer: string;
   sections: HealthSection[];
   warning: string;

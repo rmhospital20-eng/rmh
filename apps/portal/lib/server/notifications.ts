@@ -1,30 +1,13 @@
 import 'server-only';
-import { brand } from '@hms/ui';
 import { env, rpc, scope, serviceClient } from './supabase';
 import { gateway, settle, checkRefund, paymentConfig } from './razorpay';
+import { notificationOutcome, type NotificationOutcome } from '../notification-outcome';
 type Job = {
   id: string;
   lease: string;
   channel: 'email' | 'sms' | 'whatsapp';
   template: string;
   recipient: string;
-};
-const texts: Record<string, string> = {
-  payment_received: 'A payment was received. Sign in to view your receipt.',
-  refund_processed: 'A refund was processed. Sign in or contact reception for details.',
-  prescription_corrected:
-    'A prescription from your visit has been corrected. Sign in to the hospital portal to see the current one.',
-  record_available: 'A document is available in your patient portal. Sign in securely.',
-  appointment_confirmed: 'Your appointment has been confirmed. Sign in to the hospital portal for details.',
-  appointment_changed: 'Your appointment details have changed. Sign in to the hospital portal for details.',
-  appointment_cancelled:
-    'Your appointment has been cancelled. Sign in to the hospital portal or contact reception.',
-  reminder_24h: 'You have an upcoming appointment. Sign in to the hospital portal for details.',
-  reminder_1h: 'You have an upcoming appointment. Sign in to the hospital portal for details.',
-  refund_initiated: 'A refund has been started. Sign in to the hospital portal for details.',
-  refund_failed: 'A refund could not be completed. Contact reception if you have questions.',
-  followup_reminder:
-    'You have a follow-up due tomorrow. Sign in to the hospital portal or contact reception.',
 };
 function channels() {
   const c: string[] = [];
@@ -48,14 +31,18 @@ function channels() {
   return c;
 }
 async function deliver(j: Job) {
-  // The wording comes from the hospital's templates in the patient's own language; the built-in text is only a fallback.
-  const custom = await rpc<{ subject: string; body: string } | null>(serviceClient(), 'hms_v6_job_text', {
-    p_job: j.id,
-  }).catch(() => null);
-  const fallback = texts[j.template];
-  const msg = custom?.body || (fallback ? `${brand.officialName}: ${fallback}` : undefined);
-  const subject = custom?.subject || `${brand.officialName} appointment update`;
-  if (!msg) throw new Error('Unknown template');
+  // An unavailable/inactive hospital template must not be bypassed by built-in message text.
+  const custom = await rpc<{ subject: string; body: string; language?: 'en' | 'hi' } | null>(
+    serviceClient(),
+    'hms_v6_job_text',
+    {
+      p_job: j.id,
+    },
+  ).catch(() => null);
+  if (!custom?.body?.trim() || !custom.subject?.trim() || !['en', 'hi'].includes(custom.language || ''))
+    return { state: 'dead_letter', provider: 'template_configuration_required' } as NotificationOutcome;
+  const msg = custom.body,
+    subject = custom.subject;
   let response: Response;
   if (j.channel === 'email') {
     response = await fetch('https://api.resend.com/emails', {
@@ -95,8 +82,20 @@ async function deliver(j: Job) {
     const version = env('WHATSAPP_GRAPH_VERSION'),
       id = env('WHATSAPP_PHONE_NUMBER_ID');
     if (!/^v\d+\.\d+$/.test(version) || !/^\d+$/.test(id)) throw new Error('Invalid provider configuration');
-    const map = JSON.parse(env('HMS_WA_TEMPLATE_MAP')) as Record<string, string>;
-    if (!map[j.template]) throw new Error('Approved template not configured');
+    const map = JSON.parse(env('HMS_WA_TEMPLATE_MAP')) as Record<
+      string,
+      string | { en?: string; hi?: string }
+    >;
+    const language = custom?.language || 'en',
+      configured = map[j.template],
+      name = typeof configured === 'string' ? configured : configured?.[language];
+    const languages = JSON.parse(process.env.HMS_WA_LANGUAGE_MAP || '{}') as Record<string, string>;
+    const legacy = process.env.HMS_WA_LANGUAGE || '',
+      languageCode =
+        languages[language] || (legacy === language || legacy.startsWith(language + '_') ? legacy : language);
+    if (!new RegExp('^' + language + '(?:_[A-Z]{2})?$').test(languageCode))
+      throw new Error('Invalid provider language');
+    if (!name || !/^[a-z0-9_]+$/.test(name)) throw new Error('Approved template not configured');
     response = await fetch(`https://graph.facebook.com/${version}/${id}/messages`, {
       method: 'POST',
       headers: {
@@ -107,15 +106,12 @@ async function deliver(j: Job) {
         messaging_product: 'whatsapp',
         to: j.recipient.replace(/\D/g, ''),
         type: 'template',
-        template: { name: map[j.template], language: { code: process.env.HMS_WA_LANGUAGE || 'en' } },
+        template: { name, language: { code: languageCode } },
       }),
       signal: AbortSignal.timeout(8000),
     });
   }
-  if (response.status === 429) return { state: 'retry', provider: '' };
-  if (!response.ok) return { state: 'dead_letter', provider: '' };
-  const d = await response.json();
-  return { state: 'sent', provider: String(d.id || d.sid || d.messages?.[0]?.id || 'accepted') };
+  return notificationOutcome(response.status, await response.json().catch(() => null));
 }
 export async function runMaintenance() {
   const service = serviceClient(),
@@ -124,7 +120,7 @@ export async function runMaintenance() {
   let accepted = 0;
   await Promise.all(
     jobs.map(async (j) => {
-      let result = { state: 'dead_letter', provider: '' };
+      let result: NotificationOutcome = { state: 'dead_letter', provider: 'delivery_unknown' };
       try {
         result = await deliver(j);
       } catch {

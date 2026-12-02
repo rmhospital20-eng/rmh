@@ -2,12 +2,16 @@ import { headers } from 'next/headers';
 import { publicSettings, canIndex, demoPublic } from '../lib/live';
 import { ImageGuard } from '@hms/ui/image-guard';
 import { hospitalName, hospitalDescription } from '../lib/live';
-import { WhatsAppContact } from '../components/whatsapp';
 import type { Metadata } from 'next';
 import '@hms/ui/styles.css';
 import './website.css';
 import './premium.css';
 import './health-library.css';
+import './identity.css';
+import './media-community.css';
+import './homepage.css';
+import './carousel-refinements.css';
+import './internal-pages.css';
 import { WebsiteHeader, WebsiteFooter } from '../components/chrome';
 import { siteUrl } from '../lib/config';
 import { brand, faviconLinks, LanguageProvider } from '@hms/ui';
@@ -61,7 +65,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <LanguageProvider language={language === 'hi-IN' ? 'hi' : 'en'}>
           <ImageGuard />
           <a className="skip-link" href="#main">
-            Skip to content
+            {language === 'hi-IN' ? 'मुख्य सामग्री पर जाएँ' : 'Skip to content'}
           </a>
           {launchBlocked ? (
             <main id="main" className="site-container site-section reading-width">
@@ -81,7 +85,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
               <WebsiteHeader />
               <main id="main">{children}</main>
               <WebsiteFooter />
-              <WhatsAppContact />
             </>
           )}
         </LanguageProvider>

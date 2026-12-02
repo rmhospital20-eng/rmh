@@ -64,7 +64,7 @@ export function PatientNotifications() {
               </strong>{' '}
               <Badge>{n.readAt ? <L en="Read" hi="पढ़ा गया" /> : <L en="Unread" hi="अपठित" />}</Badge>
               <p>
-                {when(n.createdAt)} · {n.channel} · <L en={human(n.state)} />
+                {when(n.createdAt)} · {n.channel} · <L en={n.state==='sent'?'Accepted by provider':human(n.state)} hi={n.state==='sent'?'प्रदाता ने स्वीकार किया':undefined} />
               </p>
               <div className="live-actions">
                 <Button href="/my-bookings" variant="secondary">

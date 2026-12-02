@@ -123,23 +123,20 @@ export function FAQ() {
   const faq = [
     [
       'How do I book an appointment online?',
-      'Choose a doctor, date and available time. The booking preview guides you through the remaining steps. No real appointment is created in this demo.',
+      'Choose a doctor and an available time, then follow the booking steps and review your confirmation.',
     ],
     [
       'Do I need an account to book?',
-      'The planned booking system supports guest appointments. In the preview, no account, phone verification or personal details are required.',
+      'Follow the booking page instructions for mobile verification and access to your appointments.',
     ],
     [
       'Can I reschedule or cancel?',
-      'The live policy will be configured by the hospital. This demo includes appointment status workflows for staff.',
+      'Open Manage booking to see the available options and the applicable policy for your appointment.',
     ],
-    [
-      'Can I pay online?',
-      'The UI demonstrates a payment step. Real payments will only be enabled after Razorpay and backend verification are integrated.',
-    ],
+    ['Can I pay online?', 'Available payment options are shown during booking.'],
     [
       'Is this website for emergencies?',
-      'No. This is a software preview and does not provide care. If you need emergency medical assistance, contact your local emergency services.',
+      'For emergencies, seek urgent medical assistance or contact local emergency services.',
     ],
   ];
   return (

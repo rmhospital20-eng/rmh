@@ -59,6 +59,8 @@ export async function p3Get(
       return rpc(c, 'hms_v6_cash_history', args);
     case 'billing/finance':
       return rpc(c, 'hms_v6_finance_get', args);
+    case 'billing/refund-timing':
+      return rpc(c, 'hms_v8_refund_timing', args);
     case 'billing/statement':
       return rpc(c, 'hms_v6_statement', { ...args, p_patient: id.parse(q.get('patient')), ...range(q) });
     case 'documents/list':
@@ -272,6 +274,24 @@ export async function p3Post(c: Client, path: string, b: unknown, args: Args): P
         p_counted: x.countedPaise,
         p_opening: x.openingPaise ?? null,
         p_explanation: x.explanation || null,
+      });
+    }
+    case 'billing/refund-timing': {
+      const x = z
+        .object({
+          expected: z.iso.datetime({ offset: true }),
+          policyId: id.nullable(),
+          reference: text(300),
+          confirm: z.boolean(),
+        })
+        .strict()
+        .parse(b);
+      return rpc(c, 'hms_v8_refund_timing_set', {
+        ...args,
+        p_expected: x.expected,
+        p_policy: x.policyId,
+        p_reference: x.reference,
+        p_confirm: x.confirm,
       });
     }
     case 'billing/transfer/request': {

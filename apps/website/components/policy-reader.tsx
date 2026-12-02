@@ -2,6 +2,7 @@
 import { type PolicyDocument } from '@hms/types';
 import { Button, L } from '@hms/ui';
 import { useLanguage } from '@hms/ui';
+import { useEffect, useRef, useState } from 'react';
 import type { HospitalPublicSettings } from '../lib/live';
 export function PolicyReader({
   document: doc,
@@ -15,6 +16,45 @@ export function PolicyReader({
   hospitalName: string;
 }) {
   const hi = useLanguage() === 'hi';
+  const [activeSection, setActiveSection] = useState(doc.sections[0]?.id || 'policy-contact');
+  const toc = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const sections = [...doc.sections.map((section) => section.id), 'policy-contact']
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => !!section);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const offset = (document.querySelector('.site-header')?.getBoundingClientRect().height || 80) + 48;
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= offset) current = section;
+        else break;
+      }
+      if (current) setActiveSection(current.id);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [doc, hi]);
+  useEffect(() => {
+    const panel = toc.current;
+    const link = panel?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!panel || !link || getComputedStyle(panel).position !== 'sticky') return;
+    const bounds = panel.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top + 50 || item.bottom > bounds.bottom - 16) {
+      panel.scrollTo({ top: panel.scrollTop + item.top - bounds.top - bounds.height / 2 });
+    }
+  }, [activeSection]);
   return (
     <div className="site-container legal-page">
       <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -72,18 +112,23 @@ export function PolicyReader({
         </div>
       )}
       <div className="legal-layout">
-        <aside className="legal-toc">
+        <aside className="legal-toc" ref={toc}>
           <h2>
             <L en="On this page" hi="इस पृष्ठ पर" />
           </h2>
           <ol>
             {doc.sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`}>{hi ? s.titleHi : s.title}</a>
+                <a href={`#${s.id}`} aria-current={activeSection === s.id ? 'location' : undefined}>
+                  {hi ? s.titleHi : s.title}
+                </a>
               </li>
             ))}
             <li>
-              <a href="#policy-contact">
+              <a
+                href="#policy-contact"
+                aria-current={activeSection === 'policy-contact' ? 'location' : undefined}
+              >
                 <L en="Contact and support" hi="संपर्क और सहायता" />
               </a>
             </li>

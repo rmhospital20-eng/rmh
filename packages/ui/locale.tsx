@@ -1,5 +1,6 @@
 'use client';
 import { phase3bHindi } from './phase3b-hi';
+import { hospitalDisplayText } from './brand';
 import { createContext, useContext, useState, useEffect } from 'react';
 const FixedLanguage = createContext<Language | null>(null);
 const InitialLanguage = createContext<Language>('en');
@@ -579,7 +580,7 @@ export function translate(en: string, language: Language) {
 }
 export function L({ en, hi }: { en: string; hi?: string }) {
   const lang = useLanguage();
-  return <>{lang === 'hi' ? hi || phase3bHindi[en] || hindi[en] || en : en}</>;
+  return <>{hospitalDisplayText(lang === 'hi' ? hi || phase3bHindi[en] || hindi[en] || en : en)}</>;
 }
 export function Localized({ children }: { children: React.ReactNode }) {
   return typeof children === 'string' ? <L en={children} /> : <>{children}</>;
@@ -601,10 +602,12 @@ export function LanguageLink({
   href,
   children,
   className,
+  'aria-current': current,
 }: {
   href: string;
   children: React.ReactNode;
   className?: string;
+  'aria-current'?: React.AriaAttributes['aria-current'];
 }) {
   const language = useLanguage();
   const fixed = useContext(FixedLanguage);
@@ -625,7 +628,7 @@ export function LanguageLink({
           return false;
         }
       });
-    if (!fixed && (href.startsWith('/') || known)) {
+    if (!fixed && !href.startsWith('#') && (href.startsWith('/') || known)) {
       url.searchParams.set('lang', language);
       target = href.startsWith('/') ? url.pathname + url.search + url.hash : url.toString();
     }
@@ -633,7 +636,7 @@ export function LanguageLink({
     /* Malformed link: keep the original href. */
   }
   return (
-    <a className={className} href={target}>
+    <a className={className} href={target} aria-current={current}>
       {children}
     </a>
   );

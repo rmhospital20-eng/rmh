@@ -6,6 +6,7 @@ import '@hms/ui/styles.css';
 import './portal.css';
 import './booking-refresh.css';
 import './login-refresh.css';
+import './website-management.css';
 export const metadata: Metadata = {
   title: { default: brand.portalName, template: `%s | ${brand.portalName}` },
   description: `${brand.officialName} management portal. Secure hospital operations and patient services.`,

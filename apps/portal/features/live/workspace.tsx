@@ -1,5 +1,5 @@
 'use client';
-import { ContentMetadata } from './product';
+import { WebsiteManagement } from '../website';
 import { useEffect, useRef, useState } from 'react';
 import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui';
 import { api, localDay, when, rupees, human, message } from './client';
@@ -7,7 +7,7 @@ import { v2 } from './v2-client';
 import type { StaffContext } from '../../lib/server/supabase';
 import { MoveAppointment, InvoiceButton } from './extended';
 import { extendedNav } from '../../lib/extended-nav';
-import { LiveContent, LiveAdminSettings, LiveRefunds } from './admin';
+import { LiveAdminSettings, LiveRefunds } from './admin';
 import type { Role } from '@hms/types';
 type Appointment = {
   id: string;
@@ -56,7 +56,7 @@ const navigation = [
   { id: 'staff', label: 'Team & roles', icon: 'shield', perms: ['users.manage'] },
   {
     id: 'content',
-    label: 'Website content',
+    label: 'Website Management',
     icon: 'book',
     perms: ['cms.manage', 'cms.review', 'cms.publish'],
   },
@@ -808,10 +808,7 @@ export function LiveWorkspace({
             )}
             {current === 'billing' && has('refunds.approve') && <LiveRefunds />}
             {current === 'content' && (
-              <>
-                <LiveContent permissions={context.permissions} />
-                {has('cms.manage') && <ContentMetadata />}
-              </>
+              <WebsiteManagement permissions={context.permissions} role={role} />
             )}{' '}
             {current === 'settings' && has('settings.manage') && <LiveAdminSettings />}
             {current === 'settings' && (

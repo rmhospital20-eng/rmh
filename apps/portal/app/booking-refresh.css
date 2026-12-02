@@ -19,6 +19,70 @@
 .booking-page .booking-header .back-link {
   font-size: 14px;
 }
+.patient-header-actions,
+.patient-header-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.patient-header-actions {
+  flex-shrink: 0;
+}
+.patient-header-links a,
+.patient-header-menu nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 600;
+}
+.patient-header-links a {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.patient-header-links a:hover,
+.patient-header-menu nav a:hover {
+  text-decoration: underline;
+}
+.patient-header-menu {
+  display: none;
+  position: relative;
+}
+.patient-header-menu summary {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--teal);
+  cursor: pointer;
+}
+.patient-header-menu summary::-webkit-details-marker {
+  display: none;
+}
+.patient-header-menu summary:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.patient-header-menu nav {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.patient-header-menu nav a {
+  min-height: 44px;
+  padding: 10px;
+}
 .booking-page .booking-container {
   width: min(1120px, calc(100% - 40px));
   max-width: 1120px;
@@ -581,9 +645,23 @@
     width: calc(100% - 32px);
     height: 64px;
     min-height: 64px;
+    gap: 8px;
   }
   .booking-page .booking-header .brand {
     max-width: 205px;
+    min-width: 0;
+  }
+  .patient-header-actions {
+    gap: 6px;
+  }
+  .patient-header-links {
+    display: none;
+  }
+  .patient-header-menu {
+    display: block;
+  }
+  .patient-header-actions .language-switch button {
+    padding-inline: 6px;
   }
   .booking-page .booking-header .back-link {
     font-size: 12px;

@@ -1,5 +1,7 @@
 # Live integration checklist (staging first)
 
+> Phase 8 implementation and acceptance update (2 December 2026): use the [current integration inventory](website-content/phase-8-integration-inventory.md), [activation guide](website-content/phase-8-activation-guide.md) and [completion report](website-content/phase-8-summary.md). Older implementation-status statements below are historical where these documents supersede them. Local Supabase acceptance does not approve hosted migration or provider activation.
+
 ## 1. Scope and deployments
 
 Keep the two Next.js applications in a single workspace. Vercel website root `apps/website`; Vercel portal root `apps/portal`. Enable source files outside each root if required. Use the workspace pnpm install and the Next.js preset. The portal hosts `/api/v1` and keeps payment/auth secrets server-side. Website fetches only anonymous catalog and published CMS RPCs; it never needs a service role key. Railway is optional for future workers. Align compute and database regions where possible.

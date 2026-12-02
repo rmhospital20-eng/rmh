@@ -1,4 +1,4 @@
-import { L } from '@hms/ui';
+import { L, LanguageLink } from '@hms/ui';
 import { ApprovedMedia } from './approved-media';
 export async function PageHero({
   title,
@@ -28,18 +28,20 @@ export async function PageHero({
     <section className={`inner-hero ${visual ? 'photographic-hero' : ''}`}>
       <div className={`site-container ${visual ? 'inner-hero-grid' : ''}`}>
         <div className="inner-hero-copy">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <a href="/">
+          <nav className="breadcrumbs" aria-label="Breadcrumb / पृष्ठ पथ">
+            <LanguageLink href="/">
               <L en="Home" />
-            </a>
+            </LanguageLink>
             <span>/</span>
             {parts.length > 1 && (
               <>
-                <a href={`/${parts[0]}`}>{parts[0].replaceAll('-', ' ')}</a>
+                <LanguageLink href={`/${parts[0]}`}>
+                  <L en={parts[0] === 'doctors' ? 'Doctors' : parts[0].replaceAll('-', ' ')} />
+                </LanguageLink>
                 <span>/</span>
               </>
             )}
-            <span>{title}</span>
+            <span aria-current="page"><L en={title} /></span>
           </nav>
           <span className="eyebrow">{eyebrow}</span>
           <h1>

@@ -1,0 +1,485 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-01",
+  "publicationState": "INTERNAL_DRAFT",
+  "editorialPolicy": "Both languages require doctor/owner review. Internal review notes are not public biography copy. No clinical advice or unsupported facilities claims. CTA is text only; attach existing booking route only after verified doctor mapping and booking readiness. No sample contact actions.",
+  "pages": {
+    "home": {
+      "suggestedSlug": "/",
+      "seoTitle": {
+        "en": "RAJNISH MEMORIAL HOSPITAL, Sasaram | RM Hospital",
+        "hi": "रजनीश मेमोरियल हॉस्पिटल, सासाराम | आरएम हॉस्पिटल"
+      },
+      "metaDescription": {
+        "en": "Learn about RAJNISH MEMORIAL HOSPITAL in Sasaram, Dr. Ambedkar Ranjan and the hospital’s documented media and community references.",
+        "hi": "सासाराम के रजनीश मेमोरियल हॉस्पिटल, डॉ. अंबेडकर रंजन तथा अस्पताल के मीडिया और सामुदायिक संदर्भों की जानकारी पढ़ें।"
+      },
+      "heading": {
+        "en": "RAJNISH MEMORIAL HOSPITAL",
+        "hi": "रजनीश मेमोरियल हॉस्पिटल"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-035"
+      ],
+      "blocks": {
+        "introduction": {
+          "en": "RAJNISH MEMORIAL HOSPITAL is located in Sasaram, Rohtas, Bihar. Dr. Ambedkar Ranjan is the principal doctor and hospital owner.",
+          "hi": "रजनीश मेमोरियल हॉस्पिटल सासाराम, रोहतास, बिहार में स्थित है। डॉ. अंबेडकर रंजन अस्पताल के प्रमुख चिकित्सक एवं स्वामी हैं।"
+        },
+        "principalDoctor": {
+          "en": "Meet Dr. Ambedkar Ranjan and read his professional introduction.",
+          "hi": "डॉ. अंबेडकर रंजन का परिचय और उनके चिकित्सा कार्य से जुड़ी जानकारी पढ़ें।"
+        },
+        "carePhilosophy": {
+          "en": "Our proposed care philosophy places respect, clear explanations and informed decisions at the centre of each conversation.",
+          "hi": "हमारी प्रस्तावित देखभाल की सोच में सम्मान, स्पष्ट जानकारी और सोच-समझकर लिए गए निर्णयों को प्रमुख स्थान दिया गया है।"
+        },
+        "mediaCommunity": {
+          "en": "Explore historical media references about the hospital, the doctor and a community health camp.",
+          "hi": "अस्पताल, चिकित्सक और सामुदायिक स्वास्थ्य शिविर से जुड़े ऐतिहासिक मीडिया संदर्भ पढ़ें।"
+        },
+        "healthAwareness": {
+          "en": "Read about the scheduled migraine awareness programme and other reviewed health awareness material as it becomes available.",
+          "hi": "माइग्रेन जागरूकता कार्यक्रम की घोषणा तथा समीक्षा के बाद उपलब्ध अन्य स्वास्थ्य जागरूकता सामग्री पढ़ें।"
+        },
+        "patientSupport": {
+          "en": "Confirm visit timings, charges and support arrangements through a verified hospital contact before travelling.",
+          "hi": "आने से पहले अस्पताल के सत्यापित संपर्क से मुलाकात के समय, शुल्क और सहायता की व्यवस्था की पुष्टि करें।"
+        },
+        "appointmentCta": {
+          "en": "Check appointment availability",
+          "hi": "अपॉइंटमेंट की उपलब्धता देखें"
+        }
+      }
+    },
+    "about": {
+      "suggestedSlug": "/about",
+      "seoTitle": {
+        "en": "About RAJNISH MEMORIAL HOSPITAL | Sasaram",
+        "hi": "रजनीश मेमोरियल हॉस्पिटल के बारे में | सासाराम"
+      },
+      "metaDescription": {
+        "en": "Read the hospital introduction, leadership and historical media references for RAJNISH MEMORIAL HOSPITAL in Sasaram.",
+        "hi": "सासाराम के रजनीश मेमोरियल हॉस्पिटल का परिचय, नेतृत्व और ऐतिहासिक मीडिया संदर्भ पढ़ें।"
+      },
+      "heading": {
+        "en": "About RM Hospital",
+        "hi": "आरएम हॉस्पिटल के बारे में"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER",
+        "SRC-NEWS-2022",
+        "SRC-NEWS-2023",
+        "SRC-NEWS-PRISON-100",
+        "SRC-RADIO-2025"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-010",
+        "RM-PR-011",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-036",
+        "RM-PR-043"
+      ],
+      "blocks": {
+        "introduction": {
+          "en": "RAJNISH MEMORIAL HOSPITAL is a hospital in Sasaram, Rohtas, Bihar, led by principal doctor and owner Dr. Ambedkar Ranjan.",
+          "hi": "रजनीश मेमोरियल हॉस्पिटल सासाराम, रोहतास, बिहार में स्थित है। इसके प्रमुख चिकित्सक एवं स्वामी डॉ. अंबेडकर रंजन हैं।"
+        },
+        "history": {
+          "en": "Historical sources include newspaper coverage from December 2022, a memorial health camp announcement from March 2023, prison health-camp coverage dated July 2023 and an undated radio announcement that the owner places in June 2025. The hospital’s establishment year is unconfirmed.",
+          "hi": "ऐतिहासिक स्रोतों में दिसंबर 2022 की समाचार कवरेज, मार्च 2023 के स्मृति स्वास्थ्य शिविर की घोषणा, जुलाई 2023 की मंडल कारा स्वास्थ्य शिविर की कवरेज और बिना मुद्रित तारीख वाली रेडियो घोषणा शामिल हैं, जिसे स्वामी ने जून 2025 का बताया है। अस्पताल की स्थापना का वर्ष पुष्ट नहीं है।"
+        },
+        "mission": {
+          "masterFieldRef": "hospital.mission"
+        },
+        "vision": {
+          "masterFieldRef": "hospital.vision"
+        },
+        "leadership": {
+          "en": "Dr. Ambedkar Ranjan is the principal doctor and hospital owner, as confirmed by the project owner.",
+          "hi": "परियोजना स्वामी ने डॉ. अंबेडकर रंजन को अस्पताल का प्रमुख चिकित्सक एवं स्वामी बताया है।"
+        },
+        "community": {
+          "en": "The inspected March 2023 clipping announces a memorial health camp at Middle School, Amri, Agrer. A separate Dainik Bhaskar report dated 7 July 2023 names Dr. Ambedkar Ranjan among clinicians at an IMA Rohtas camp at Sasaram divisional jail. The prison reports’ relationship and headcounts need reconciliation.",
+          "hi": "देखी गई मार्च 2023 की कतरन में मध्य विद्यालय, अमरी, अगरेर में स्मृति स्वास्थ्य शिविर की घोषणा है। अलग से 7 जुलाई 2023 की दैनिक भास्कर की रिपोर्ट में सासाराम मंडल कारा में आईएमए रोहतास के शिविर में चिकित्सकों के बीच डॉ. अंबेडकर रंजन का नाम है। मंडल कारा की रिपोर्टों का आपसी संबंध और संख्या का मिलान बाकी है।"
+        },
+        "carePhilosophy": {
+          "en": "The proposed patient-centred approach values questions, understandable explanations and privacy.",
+          "hi": "प्रस्तावित रोगी-केंद्रित दृष्टिकोण में प्रश्न पूछने, सहज भाषा में जानकारी पाने और गोपनीयता को महत्व दिया गया है।"
+        }
+      }
+    },
+    "doctor": {
+      "suggestedSlug": "/doctors/dr-ambedkar-ranjan",
+      "seoTitle": {
+        "en": "Dr. Ambedkar Ranjan, Sasaram | RM Hospital",
+        "hi": "डॉ. अंबेडकर रंजन, सासाराम | आरएम हॉस्पिटल"
+      },
+      "metaDescription": {
+        "en": "Meet Dr. Ambedkar Ranjan, principal doctor and owner of RAJNISH MEMORIAL HOSPITAL, Sasaram. Read his introduction and media references.",
+        "hi": "सासाराम के रजनीश मेमोरियल हॉस्पिटल के प्रमुख चिकित्सक एवं स्वामी डॉ. अंबेडकर रंजन का परिचय और मीडिया संदर्भ पढ़ें।"
+      },
+      "heading": {
+        "en": "Dr. Ambedkar Ranjan",
+        "hi": "डॉ. अंबेडकर रंजन"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER",
+        "SRC-NEWS-2022",
+        "SRC-NEWS-2023",
+        "SRC-NEWS-PRISON-100",
+        "SRC-RADIO-2025"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-012",
+        "RM-PR-013",
+        "RM-PR-014",
+        "RM-PR-015",
+        "RM-PR-016",
+        "RM-PR-018",
+        "RM-PR-019",
+        "RM-PR-020",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-034",
+        "RM-PR-043"
+      ],
+      "blocks": {
+        "shortBiography": {
+          "en": "Dr. Ambedkar Ranjan is the principal doctor and owner of RAJNISH MEMORIAL HOSPITAL in Sasaram, Bihar.",
+          "hi": "डॉ. अंबेडकर रंजन सासाराम, बिहार स्थित रजनीश मेमोरियल हॉस्पिटल के प्रमुख चिकित्सक एवं स्वामी हैं।"
+        },
+        "detailedBiography": {
+          "en": "Dr. Ambedkar Ranjan is the principal doctor and owner of RAJNISH MEMORIAL HOSPITAL in Sasaram. Historical newspaper material describes his medical practice and a memorial health-camp announcement. A Dainik Bhaskar report dated 7 July 2023 names him among clinicians participating in an IMA Rohtas camp at Sasaram divisional jail. A supplied Akashvani Sasaram image announces a scheduled conversation about migraine awareness. His qualifications, registration, previous institutional experience and current clinical scope require documentary verification and doctor approval before publication.",
+          "hi": "डॉ. अंबेडकर रंजन सासाराम स्थित रजनीश मेमोरियल हॉस्पिटल के प्रमुख चिकित्सक एवं स्वामी हैं। ऐतिहासिक समाचारपत्र सामग्री में उनके चिकित्सा कार्य और स्मृति स्वास्थ्य शिविर की घोषणा का वर्णन है। 7 जुलाई 2023 की दैनिक भास्कर की रिपोर्ट में सासाराम मंडल कारा में आईएमए रोहतास के शिविर में भाग लेने वाले चिकित्सकों में उनका नाम है। प्राप्त आकाशवाणी सासाराम के चित्र में माइग्रेन जागरूकता पर निर्धारित बातचीत की घोषणा है। प्रकाशन से पहले उनकी योग्यताओं, पंजीकरण, पूर्व संस्थागत अनुभव और वर्तमान चिकित्सा कार्यक्षेत्र का दस्तावेज़ी सत्यापन तथा चिकित्सक की स्वीकृति आवश्यक है।"
+        },
+        "reportedQualifications": {
+          "en": "Internal review note: the inspected 2022 article reports MBBS/MD; its pictured signboard shows MD (Medicine). Degree and council verification remain pending.",
+          "hi": "आंतरिक समीक्षा टिप्पणी: देखे गए 2022 के लेख में एमबीबीएस/एमडी और उसमें दिख रहे साइनबोर्ड पर एमडी (मेडिसिन) का उल्लेख है। डिग्री और परिषद से सत्यापन बाकी है।"
+        },
+        "reportedExperience": {
+          "en": "Internal review note: the inspected 2022 clipping reports previous BHU/Trauma Centre work as Senior Resident. Exact role, employment dates and institutional confirmation remain pending.",
+          "hi": "आंतरिक समीक्षा टिप्पणी: देखी गई 2022 की कतरन में बीएचयू/ट्रॉमा सेंटर में सीनियर रेज़िडेंट के पूर्व कार्य का उल्लेख है। सटीक पद, कार्यकाल और संस्थागत पुष्टि बाकी है।"
+        },
+        "clinicalInterests": {
+          "en": "Internal review note: care of older adults and general medical conditions are reported interests. No current specialty or service has been independently confirmed.",
+          "hi": "आंतरिक समीक्षा टिप्पणी: बुजुर्गों की देखभाल और सामान्य चिकित्सा समस्याओं में रुचि का उल्लेख मिलता है। वर्तमान विशेषज्ञता या सेवा की स्वतंत्र पुष्टि नहीं हुई है।"
+        },
+        "mediaAppearances": {
+          "en": "Historical references include Bihar Darshan News coverage and an Akashvani Sasaram programme announcement. See the media inventory for dates and evidence limits.",
+          "hi": "ऐतिहासिक संदर्भों में बिहार दर्शन न्यूज़ की कवरेज और आकाशवाणी सासाराम के कार्यक्रम की घोषणा शामिल है। तारीखों और प्रमाण की सीमाओं के लिए मीडिया सूची देखें।"
+        },
+        "consultation": {
+          "en": "Confirm current consultation hours, fee, availability and follow-up terms before booking.",
+          "hi": "बुकिंग से पहले परामर्श का वर्तमान समय, शुल्क, उपलब्धता और दोबारा परामर्श की शर्तें पुष्ट करें।"
+        }
+      }
+    },
+    "media": {
+      "suggestedSlug": "/media-community",
+      "seoTitle": {
+        "en": "Media and Community | RM Hospital, Sasaram",
+        "hi": "मीडिया और समुदाय | आरएम हॉस्पिटल, सासाराम"
+      },
+      "metaDescription": {
+        "en": "Explore historical news and health awareness references connected with RAJNISH MEMORIAL HOSPITAL and Dr. Ambedkar Ranjan.",
+        "hi": "रजनीश मेमोरियल हॉस्पिटल और डॉ. अंबेडकर रंजन से जुड़े ऐतिहासिक समाचार और स्वास्थ्य जागरूकता संदर्भ पढ़ें।"
+      },
+      "heading": {
+        "en": "Media and Community",
+        "hi": "मीडिया और समुदाय"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER",
+        "SRC-NEWS-2022",
+        "SRC-NEWS-2023",
+        "SRC-NEWS-PRISON-100",
+        "SRC-RADIO-2025"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-026",
+        "RM-PR-027",
+        "RM-PR-028",
+        "RM-PR-029",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-035",
+        "RM-PR-043"
+      ],
+      "blocks": {
+        "introduction": {
+          "en": "This collection brings related newspaper, video and radio references together as historical stories, with source attribution and clear dates.",
+          "hi": "इस संग्रह में समाचारपत्र, वीडियो और रेडियो के संबंधित संदर्भों को स्रोत और स्पष्ट तारीखों के साथ ऐतिहासिक घटनाओं के रूप में रखा गया है।"
+        },
+        "camp": {
+          "en": "Read the 26 March 2023 memorial health camp announcement and separate historical coverage of the Sasaram prison camp. Each report retains its own dates and source limitations.",
+          "hi": "26 मार्च 2023 के स्मृति स्वास्थ्य शिविर की घोषणा और सासाराम मंडल कारा के शिविर की अलग ऐतिहासिक कवरेज पढ़ें। हर रिपोर्ट की तारीख और स्रोत की सीमाएँ अलग दर्ज हैं।"
+        },
+        "radio": {
+          "en": "Read about the announcement of a scheduled migraine awareness programme on Akashvani Sasaram.",
+          "hi": "आकाशवाणी सासाराम पर निर्धारित माइग्रेन जागरूकता कार्यक्रम की घोषणा के बारे में पढ़ें।"
+        },
+        "storySummaries": {
+          "mediaInventoryRef": "media-inventory.json#/stories"
+        }
+      }
+    },
+    "contact": {
+      "suggestedSlug": "/contact",
+      "seoTitle": {
+        "en": "Contact and Visit | RM Hospital, Sasaram",
+        "hi": "संपर्क और मुलाकात | आरएम हॉस्पिटल, सासाराम"
+      },
+      "metaDescription": {
+        "en": "Plan a visit to RAJNISH MEMORIAL HOSPITAL in Sasaram. Confirm the current address, consultation times and verified contact details before travelling.",
+        "hi": "सासाराम के रजनीश मेमोरियल हॉस्पिटल में मुलाकात की योजना बनाएँ। आने से पहले वर्तमान पता, परामर्श समय और सत्यापित संपर्क विवरण पुष्ट करें।"
+      },
+      "heading": {
+        "en": "Contact and Visit",
+        "hi": "संपर्क और मुलाकात"
+      },
+      "status": "PENDING_VERIFICATION",
+      "sources": [
+        "SRC-OWNER"
+      ],
+      "lastVerificationDate": null,
+      "requiresOwnerApproval": true,
+      "productionApproved": false,
+      "releaseChecks": [
+        "RM-PR-002",
+        "RM-PR-003",
+        "RM-PR-004",
+        "RM-PR-005",
+        "RM-PR-006",
+        "RM-PR-007",
+        "RM-PR-009",
+        "RM-PR-020",
+        "RM-PR-021",
+        "RM-PR-030",
+        "RM-PR-031",
+        "RM-PR-039"
+      ],
+      "blocks": {
+        "location": {
+          "en": "The hospital is in Sasaram, Rohtas, Bihar. The exact current address and entrance directions are awaiting confirmation.",
+          "hi": "अस्पताल सासाराम, रोहतास, बिहार में है। वर्तमान पूरा पता और प्रवेश द्वार तक पहुँचने के निर्देशों की पुष्टि बाकी है।"
+        },
+        "contact": {
+          "en": "Verified hospital contact details will be listed after confirmation.",
+          "hi": "पुष्टि के बाद अस्पताल के सत्यापित संपर्क विवरण यहाँ दिए जाएँगे।"
+        },
+        "opd": {
+          "en": "Please confirm OPD days and consultation timings before your visit.",
+          "hi": "कृपया आने से पहले ओपीडी के दिन और परामर्श का समय पुष्ट करें।"
+        },
+        "appointmentSupport": {
+          "en": "Check current availability and review the applicable fee and booking terms before confirming an appointment.",
+          "hi": "अपॉइंटमेंट की पुष्टि करने से पहले वर्तमान उपलब्धता, लागू शुल्क और बुकिंग की शर्तें जाँचें।"
+        },
+        "directions": {
+          "en": "Exact map directions will be added after the hospital entrance is verified.",
+          "hi": "अस्पताल के प्रवेश द्वार की पुष्टि के बाद मानचित्र पर सटीक रास्ता दिया जाएगा।"
+        },
+        "whatsapp": {
+          "en": "WhatsApp contact is not configured.",
+          "hi": "व्हाट्सऐप संपर्क अभी उपलब्ध नहीं है।"
+        }
+      }
+    }
+  },
+  "seoFoundation": {
+    "status": "PENDING_VERIFICATION",
+    "productionApproved": false,
+    "requiresOwnerApproval": true,
+    "lastVerificationDate": null,
+    "sources": [
+      "SRC-GOOGLE-LOCAL",
+      "SRC-GOOGLE-LANGUAGE",
+      "SRC-OWNER"
+    ],
+    "releaseChecks": [
+      "RM-PR-008",
+      "RM-PR-009",
+      "RM-PR-018",
+      "RM-PR-030",
+      "RM-PR-031",
+      "RM-PR-035"
+    ],
+    "researchBasis": "Qualitative intent hypotheses based on owner topics and observed exact-name listings; no keyword-volume, ranking, competitive-demand or medical-outcome claims.",
+    "topics": [
+      {
+        "intent": "Navigational",
+        "query": {
+          "en": "Rajnish Memorial Hospital, Sasaram",
+          "hi": "रजनीश मेमोरियल हॉस्पिटल सासाराम"
+        },
+        "pageRef": "home",
+        "gate": "Identity, location and bilingual approval"
+      },
+      {
+        "intent": "Doctor identity",
+        "query": {
+          "en": "Dr. Ambedkar Ranjan, Sasaram",
+          "hi": "डॉ. अंबेडकर रंजन सासाराम"
+        },
+        "pageRef": "doctor",
+        "gate": "Doctor identity, credentials and record linkage"
+      },
+      {
+        "intent": "Local visit planning",
+        "query": {
+          "en": "Hospital in Sasaram",
+          "hi": "सासाराम में अस्पताल"
+        },
+        "pageRef": "contact",
+        "gate": "Exact address, contact, hours and map"
+      },
+      {
+        "intent": "Service enquiry",
+        "query": {
+          "en": "General medicine consultation in Sasaram",
+          "hi": "सासाराम में सामान्य चिकित्सा परामर्श"
+        },
+        "suggestedSlug": "/services/general-medicine",
+        "gate": "WITHHOLD until RM-PR-013 and RM-PR-018 cleared"
+      },
+      {
+        "intent": "Older adult care enquiry",
+        "query": {
+          "en": "Elderly healthcare in Sasaram",
+          "hi": "सासाराम में बुजुर्गों की स्वास्थ्य देखभाल"
+        },
+        "suggestedSlug": "/health-library/older-adult-visit-planning",
+        "gate": "WITHHOLD service claims; confirm scope and clinical review; do not imply a geriatric specialist credential"
+      },
+      {
+        "intent": "Community history",
+        "query": {
+          "en": "Community health camps in Rohtas",
+          "hi": "रोहतास में सामुदायिक स्वास्थ्य शिविर"
+        },
+        "storyRef": "free-health-checkup-camp-2023",
+        "gate": "Historical evidence and permissions; not a current event offer"
+      },
+      {
+        "intent": "Health awareness history",
+        "query": {
+          "en": "Migraine health awareness",
+          "hi": "माइग्रेन स्वास्थ्य जागरूकता"
+        },
+        "storyRef": "migraine-awareness-akashvani-2025",
+        "gate": "Announcement evidence; no invented advice, transcript or aired claim"
+      },
+      {
+        "intent": "Visit preparation",
+        "query": {
+          "en": "General medical consultation",
+          "hi": "सामान्य चिकित्सा परामर्श"
+        },
+        "suggestedSlug": "/patient-information",
+        "gate": "Approved booking/visit policy and clinical review"
+      },
+      {
+        "intent": "Community health history",
+        "query": {
+          "en": "Sasaram prison health camp coverage",
+          "hi": "सासाराम मंडल कारा स्वास्थ्य शिविर की कवरेज"
+        },
+        "storyRef": "sasaram-prison-health-camp-coverage-2023",
+        "gate": "RM-PR-043 event/headcount reconciliation; no prisoner-identifiable images without specific permission; never an ongoing service offer"
+      }
+    ],
+    "localRequirements": [
+      "Owner-approved English/Hindi name",
+      "Consistent verified address and PIN",
+      "Verified primary and appointment phones",
+      "Controlled official domain",
+      "Entrance map and coordinates",
+      "Current hours and holiday exceptions",
+      "Verified service scope",
+      "Owner-controlled official business/social listings"
+    ],
+    "structuredDataRequirements": {
+      "Hospital": [
+        "Stable canonical @id and url",
+        "Approved name, description and logo",
+        "Verified PostalAddress, telephone and geo",
+        "Confirmed openingHoursSpecification",
+        "Official sameAs only after ownership checks"
+      ],
+      "Physician": [
+        "Verified doctor identity and canonical profile",
+        "Verified qualification/registration-supported specialty only",
+        "Link to correct hospital and operational doctor; never expose membership/user IDs",
+        "Authorized portrait"
+      ],
+      "ArticleOrNewsArticle": [
+        "Original editorial headline and summary",
+        "Actual publisher and attribution",
+        "True editorial datePublished/dateModified distinct from event/source dates",
+        "Licensed image and reviewed bilingual content",
+        "No invented author or medical reviewer"
+      ],
+      "VideoObject": [
+        "Exact video title, real uploadDate and duration",
+        "Authorized thumbnail and confirmed embedding availability; withhold otherwise"
+      ],
+      "FAQPage": [
+        "Only approved visible Q&A where eligible; no promise of a rich result"
+      ]
+    },
+    "faqTopics": [
+      {
+        "en": "Where is the hospital and which entrance should I use?",
+        "hi": "अस्पताल कहाँ है और किस प्रवेश द्वार से आना है?"
+      },
+      {
+        "en": "How do I confirm an appointment and current fee?",
+        "hi": "अपॉइंटमेंट और वर्तमान शुल्क की पुष्टि कैसे करूँ?"
+      },
+      {
+        "en": "What are the OPD hours and holiday arrangements?",
+        "hi": "ओपीडी का समय और छुट्टियों की व्यवस्था क्या है?"
+      },
+      {
+        "en": "What should I bring to a consultation?",
+        "hi": "परामर्श के लिए क्या साथ लाऊँ?"
+      },
+      {
+        "en": "Which services and follow-up terms are currently available?",
+        "hi": "वर्तमान में कौन-सी सेवाएँ और दोबारा परामर्श की शर्तें उपलब्ध हैं?"
+      },
+      {
+        "en": "Is the 2023 health camp a current offer?",
+        "hi": "क्या 2023 का स्वास्थ्य शिविर वर्तमान प्रस्ताव है?"
+      },
+      {
+        "en": "Is a recording of the radio programme available?",
+        "hi": "क्या रेडियो कार्यक्रम की रिकॉर्डिंग उपलब्ध है?"
+      }
+    ],
+    "implementationBoundary": "Reuse existing /en and /hi routing, metadata, sitemap/robots and CMS in the dedicated implementation/SEO phase. /media-community is proposed, not an existing route. No indexing or structured data changes in this phase. Do not create a second blog alongside health-library."
+  }
+}

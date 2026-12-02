@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { Brand, Button, Field, Notice, Badge, Icon, L, useLanguage, LanguageLink } from '@hms/ui';
+import { Button, Field, Notice, Badge, Icon, L, useLanguage } from '@hms/ui';
+import { PatientHeader } from '../../components/patient-header';
 import { api, message, rupees, when, human, type BookingRecord } from './client';
 import { v3, type CancellationQuote, type CancellationPolicy } from './v3-client';
 import { Captcha } from './captcha';
+import { refundTimingText } from '../../lib/refund-presentation';
 export function PolicyExplanation({ policy }: { policy: CancellationPolicy }) {
   const lang = useLanguage();
   return (
@@ -49,15 +51,9 @@ const demoQuote: CancellationQuote = {
   feePaise: 5000,
   freeHours: 24,
 };
-function RefundEta({ info: _info }: { info?: CancellationQuote['refundInfo'] }) {
+export function RefundEta({ info, status }: { info?: CancellationQuote['refundInfo']; status?: string }) {
   const lang = useLanguage();
-  return (
-    <>
-      {lang === 'hi'
-        ? 'अस्पताल की समीक्षा और मंज़ूरी के बाद रेज़रपे प्रक्रिया का अनुमान 3–5 कार्यदिवस है। इसके बाद बैंक में जमा होने में अतिरिक्त 5–7 कार्यदिवस लग सकते हैं। बैंक और भुगतान तरीके पर निर्भर; गारंटी नहीं।'
-        : 'Hospital review and approval comes first. Razorpay normal processing is estimated at 3–5 working days after initiation, followed by a further 5–7 working days for bank credit. Bank and payment method dependent; not guaranteed.'}
-    </>
-  );
+  return <>{refundTimingText(info,status,lang)}</>;
 }
 function MoneyBreakdown({ q }: { q: CancellationQuote }) {
   return (
@@ -193,8 +189,7 @@ export function CancelBookingButton({
           </p>
           {(result.refundPaise || 0) > 0 && (
             <p className="text-sm">
-              <RefundEta info={result.refundInfo} />{' '}
-              <L en="A requested refund is not yet processed." hi="अनुरोधित धनवापसी अभी पूरी नहीं हुई है।" />
+              <RefundEta info={result.refundInfo} status={result.refundStatus} />
             </p>
           )}
           {!demo && (
@@ -324,14 +319,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
   }
   return (
     <div className="booking-page">
-      <header className="booking-header">
-        <div className="booking-header-inner">
-          <Brand name={'RM Hospital'} href={websiteUrl} sub="Patient services" />
-          <LanguageLink href={websiteUrl}>
-            <L en="Website" />
-          </LanguageLink>
-        </div>
-      </header>
+      <PatientHeader websiteUrl={websiteUrl} />
       <main id="main" className="booking-container stack manage-booking">
         <div className="booking-intro">
           <span className="eyebrow">

@@ -1,28 +1,12 @@
 import 'server-only';
 import { cache } from 'react';
-import { brand } from '@hms/ui';
+import { brand, hospitalDisplayText } from '@hms/ui';
 import { type PolicyDocument } from '@hms/types';
-import { showcaseCatalog, showcaseContent, showcaseSettings } from './showcase';
+import { resolveContentMode, publishablePhone } from './content-mode';
+import { publishedCatalog } from './published-catalog';
 import type { HealthEditorial } from './health-articles';
-const localBackendConfigured = (() => {
-  try {
-    return (
-      ['localhost', '127.0.0.1', '[::1]'].includes(
-        new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '').hostname,
-      ) &&
-      !!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
-      !!process.env.HMS_ORGANIZATION_SLUG &&
-      !!process.env.HMS_BRANCH_CODE
-    );
-  } catch {
-    return false;
-  }
-})();
-export const demoPublic =
-  process.env.HMS_PUBLIC_SHOWCASE === 'true' ||
-  (process.env.NODE_ENV !== 'production' &&
-    (process.env.HMS_DEMO_MODE === 'true' ||
-      (!localBackendConfigured && process.env.HMS_PUBLIC_SHOWCASE !== 'false')));
+export const contentMode = resolveContentMode(process.env);
+export const demoPublic = contentMode === 'development';
 export const publicLive = !demoPublic;
 export const hospitalName = brand.officialName;
 export const hospitalDescription =
@@ -34,6 +18,8 @@ export const hospitalAddress = '',
   hospitalHours = '';
 export const indexLive = false;
 export type PublicEntry = {
+  mediaAssetId?: string;
+  website?: { featured?: boolean; displayOrder?: number; visible?: boolean; seoTitleHi?: string; seoDescriptionHi?: string; ogTitle?: string; ogTitleHi?: string; ogDescription?: string; ogDescriptionHi?: string };
   editorial?: HealthEditorial;
   mediaSlot?: string;
   mediaPath?: string;
@@ -56,6 +42,12 @@ export type PublicEntry = {
   updatedAt: string;
 };
 export type PublicDoctor = {
+  nameHi?: string;
+  role?: string;
+  roleHi?: string;
+  bioHi?: string;
+  principal?: boolean;
+  bookingAvailable?: boolean;
   portraitSrc?: string;
   preview?: boolean;
   id: string;
@@ -80,6 +72,13 @@ export type Catalog = {
   doctors: PublicDoctor[];
 };
 export type HospitalPublicSettings = {
+  appointmentPhone?: string;
+  facebookUrl?: string;
+  youtubeUrl?: string;
+  instagramUrl?: string;
+  shortName?: string;
+  hindiName?: string;
+  principalDoctorId?: string;
   mapQuery?: string;
   preview?: boolean;
   name?: string;
@@ -128,17 +127,54 @@ export async function publicRPC<T>(name: string, params: Record<string, string>)
 }
 const org = () => ({ p_slug: process.env.HMS_ORGANIZATION_SLUG || '' });
 const scope = () => ({ ...org(), p_branch: process.env.HMS_BRANCH_CODE || '' });
-export const publicCatalog = cache(async (): Promise<Catalog | null> =>
-  demoPublic ? showcaseCatalog : publicRPC<Catalog>('hms_catalog', scope()),
+export const publicCatalog = cache(async (): Promise<Catalog | null> => {
+  if (demoPublic) return (await import('./showcase')).showcaseCatalog;
+  if (!(await publicSettings()).launchReady) return null;
+  const catalog = await publicRPC<Catalog>('hms_catalog', scope());
+  // The RPC already requires active, published, verified branch doctors. Never
+  // synthesize a fallback catalog or operational ID when it is unavailable.
+  const published = publishedCatalog(catalog);
+  if (!published) return null;
+  const translations = await publicContent();
+  return {
+    ...published,
+    doctors: published.doctors.map((doctor) => {
+      const translation = translations.find(
+        (entry) => entry.kind === 'page' && entry.slug === `doctor-${doctor.slug}`,
+      );
+      return {
+        ...doctor,
+        bio: translation?.body || doctor.bio,
+        nameHi: translation?.titleHi || undefined,
+        bioHi: translation?.bodyHi || undefined,
+      };
+    }),
+  };
+});
+const publishedContent = cache(async () => {
+  if (!(await publicSettings()).launchReady) return [];
+  return (await publicRPC<PublicEntry[]>('hms_public_content', org())) || [];
+});
+export const publicContent = cache(async () => {
+  if (demoPublic) return (await import('./showcase')).showcaseContent;
+  return (await publishedContent()).filter((e) => e.category !== 'media-community');
+});
+export const publicMediaEntries = cache(async () =>
+  demoPublic ? [] : (await publishedContent()).filter((e) => e.category === 'media-community'),
 );
-export const publicContent = cache(async () =>
-  demoPublic ? showcaseContent : (await publicRPC<PublicEntry[]>('hms_public_content', org())) || [],
-);
-export const publicSettings = cache(async () =>
-  demoPublic
-    ? showcaseSettings
-    : (await publicRPC<HospitalPublicSettings>('hms_public_settings', scope())) || {},
-);
+export const publicSettings = cache(async (): Promise<HospitalPublicSettings> => {
+  if (demoPublic) return (await import('./showcase')).showcaseSettings;
+  const settings = await publicRPC<HospitalPublicSettings>('hms_public_settings', scope());
+  if (!settings?.launchReady) return {};
+  return {
+    ...settings,
+    name: hospitalDisplayText(settings.name || brand.officialName),
+    phone: publishablePhone(settings.phone) ? settings.phone : undefined,
+    appointmentPhone: publishablePhone(settings.appointmentPhone) ? settings.appointmentPhone : undefined,
+    whatsapp: publishablePhone(settings.whatsapp) ? settings.whatsapp : undefined,
+    email: settings.email && !/\.example(?:$|[/\s])/i.test(settings.email) ? settings.email : undefined,
+  };
+});
 export const publicPolicies = cache(
   async () => (await publicRPC<PolicyDocument[]>('hms_public_policies', org())) || [],
 );
@@ -146,12 +182,14 @@ export async function canIndex() {
   return !demoPublic && process.env.HMS_ALLOW_INDEXING === 'true' && !!(await publicSettings()).launchReady;
 }
 export const contentPath = (c: PublicEntry) =>
-  c.kind === 'page'
-    ? `/${c.slug}`
-    : c.kind === 'service'
-      ? `/services/${c.slug}`
-      : c.kind === 'article'
-        ? `/health-library/${c.slug}`
-        : c.kind === 'faq'
-          ? `/faq/${c.slug}`
-          : `/announcements/${c.slug}`;
+  c.category === 'media-community'
+    ? `/media-community/${c.slug}`
+    : c.kind === 'page'
+      ? `/${c.slug}`
+      : c.kind === 'service'
+        ? `/services/${c.slug}`
+        : c.kind === 'article'
+          ? `/health-library/${c.slug}`
+          : c.kind === 'faq'
+            ? `/faq/${c.slug}`
+            : `/announcements/${c.slug}`;

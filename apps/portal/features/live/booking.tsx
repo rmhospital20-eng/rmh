@@ -1,5 +1,6 @@
 'use client';
 import { BookingSummary } from '../../components/booking-summary';
+import { PatientHeader } from '../../components/patient-header';
 import { AppointmentCalendar } from './appointment-calendar';
 import { useLanguage, hospitalConversion } from '@hms/ui';
 import type { PolicyDocument } from '@hms/types';
@@ -474,26 +475,7 @@ export function LiveBooking({
   }
   return (
     <div className="booking-page">
-      <header className="booking-header">
-        <div className="booking-header-inner">
-          <Brand
-            name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'}
-            href={websiteUrl}
-            sub="Appointments"
-          />
-          <div className="live-actions">
-            <a className="back-link" href="/manage-booking">
-              <L en="Manage booking" />
-            </a>
-            <a className="back-link" href="/my-bookings">
-              <L en="My bookings" />
-            </a>
-            <a className="back-link" href={websiteUrl}>
-              <L en="Website" />
-            </a>
-          </div>
-        </div>
-      </header>
+      <PatientHeader websiteUrl={websiteUrl} booking myBookings />
       <main id="main" className="booking-container booking-container-live">
         <div className="booking-intro">
           <span className="eyebrow">
@@ -1027,7 +1009,7 @@ export function LiveBooking({
                     )}
                   </div>
                   <Notice>
-                    <L en="Online payment reserves the selected slot for up to ten minutes. If payment is delayed, check your booking before paying again." />
+                    <L en="Online payment temporarily reserves the selected slot. Your booking shows its expiry time. If payment is delayed, check the booking before paying again." hi="ऑनलाइन भुगतान के लिए चुना हुआ समय अस्थायी रूप से आरक्षित होता है। बुकिंग में उसकी समाप्ति का समय दिखता है। भुगतान में देर हो तो दोबारा भुगतान करने से पहले बुकिंग की स्थिति देखें।" />
                   </Notice>
                   <div className="live-actions">
                     <Button

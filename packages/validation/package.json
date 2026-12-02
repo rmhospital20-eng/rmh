@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./website": "./website.ts"
+  },
+  "dependencies": {
+    "@hms/types": "workspace:*"
   }
 }

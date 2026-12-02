@@ -1583,13 +1583,28 @@ body {
   color: #00696e;
   text-decoration: underline;
 }
+.legal-toc a {
+  display: block;
+  padding: 7px 10px;
+  border-left: 3px solid transparent;
+  border-radius: 0 6px 6px 0;
+}
+.legal-toc a[aria-current='location'] {
+  color: #00696e;
+  background: #eaf5f4;
+  border-left-color: #007a7d;
+  font-weight: 700;
+}
+.legal-toc li {
+  padding-block: 2px;
+}
 .legal-document {
   max-width: 760px;
   min-width: 0;
 }
 .legal-document section {
   margin-bottom: 34px;
-  scroll-margin-top: 110px;
+  scroll-margin-top: 0;
 }
 .legal-document h2 {
   font-size: 1.35rem;

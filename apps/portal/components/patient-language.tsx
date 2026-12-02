@@ -3,7 +3,8 @@ import { usePathname } from 'next/navigation';
 import { LanguageSwitch, L } from '@hms/ui';
 export function PatientLanguageBar() {
   const path = usePathname();
-  if (path === '/display') return null;
+  // Booking pages include the switch in their shared patient header.
+  if (path === '/display' || path === '/book' || path === '/manage-booking') return null;
   return (
     <div className="portal-language-bar">
       <small>

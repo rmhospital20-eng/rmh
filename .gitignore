@@ -20,3 +20,6 @@ tests/db/.state/
 
 # Reproducible audit run output; retain authored audit reports
 /docs/audits/*/evidence/
+
+# Local review screenshots, logs, and reports
+review/

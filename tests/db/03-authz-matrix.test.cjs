@@ -118,9 +118,9 @@ test("patient isolation: B never receives A's bookings, invoices or records", as
   assert.ok(L.isDenied(inv), "B read A's invoice");
 });
 
-test('guessing identifiers: sequential references and MRNs yield nothing to a non-owner', async () => {
-  const ref = sc.refA; // e.g. BK-0000007
-  const m = ref.match(/^BK-([0-9A-Z]{7})$/);
+test('guessing identifiers: new random references and historical sequential guesses yield nothing to a non-owner', async () => {
+  const ref = sc.refA;
+  const m = ref.match(/^BK-([0-9A-F]{12})$/);
   assert.ok(m, 'reference format ' + ref);
   const found = [];
   for (let n = 1; n <= 40; n++) {
@@ -134,8 +134,7 @@ test('guessing identifiers: sequential references and MRNs yield nothing to a no
     if (r.ok && r.data) found.push(guess);
   }
   assert.deepEqual(found, [], 'non-owner resolved a booking by guessing');
-  // the references ARE guessable (informational): record sequence evidence for the identifier finding
-  console.log(`# references are sequential base-36: ${sc.refA} and ${sc.refB}`);
+  console.log('# New references have no booking-count sequence; historical lookups remain ownership-controlled.');
 });
 
 test('membership revocation takes effect on the next call without re-login', async () => {

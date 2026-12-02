@@ -1,63 +1,71 @@
-import { doctors, services, articles } from '@hms/types';
+import 'server-only';
+import { services, articles } from '@hms/types';
 import { brand } from '@hms/ui';
 import { healthDrafts, editorialBody, healthSeoTitles } from './health-articles';
 import type { Catalog, HospitalPublicSettings, PublicEntry } from './live';
+import { identityDrafts } from './identity-drafts';
+const { master, content } = identityDrafts();
+const h = master.hospital;
+const principal = master.doctor;
+// Translation of the three existing homepage article summaries, isolated with the drafts.
+const homeHealthHindi: Record<string, { titleHi: string; summaryHi: string; imageAltHi: string }> = {
+  'cold-flu-symptoms-home-care': {
+    titleHi: 'सर्दी या फ्लू? लक्षण, घर पर देखभाल और सहायता कब लें',
+    summaryHi:
+      'अंतर समझें, सामान्य लक्षणों में सुरक्षित देखभाल करें और जानें कि सर्दी की बीमारी में चिकित्सा सहायता कब आवश्यक है।',
+    imageAltHi: 'घर में पानी, टिश्यू और थर्मामीटर का उदाहरणात्मक चित्र',
+  },
+  'dengue-symptoms-warning-signs-prevention': {
+    titleHi: 'डेंगू: लक्षण, चेतावनी के संकेत और मच्छरों से बचाव',
+    summaryHi:
+      'जानें कि किन लक्षणों के बारे में चिकित्सक से बात करें और बुखार कम होना हमेशा जोखिम समाप्त होने का संकेत क्यों नहीं है।',
+    imageAltHi: 'जाली वाली खिड़की के पास मच्छरदानी से सुरक्षित बिस्तर का उदाहरणात्मक चित्र',
+  },
+  'diarrhoea-ors-dehydration-care': {
+    titleHi: 'दस्त और निर्जलीकरण: तरल पदार्थ, ओआरएस और चेतावनी के संकेत',
+    summaryHi: 'शरीर में तरल पदार्थ की कमी पूरी करने, पैकेट वाले ओआरएस के सही उपयोग और निर्जलीकरण पहचानने की जानकारी।',
+    imageAltHi: 'पीने का पानी, ढका जग और ओआरएस के पैकेट का उदाहरणात्मक चित्र',
+  },
+};
 
 // EDIT THESE PLACEHOLDERS HERE. This source is used only by the local design preview.
 // Approved operational content continues to come from the database.
 export const showcaseSettings: HospitalPublicSettings = {
   name: brand.officialName,
-  address: 'Hospital Road, near Railway Station, Sasaram, Rohtas, Bihar 821115',
-  phone: '+91 00000 00000',
-  email: 'care@rmhospital.example',
-  hours: 'Monday–Saturday · 9:00 AM–7:00 PM',
-  description:
-    'Thoughtful care, clear answers and a simpler hospital visit. Find your doctor and take the next step with RM Hospital.',
+  address: h.fullAddress.value,
+  phone: h.primaryPhone.value,
+  whatsapp: h.whatsapp.value,
+  description: content.pages.home.blocks.introduction.en,
   arrivalInstructions:
-    'Please arrive 15 minutes before your appointment and bring any relevant previous records.',
-  // Sasaram city centre only; replace with the hospital's verified map coordinates.
-  mapQuery: '24.953415,84.011858',
+    'Follow the arrival instructions in your confirmation and bring relevant previous records.',
   preview: true,
   launchReady: false,
   timezone: 'Asia/Kolkata',
 };
 
-const qualifications: Record<string, string> = {
-  'ananya-sharma': 'MBBS, MD · General Medicine',
-  'arjun-mehta': 'MBBS, MS · Orthopaedics',
-  'meera-rao': 'MBBS, MD · Paediatrics',
-};
-const biographies: Record<string, string> = {
-  'ananya-sharma':
-    'A considered, patient-first approach to everyday health concerns, preventive care and ongoing wellbeing.',
-  'arjun-mehta':
-    'Helping patients understand bone and joint concerns, with a focus on movement, comfort and everyday activity.',
-  'meera-rao':
-    'A reassuring consultation experience for children and their families, from routine visits to questions about growing up.',
-};
 export const showcaseCatalog: Catalog = {
-  branchId: 'local-showcase',
+  branchId: '',
   bookingEnabled: false,
   onlineEnabled: false,
   timezone: 'Asia/Kolkata',
-  doctors: doctors.map((d) => ({
-    id: d.slug,
-    slug: d.slug,
-    name: d.name,
-    specialty: d.specialty,
-    feePaise: d.fee * 100,
-    bio: biographies[d.slug],
-    qualifications: qualifications[d.slug],
-    languages: 'English, Hindi',
-    portraitSrc: `/images/${d.slug}.webp`,
-    preview: true,
-    schedule: (d.slug === 'arjun-mehta'
-      ? [1, 3, 5]
-      : d.slug === 'meera-rao'
-        ? [2, 4, 6]
-        : [1, 2, 3, 4, 5, 6]
-    ).map((weekday) => ({ weekday, start: '09:00', end: '17:00' })),
-  })),
+  doctors: [
+    {
+      id: '',
+      slug: 'dr-ambedkar-ranjan',
+      name: principal.displayName.value,
+      nameHi: principal.hindiName.value,
+      role: principal.role.value.en,
+      roleHi: principal.role.value.hi,
+      specialty: '',
+      principal: true,
+      preview: true,
+      bookingAvailable: false,
+      feePaise: h.consultationFee.value.amount * 100,
+      bio: content.pages.doctor.blocks.shortBiography.en,
+      bioHi: content.pages.doctor.blocks.shortBiography.hi,
+      qualifications: principal.qualifications.value.join(', '),
+    },
+  ],
 };
 
 const entry = (kind: string, slug: string, title: string, summary: string, body: string): PublicEntry => ({
@@ -96,13 +104,15 @@ export const showcaseContent: PublicEntry[] = [
     })
     .map((a) => ({
       ...entry('article', a.slug, a.title, a.summary, editorialBody(a.editorial)),
+      titleHi: homeHealthHindi[a.slug]?.titleHi,
+      summaryHi: homeHealthHindi[a.slug]?.summaryHi,
       category: a.category,
-      author: 'RM Hospital editorial preview',
-      reviewer: 'Clinical review pending',
+      author: 'RM Hospital',
+      reviewer: undefined,
       seoTitle: a.seoTitle || healthSeoTitles[a.slug] || a.title,
       seoDescription: a.summary,
       updatedAt: a.editorial.updated,
-      editorial: a.editorial,
+      editorial: { ...a.editorial, imageAltHi: homeHealthHindi[a.slug]?.imageAltHi },
     })),
   ...services
     .slice(0, 4)
@@ -118,8 +128,8 @@ export const showcaseContent: PublicEntry[] = [
   ...articles.map((a) => ({
     ...entry('article', a.slug, a.title, a.intro, a.body.join('\n\n')),
     category: a.category,
-    author: 'RM Hospital editorial preview',
-    reviewer: 'Clinical review pending',
+    author: 'RM Hospital',
+    reviewer: undefined,
   })),
   entry(
     'page',
@@ -142,16 +152,10 @@ export const showcaseContent: PublicEntry[] = [
     'Help with appointments, records and billing.',
     'Patient support brings everyday visit questions into one place. Contact reception for assistance with your appointment, released documents or billing. This is local preview content.',
   ),
-];
+].filter((e) => e.kind !== 'service' && !e.slug.startsWith('facility-'));
 
 // Different decorative photographs for different placements. Portraits are identity illustrations.
 export const showcaseMedia: Record<string, { src: string; alt: string }> = {
-  ...Object.fromEntries(
-    doctors.map((d) => [
-      `doctor-${d.slug}`,
-      { src: `/images/${d.slug}.webp`, alt: `Illustrative portrait for the fictional ${d.name}` },
-    ]),
-  ),
   'article-prepare-for-your-visit': {
     src: '/images/patient-guide.webp',
     alt: 'Illustrative patient preparing for a hospital visit',

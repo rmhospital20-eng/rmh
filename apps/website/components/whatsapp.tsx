@@ -1,13 +1,22 @@
 import { publicSettings } from '../lib/live';
-export async function WhatsAppContact() {
+import { L } from '@hms/ui';
+import { headers } from 'next/headers';
+export async function WhatsAppContact({ inline = false }: { inline?: boolean } = {}) {
   const settings = await publicSettings();
+  const hi = (await headers()).get('x-hms-language') === 'hi';
   const phone = (settings.whatsapp || '').replace(/^\+/, '');
   const valid = /^[1-9]\d{7,14}$/.test(phone);
   return (
     <a
-      className="whatsapp-float"
+      className={inline ? 'whatsapp-inline' : 'whatsapp-float'}
       aria-label={
-        valid ? 'Contact hospital on WhatsApp' : 'Contact information (WhatsApp number not configured)'
+        hi
+          ? valid
+            ? 'व्हाट्सऐप पर अस्पताल से संपर्क करें'
+            : 'संपर्क जानकारी; व्हाट्सऐप नंबर उपलब्ध नहीं'
+          : valid
+            ? 'Contact hospital on WhatsApp'
+            : 'Contact information (WhatsApp number not configured)'
       }
       href={
         valid
@@ -29,6 +38,7 @@ export async function WhatsAppContact() {
           fill="currentColor"
         />
       </svg>
+      {inline && <L en="WhatsApp" hi="व्हाट्सऐप" />}
     </a>
   );
 }

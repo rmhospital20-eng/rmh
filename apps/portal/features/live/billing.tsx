@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { brand, Brand, Button, Field, Notice, Badge, L } from '@hms/ui';
+import { brand, Brand, Button, Field, Notice, Badge, L, useLanguage } from '@hms/ui';
+import { refundTimingText, type RefundTiming } from '../../lib/refund-presentation';
 import { localDay, when, rupees, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel, Tabs, downloadCsv, lastDays } from './shared';
+import { RefundTimingSettings } from './refund-timing-settings';
 
 // Phase 3: billing workspace and printable financial documents. Amounts are integer paise from the database and are only
 // formatted here. Every action is authorised again by the database function behind its route.
@@ -129,6 +131,7 @@ const fmtMethod = (m: string, label?: string | null) =>
 export type PrintData = Record<string, unknown> & { kind: string; header: Header };
 const css = `body{font-family:system-ui,sans-serif;margin:24px;color:#14323a}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px 8px;border-bottom:1px solid #d6e2e0;text-align:left;font-size:13px}td.n,th.n{text-align:right}.muted{color:#5b7378;font-size:12px}.tot td{font-weight:700}`;
 export function PrintDocument({ data, onClose }: { data: PrintData; onClose?: () => void }) {
+  const language = useLanguage();
   const h = data.header;
   const d = data as unknown as Record<string, never>;
   const title =
@@ -304,10 +307,12 @@ export function PrintDocument({ data, onClose }: { data: PrintData; onClose?: ()
               </tbody>
             </table>
             <p className="muted">
-              <L
-                en="Hospital review precedes initiation. Razorpay normal processing: 3–5 working days, then a further 5–7 working days for bank credit. Estimates depend on the bank and payment method; no guaranteed credit date."
-                hi="शुरुआत से पहले अस्पताल की समीक्षा होती है। रेज़रपे प्रक्रिया: 3–5 कार्यदिवस, फिर बैंक जमा में अतिरिक्त 5–7 कार्यदिवस। अनुमान बैंक और तरीके पर निर्भर हैं; अंतिम तारीख की गारंटी नहीं।"
-              />
+              {refundTimingText(
+                data.refundInfo as RefundTiming | undefined,
+                String(data.status || ''),
+                language,
+                data.method === 'Original payment method' ? 'provider' : 'hospital',
+              )}
             </p>
           </>
         )}
@@ -2055,6 +2060,7 @@ function FinanceSettingsTab() {
           </Button>
         </form>
       </Panel>
+      <RefundTimingSettings />
       <Panel title="Service charges">
         <div className="ops-items">
           {f.services.map((s) => (

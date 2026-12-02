@@ -2773,7 +2773,7 @@ body:has(.pwa-strip) .portal-language-bar {
   height: calc(100dvh - var(--portal-header-height));
   border-color: #dce6e2;
   scrollbar-width: thin;
-  scrollbar-color: #c6d6d0 transparent;
+  scrollbar-color: rgb(58 88 105 / 28%) transparent;
 }
 .sidebar-brand {
   padding-bottom: 12px;

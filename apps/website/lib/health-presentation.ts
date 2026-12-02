@@ -2,18 +2,20 @@ import 'server-only';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { demoPublic, type PublicEntry } from './live';
-import { showcaseMedia } from './showcase';
 import type { HealthSection } from './health-articles';
 
 export type HealthCardData = {
   slug: string;
   title: string;
+  titleHi?: string;
   summary: string;
+  summaryHi?: string;
   category: string;
   season: string;
   tags: string[];
   image?: string;
   imageAlt: string;
+  imageAltHi?: string;
   minutes: number;
   updated?: string;
   pending: boolean;
@@ -21,7 +23,9 @@ export type HealthCardData = {
 export async function healthCard(entry: PublicEntry, allEntries: PublicEntry[]): Promise<HealthCardData> {
   const editorial = demoPublic ? entry.editorial : undefined;
   const media = allEntries.find((e) => e.mediaSlot === `article-${entry.slug}` && e.mediaPath && e.mediaAlt);
-  const illustration = demoPublic ? showcaseMedia[`article-${entry.slug}`] : undefined;
+  const illustration = demoPublic
+    ? (await import('./showcase')).showcaseMedia[`article-${entry.slug}`]
+    : undefined;
   let image = editorial?.image || media?.mediaPath || illustration?.src;
   const imageAlt = editorial?.imageAlt || media?.mediaAlt || illustration?.alt || '';
   if (image) {
@@ -30,7 +34,7 @@ export async function healthCard(entry: PublicEntry, allEntries: PublicEntry[]):
     if (!image.startsWith('/') || !file.startsWith(root + path.sep)) image = undefined;
     else {
       try {
-        await access(file);
+        if (!(media?.mediaAssetId && image === `/media/approved/${media.mediaAssetId}.webp`)) await access(file);
       } catch {
         image = undefined;
       }
@@ -40,12 +44,15 @@ export async function healthCard(entry: PublicEntry, allEntries: PublicEntry[]):
   return {
     slug: entry.slug,
     title: entry.title,
+    titleHi: entry.titleHi,
     summary: entry.summary || '',
+    summaryHi: entry.summaryHi,
     category: entry.category || 'Patient information',
     season: editorial?.season || 'Year-round',
     tags: editorial?.tags || [],
     image,
     imageAlt,
+    imageAltHi: editorial?.imageAltHi,
     minutes: Math.max(2, Math.ceil(words / 200)),
     updated: editorial?.updated || entry.lastReviewed || entry.publishedAt,
     pending: !!editorial || !entry.reviewer || !entry.lastReviewed,

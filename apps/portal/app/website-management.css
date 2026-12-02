@@ -1,0 +1,271 @@
+/* Scoped website administration; retains the existing portal/workforce shell. */
+.website-management {
+  color: #173e54;
+  min-width: 0;
+}
+.website-management-heading,
+.website-editor-heading,
+.website-table-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.website-management h1 {
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  margin: 6px 0 10px;
+}
+.website-management h2 {
+  font-size: 1.3rem;
+  margin: 0 0 12px;
+}
+.website-management h3 {
+  font-size: 1.05rem;
+  margin: 8px 0 14px;
+}
+.website-management p,
+.website-management small {
+  line-height: 1.7;
+}
+.website-management-layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.website-management-main {
+  min-width: 0;
+}
+.website-management-nav {
+  display: grid;
+  gap: 4px;
+  position: sticky;
+  top: 16px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #d9e4e8;
+  border-radius: 12px;
+}
+.website-management-nav button {
+  text-align: left;
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: transparent;
+  color: #416073;
+  font-size: 0.85rem;
+}
+.website-management-nav button[aria-current='page'] {
+  background: #e5f2f1;
+  color: #006f73;
+  font-weight: 700;
+}
+.website-management-nav button:hover {
+  background: #f0f6f5;
+}
+.website-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.website-stat {
+  display: grid;
+  gap: 6px;
+  border: 1px solid #d9e4e8;
+  box-shadow: none;
+  padding: 22px;
+  border-radius: 10px;
+}
+.website-stat strong {
+  font-size: 1.8rem;
+  line-height: 1.2;
+  color: #0a3054;
+}
+.website-stat span {
+  font-size: 0.8rem;
+  color: #496678;
+}
+.website-management .ops-panel {
+  border-radius: 12px;
+  border: 1px solid #d9e4e8;
+  box-shadow: none;
+  padding: 24px;
+}
+.website-management table {
+  width: 100%;
+  font-size: 0.85rem;
+}
+.website-management td,
+.website-management th {
+  padding: 13px 10px;
+  vertical-align: top;
+}
+.website-management td small {
+  display: block;
+  max-width: 30ch;
+  overflow-wrap: anywhere;
+}
+.website-management .btn {
+  white-space: normal;
+  min-width: 0;
+}
+.website-management .form-grid {
+  align-items: start;
+}
+.website-language-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 22px;
+}
+.website-language-columns > section {
+  min-width: 0;
+}
+.website-language-tabs,
+.website-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 16px;
+}
+.website-edit-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.website-editor-anchor {
+  scroll-margin-top: 105px;
+}
+.website-form-section {
+  border-top: 1px solid #d9e4e8;
+  padding-top: 22px;
+  margin-top: 10px;
+}
+.website-list-item,
+.website-review-fields {
+  min-width: 0;
+  border: 1px solid #d9e4e8;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.website-list-item legend,
+.website-review-fields legend {
+  padding-inline: 6px;
+  font-weight: 650;
+}
+.website-review-fields {
+  background: #f3f8f6;
+}
+.website-review-fields .check-field {
+  margin-top: 12px;
+  align-items: start;
+}
+.website-metadata {
+  border: 1px solid #d9e4e8;
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 20px;
+}
+.website-metadata summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.website-metadata[open] summary {
+  margin-bottom: 18px;
+}
+.website-validation {
+  background: #fff7e7;
+  border: 1px solid #f0dfb7;
+  border-radius: 9px;
+  padding: 16px;
+}
+.website-preset-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.website-asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 18px;
+}
+.website-asset-card {
+  border: 1px solid #d9e4e8;
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 18px;
+}
+.website-asset-card img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  background: #eef4f4;
+  border-radius: 7px;
+}
+.website-private-preview {
+  border: 1px solid #d2e2e5;
+  border-radius: 12px;
+  padding: clamp(22px, 3vw, 42px);
+  background: white;
+  color: #0a3054;
+  max-width: 900px;
+}
+.website-private-preview img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  height: auto;
+}
+.website-preview-label {
+  font-size: 0.75rem;
+  color: #017478;
+}
+.website-preview-summary {
+  font-size: 1.1rem;
+  color: #496678;
+}
+.website-preview-paragraph {
+  white-space: pre-wrap;
+}
+.website-mobile-section {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .website-management-layout {
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .website-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .website-management .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .website-management-layout {
+    grid-template-columns: 1fr;
+  }
+  .website-management-nav {
+    display: none;
+  }
+  .website-mobile-section {
+    display: block;
+    margin-bottom: 20px;
+  }
+  .website-management .ops-panel,
+  .website-list-item,
+  .website-review-fields {
+    padding: 18px;
+  }
+  .website-stat {
+    padding: 18px;
+  }
+  .website-language-columns {
+    grid-template-columns: 1fr;
+  }
+}

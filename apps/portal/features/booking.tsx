@@ -1,8 +1,9 @@
 'use client';
 import { BookingSummary } from '../components/booking-summary';
+import { PatientHeader } from '../components/patient-header';
 import * as React from 'react';
 import { doctors } from '@hms/types';
-import { Brand, Button, Icon, Badge, Notice, Avatar, Field, L } from '@hms/ui';
+import { Button, Icon, Badge, Notice, Avatar, Field, L } from '@hms/ui';
 import { dateKey, formatINR, isDemoName } from '@hms/validation';
 const steps = ['Doctor & time', 'Patient details', 'Review & payment', 'Confirmation'];
 const slots = [
@@ -99,15 +100,7 @@ export class Booking extends React.Component<{ websiteUrl: string; initialDoctor
     const selectedDate = s.days.find((x) => x.key === s.day);
     return (
       <div className="booking-page">
-        <header className="booking-header">
-          <div className="booking-header-inner">
-            <Brand href={this.props.websiteUrl} sub="Patient appointment" />
-            <a className="back-link" href={this.props.websiteUrl}>
-              <L en="Return to website" />
-              <Icon name="arrow" size={16} />
-            </a>
-          </div>
-        </header>
+        <PatientHeader websiteUrl={this.props.websiteUrl} booking />
         <main id="main" className="booking-container">
           <div className="booking-intro animate-in">
             <span className="eyebrow">

@@ -1,18 +1,21 @@
 // Single source of truth for RM Hospital branding. Apps import this instead of hardcoding names, colours or logo paths.
 // Contact details are intentionally NOT defaulted: they come from env/settings and are omitted until supplied.
 // NEXT_PUBLIC_* values must be referenced as literal `process.env.NEXT_PUBLIC_X` so Next.js can inline them.
-const text = (value: string | undefined, fallback = '') => (value && value.trim()) || fallback;
 // Keep deployed filenames and pathnames stable while bypassing older browser/CDN asset entries.
 export const brandingAsset = (path: string) => `${path}?v=rajnish-20261201`;
 
+/** Display typography only; source documents and legal versions keep their original text. */
+export const hospitalDisplayText = (text: string) =>
+  text.replace(/\bRAJNISH MEMORIAL HOSPITAL\b/g, 'Rajnish Memorial Hospital');
+
 export const brand = {
-  officialName: text(process.env.NEXT_PUBLIC_HOSPITAL_OFFICIAL_NAME, 'RAJNISH MEMORIAL HOSPITAL'),
-  shortName: text(process.env.NEXT_PUBLIC_HOSPITAL_SHORT_NAME, 'RM Hospital'),
+  officialName: 'Rajnish Memorial Hospital',
+  shortName: 'RM Hospital',
   portalName: 'RM Hospital Portal',
   portalShortName: 'RM HMS',
   tagline: 'A Legacy of Care',
-  // PROVISIONAL spelling (supplied asset package). Keep configurable until the official registered spelling is confirmed.
-  hindiName: text(process.env.NEXT_PUBLIC_HOSPITAL_NAME_HI, 'रजनीश मेमोरियल हॉस्पिटल'),
+  // Owner-approved display spelling; legal/registered identity verification is separate.
+  hindiName: 'रजनीश मेमोरियल हॉस्पिटल',
   colors: {
     navy: '#0A3054',
     teal: '#028E91',
