@@ -127,6 +127,10 @@ export async function publicRPC<T>(name: string, params: Record<string, string>)
 }
 const org = () => ({ p_slug: process.env.HMS_ORGANIZATION_SLUG || '' });
 const scope = () => ({ ...org(), p_branch: process.env.HMS_BRANCH_CODE || '' });
+const stagingUnblocked =
+  process.env.HMS_STAGING_DEMO === 'true' ||
+  process.env.VERCEL_ENV === 'preview' ||
+  process.env.VERCEL_GIT_COMMIT_REF === 'staging';
 export const publicCatalog = cache(async (): Promise<Catalog | null> => {
   if (demoPublic) return (await import('./showcase')).showcaseCatalog;
   if (!(await publicSettings()).launchReady) return null;
@@ -165,7 +169,16 @@ export const publicMediaEntries = cache(async () =>
 export const publicSettings = cache(async (): Promise<HospitalPublicSettings> => {
   if (demoPublic) return (await import('./showcase')).showcaseSettings;
   const settings = await publicRPC<HospitalPublicSettings>('hms_public_settings', scope());
-  if (!settings?.launchReady) return {};
+  if (!settings?.launchReady) {
+    if (!stagingUnblocked) return {};
+    return {
+      ...(settings || {}),
+      name: hospitalDisplayText(settings?.name || brand.officialName),
+      description: settings?.description || hospitalDescription,
+      timezone: settings?.timezone || 'Asia/Kolkata',
+      launchReady: true,
+    };
+  }
   return {
     ...settings,
     name: hospitalDisplayText(settings.name || brand.officialName),

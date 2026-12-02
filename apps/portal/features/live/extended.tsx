@@ -24,6 +24,7 @@ import { ConsultationDesk, RxLifecycle, RxStatusBadge } from './consultation';
 import { OpdBoard, ReceptionDesk, ReviewDesk, ScheduleAdmin } from './opd';
 import { BillingDesk, MyBills } from './billing';
 import { DocumentsDesk, PrivacyCenter, PrivacyAdmin, NotificationCenter, ReportsCenter } from './ops3';
+import { DemoExtendedModule } from './demo-extended';
 type Item = { medicine: string; dose: string; frequency: string; duration: string; instructions: string };
 type Rx = {
   id: string;
@@ -1820,26 +1821,26 @@ export function ExtendedPanel({
   role?: Role;
   permissions?: string[];
 }) {
-  // These screens read and change live hospital data, so the fictional preview does not run them.
-  if (
-    demo &&
-    [
-      'opd',
-      'reception',
-      'reviews',
-      'schedule',
-      'billing',
-      'privacy',
-      'notification-center',
-      'operational-reports',
-      'waiting-room',
-    ].includes(section)
-  )
-    return (
-      <Notice>
-        <L en={'This screen needs a live, signed-in environment. The interactive preview does not run it.'} />
-      </Notice>
-    );
+  const demoLiveBacked = [
+    'hospital-structure',
+    'records-custodian',
+    'policies',
+    'hospital-public',
+    'doctors',
+    'display-credentials',
+    'integration-status',
+    'reception',
+    'billing',
+    'privacy',
+    'notification-center',
+    'operational-reports',
+    'reviews',
+    'schedule',
+    'opd',
+  ];
+  if (demo && demoLiveBacked.includes(section)) {
+    return <DemoExtendedModule section={section} />;
+  }
   switch (section) {
     case 'hospital-structure':
       return <HospitalStructure />;
