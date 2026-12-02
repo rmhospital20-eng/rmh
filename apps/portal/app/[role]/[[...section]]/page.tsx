@@ -46,6 +46,26 @@ export default async function WorkspacePage({
       />
     );
   }
-  if (!inRoleNav && extraSection(section)) return <ExtendedWorkspace role={role} section={section} demo />;
+  const workspaceSections = new Set([
+    'dashboard',
+    'appointments',
+    'patients',
+    'consultations',
+    'prescriptions',
+    'schedule',
+    'queue',
+    'billing',
+    'payments',
+    'doctors',
+    'staff',
+    'roles',
+    'finance',
+    'reports',
+    'content',
+    'audit',
+    'settings',
+  ]);
+  if (!workspaceSections.has(section) && extraSection(section))
+    return <ExtendedWorkspace role={role} section={section} demo />;
   return <Workspace key={`${role}/${section}`} role={role} section={section} websiteUrl={websiteUrl} />;
 }
