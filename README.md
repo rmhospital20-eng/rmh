@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-Website: `http://localhost:3000`. Portal: `http://localhost:3001/login`. Demo mode requires no database and must be explicitly selected with `HMS_DEMO_MODE=true` during development; it is disabled in production. Operational local development uses a local database only; hosted development URLs are refused. The public website stays a normal site. The PWA is limited to portal sign-in (`/login`) and staff workspaces (`/doctor`, `/staff`, `/admin`); patient booking, records and recovery remain normal web pages. See `apps/portal/lib/pwa.ts` and `apps/portal/public/sw.js`. PWA installation requires localhost or HTTPS and a supported browser.
+Website: `http://localhost:3000`. Portal: `http://localhost:3001/login`. There is no demo mode: the apps always use the configured Supabase project, and without configuration they show nothing and open no workspace. Operational local development uses a local database only; hosted development URLs are refused. The public website stays a normal site. The PWA is limited to portal sign-in (`/login`) and staff workspaces (`/doctor`, `/staff`, `/admin`); patient booking, records and recovery remain normal web pages. See `apps/portal/lib/pwa.ts` and `apps/portal/public/sw.js`. PWA installation requires localhost or HTTPS and a supported browser.
 
 ## Database
 

@@ -10,13 +10,12 @@ Manual-style exploratory layer on top of the automated suites (`pnpm test:securi
 ## Hard limits (stop if any cannot be met)
 - **Environment:** `http://localhost:3000` (website) and `http://localhost:3001` (portal), or a staging URL the owner gives you in this conversation. **Never production**, never a URL you were not given.
 - **Mode awareness — state it in the report:**
-  - **Demo mode** (`HMS_DEMO_MODE=true`, the default for local/CI): synthetic data, any role reachable from `/login`, bookings/payments are simulated ("Simulated payment successful. No money was collected."), `/api/v1|v2|v3` return 503. This verifies **UI, flow logic, layout, language and accessibility only — nothing about authentication, authorization, database or real payments.**
-  - **Live/staging mode** (`HMS_DEMO_MODE=false`, synthetic data, dev/staging Supabase, Razorpay **test** mode only): needed for auth, MFA, RLS, real booking/payment/refund behaviour.
+  - **Live/staging mode** (the only mode: synthetic data, dev/staging Supabase, Razorpay **test** mode only): needed for auth, MFA, RLS, real booking/payment/refund behaviour.
 - **Accounts:** only synthetic staging accounts the owner provides. Staff accounts need TOTP; patient accounts use OTP to a number the owner supplies. Never invent or guess credentials; never write passwords, OTPs, TOTP secrets or tokens into files, reports or chat. Ask the owner.
-- **No real-world side effects:** no real money (`HMS_RAZORPAY_MODE=test`, `rzp_test_` keys, `HMS_ENABLE_REAL_PAYMENTS=false` — if the portal shows live keys/real payments enabled, **stop and report**), no SMS/emails/WhatsApp to real people, no real patient data, no deleting or editing data you did not create, no admin mutations (settings, roles, publish, refunds) unless the owner explicitly scopes them.
+- **No real-world side effects:** no real money (`rzp_test_` keys only — if the portal reports live payment configuration, **stop and report**), no SMS/emails/WhatsApp to real people, no real patient data, no deleting or editing data you did not create, no admin mutations (settings, roles, publish, refunds) unless the owner explicitly scopes them.
 - **Report-only:** do not edit code, migrations, env, flags or tests. Do not fix as you go.
 - **Privacy:** screenshots/notes must not contain real PHI, secrets or phone numbers; redact. Save evidence outside the repo (scratchpad/temp folder).
-- **Ports:** check `:3000`/`:3001` first. If the app is already running reuse it; otherwise start with `pnpm dev` (or `HMS_DEMO_MODE=true pnpm dev`) and stop what you started when done.
+- **Ports:** check `:3000`/`:3001` first. If the app is already running reuse it; otherwise start with `pnpm dev` (with the local Supabase stack up) and stop what you started when done.
 
 ## Procedure
 1. **Scope & plan.** State flow(s), environment, mode (demo/live), roles/accounts (by label only) and what "working" means. Take expected behaviour from the docs (`docs/CURRENT-HANDOVER.md`, `docs/OPD-EXPANSION-HANDOVER.md`, `docs/API.md`, `docs/LIVE-INTEGRATION.md`), not from guesswork.

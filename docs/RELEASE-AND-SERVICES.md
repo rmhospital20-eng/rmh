@@ -38,7 +38,7 @@ Branch protection (GitHub rulesets, manual): on `staging` and `main` require a p
 ### Promoting staging to production
 
 > **Pre-launch checklist (before final staging sign-off & production promotion):**
-> - Remove `HMS_PUBLIC_SHOWCASE` from `hms-website-stg` and remove `HMS_STAGING_DEMO` (set `HMS_DEMO_MODE=false`) on `hms-portal-stg` so live Supabase auth and **TOTP authenticator (`aal2` MFA)** are verified end-to-end before launch. The database (`hms_private.staff_permission`, `hms_private.staff_session_ok`, `hms_staff_context`) still enforces `aal2` in live mode.
+> - There is no demo mode: `hms-website-stg` and `hms-portal-stg` always use live Supabase auth and **TOTP authenticator (`aal2` MFA)** are verified end-to-end before launch. The database (`hms_private.staff_permission`, `hms_private.staff_session_ok`, `hms_staff_context`) still enforces `aal2` in live mode.
 > - Complete the [website identity/content verification register](#website-identity-and-content-pre-release-verification) below. Website content Phase 1 prepares review material; it does not approve publication or production promotion. Keep optional unapproved media withheld.
 
 1. Everything you want to ship is merged to `staging`, deployed, tested and signed off on the staging URLs. Run the **Post-deploy smoke** workflow against staging.
@@ -49,7 +49,7 @@ Branch protection (GitHub rulesets, manual): on `staging` and `main` require a p
    - `ci-ok` passed on that commit and the staging smoke test passes,
    - migrations in the range are confirmed applied.
 4. It prints which services will redeploy, then waits for a **required reviewer** on the `production` environment. After approval it pushes the commit to `main` (never forced).
-5. Vercel builds production only for apps whose code changed. When both show Ready, run **Post-deploy smoke** with the production URLs.
+5. Vercel builds production only for apps whose code changed. The promote workflow's `verify` job then runs the read-only smoke test automatically (set repository variables `PRODUCTION_WEBSITE_URL` and `PRODUCTION_PORTAL_URL`; without them it only warns). You can still run **Post-deploy smoke** by hand.
 
 ### Hotfix
 
@@ -81,29 +81,28 @@ Environment-variable changes never trigger a build: redeploy that project after 
 The complete list of website-to-system links (the contracts):
 
 1. Supabase public RPCs `hms_catalog`, `hms_public_content`, `hms_public_settings`, and `hms_public_policies` (read-only, anon-executable). `hms_available_slots` is the public slot RPC used by the portal booking page.
-2. `POST {portal}/api/public/inquiry` with `{name, phone, category, consent, token}`. CORS allows only `NEXT_PUBLIC_WEBSITE_URL`; needs `HMS_DEMO_MODE=false` and `HMS_CALLBACK_ENABLED=true` on the portal.
-3. Links to portal pages `/book`, `/login`, `/manage-booking`, `/patient`.
+2. `POST {portal}/api/public/inquiry` with `{name, phone, category, consent, token}`. CORS allows only `NEXT_PUBLIC_WEBSITE_URL`; needs `HMS_CALLBACK_TURNSTILE_SECRET` and the service role key on the portal; otherwise it answers 503 with a contact-reception message.
+3. Links to portal pages `/book`, `/manage-booking`, `/patient` (the staff `/login` page is intentionally not linked from the public site).
 
 These are checked by `pnpm test:contracts` on every PR and by the post-deploy smoke test.
 
-**Environment wiring is the real risk.** Within one environment both Vercel projects must use the **same** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `HMS_ORGANIZATION_SLUG`, `HMS_BRANCH_CODE`, and each must point at the other (`NEXT_PUBLIC_PORTAL_URL` on the website, `NEXT_PUBLIC_WEBSITE_URL` on the portal). **Staging projects point only at staging peers and the staging database; production only at production.** Never mix.
+**Environment wiring is the real risk.** Within one environment both Vercel projects must use the **same** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `HMS_ORGANIZATION_SLUG` (the branch is the fixed `HOSPITAL_BRANCH_CODE` in `@hms/types`), and each must point at the other (`NEXT_PUBLIC_PORTAL_URL` on the website, `NEXT_PUBLIC_WEBSITE_URL` on the portal). **Staging projects point only at staging peers and the staging database; production only at production.** Never mix.
 
 ### Environment-variable ownership
 
 | Variable group                                                                                     | Website | Portal |
 | -------------------------------------------------------------------------------------------------- | ------- | ------ |
 | `NEXT_PUBLIC_*` (Supabase URL/publishable key, site URLs, hospital details, Turnstile **site** key) | yes     | yes    |
-| `HMS_ORGANIZATION_SLUG`, `HMS_BRANCH_CODE`                                                         | yes     | yes    |
-| `HMS_PUBLIC_LIVE`, `HMS_ALLOW_INDEXING`                                                            | yes     | no     |
-| `HMS_DEMO_MODE`, `HMS_NOTICE_*`, `HMS_CALLBACK_*`                                                  | no      | yes    |
-| `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_*`, `HMS_RAZORPAY_MODE`, `HMS_ENABLE_REAL_PAYMENTS`         | **never** | yes  |
+| `HMS_ORGANIZATION_SLUG`                                                                            | yes     | yes    |
+| `HMS_NOTICE_*`, `HMS_CALLBACK_*`                                                                   | no      | yes    |
+| `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_*`         | **never** | yes  |
 | `CRON_SECRET`, `RESEND_API_KEY`, `TWILIO_*`, `WHATSAPP_*`, `HMS_NOTIFY_*`, `HMS_PRIVATE_SCANNER_*` | **never** | yes  |
 
 Staging uses its own Supabase project, Razorpay **test** keys, `HMS_NOTIFY_*=false` (no SMS/WhatsApp/email to anyone) and synthetic data. Never copy production patient data to staging.
 
 ### After every deployment
 
-Run **Post-deploy smoke** (Actions tab) with the two URLs. It checks both sites respond, the PWA is only on `/login`, the website links to this portal, the portal accepts the website origin, and (live mode) that the portal catalog doctors appear on the website, proving both use the same database and branch. Locally: `node scripts/smoke-deployed.mjs --website ... --portal ... [--demo]`.
+Run **Post-deploy smoke** (Actions tab) with the two URLs. It checks both sites respond, the PWA is only on `/login`, the website links to this portal, the portal accepts the website origin, and that the portal catalog doctors appear on the website, proving both use the same database and branch. Locally: `node scripts/smoke-deployed.mjs --website ... --portal ...`.
 
 ## 5. Why not one big service, and what it costs
 
@@ -221,7 +220,7 @@ Future integration must enforce approved values rather than trusting this docume
 
 Identity/profile implementation and the content-mode safeguard are completed **locally**. This is not owner approval, published CMS content, verified production doctor mapping or deployment verification. RM-PR-001–043 remain the approval queue; no row is closed by a screenshot or successful build.
 
-- **RM-PR-033:** centralized server policy permits drafts only with explicit `HMS_PUBLIC_SHOWCASE=true`, `NODE_ENV=development`, loopback website/portal/backend URLs and no hosted/CI indicators. All production builds, including preview builds and accidental flag settings, use published sources. No production-build preview override exists. Local review scripts bind loopback; publicly reachable staging must use the approved-content experience or existing authenticated review processes. Draft imports are server-only and lazy, pending launch data is omitted from metadata/catalog/content, fetches remain no-store and caches are request-scoped. Legacy `/images/` fixture assets and their image-optimizer requests are blocked outside isolated development; approved `/media/approved/` and unchanged branding remain supported. Browser cookies/query/header values cannot select content mode. Hosted configuration and final published-source review remain open.
+- **RM-PR-033:** showcase/draft content and its `HMS_PUBLIC_SHOWCASE` switch were removed; every build uses published sources only. No production-build preview override exists. Local review scripts bind loopback; publicly reachable staging must use the approved-content experience or existing authenticated review processes. Draft imports are server-only and lazy, pending launch data is omitted from metadata/catalog/content, fetches remain no-store and caches are request-scoped. Legacy `/images/` fixture assets and their image-optimizer requests are blocked outside isolated development; approved `/media/approved/` and unchanged branding remain supported. Browser cookies/query/header values cannot select content mode. Hosted configuration and final published-source review remain open.
 - **RM-PR-034:** administrator must resolve Dr. Ambedkar Ranjan's existing `hms.doctors.id` against actual organization, membership, branch and registration evidence using existing doctor management. No account/profile is created by the website. Once that existing record is verified and published through the current workflow, an approved CMS page `principal-doctor` may contain exactly `/doctors/<established-slug>` to feature it. This pointer selects an already eligible catalog record; it does not approve credentials, create identities, grant permissions or change operational data. Approved Hindi name/biography may use the existing CMS `doctor-<established-slug>` page's `titleHi`/`bodyHi`; English operational biography stays in the doctor record. No duplicate English biography or doctor table is introduced.
 - **Booking:** current `/book?doctor=<slug>` contract resolves the selected slug to its current catalog operational ID and uses existing dates/slots and server branch checks. The new draft has an empty operational ID, disabled CTA and no doctor-specific booking link. Future eligible records use their existing slug/ID and current operational fee. No payment, availability, cancellation, refund or consultation logic was changed.
 - **Owner evidence:** +917870596004 is owner-provided for phone/WhatsApp; latest fee/time/emergency claims and three photographed originals are recorded separately from publication approval. Production contact values still come only from published public settings. No call, WhatsApp message, notification/provider action or operational configuration write occurred.

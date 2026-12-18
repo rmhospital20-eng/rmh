@@ -11,7 +11,7 @@ Derived from the repo at clone time (2026-11-25, commit `abd58ff`). Re-check pat
 | Staff (receptionist / billing / nurse / content_manager) | email+password, then TOTP → AAL2 | `staffContext(client)` → RPC `hms_staff_context` (org, branch, roles, permissions) | `hms.memberships`, `hms.user_roles`, `hms.role_permissions` | Portal URL group `staff`. Page gate: any of those four roles. |
 | Doctor | same as staff | `staffContext` + `hms_private.is_assigned_doctor`, `has_care_assignment` | `hms.doctors`, `hms.care_assignments` | Only assigned patients/appointments. Portal group `doctor`. |
 | Super admin | same as staff | `staffContext`, role `super_admin` | same | Branch operations; "no implicit clinical rights". Portal group `admin`. Holds `users.manage`, `roles.manage`, `refunds.approve`, `settings.manage`, `cms.publish`, `audit.read`. |
-| Cron / maintenance | `Authorization: Bearer $CRON_SECRET` | inline in `app/api/internal/maintenance/route.ts` | env | Requires secret ≥32 chars, `timingSafeEqual`, and `HMS_DEMO_MODE==='false'`. Fails closed (401). |
+| Cron / maintenance | `Authorization: Bearer $CRON_SECRET` | inline in `app/api/internal/maintenance/route.ts` | env | Requires secret ≥32 chars, and `timingSafeEqual`. Fails closed (401). |
 | Razorpay webhook | `x-razorpay-signature` HMAC over raw body | `signatureValid`, `settle` (`lib/server/razorpay.ts`, `payment-crypto.ts`) | `hms_capture_payment` (service_role only) | Only route exempt from `sameOrigin`. Event id + payload digest persisted for idempotency. |
 | Document scanner callback | `HMS_PRIVATE_SCANNER_TOKEN` bearer (outbound from portal) | v2 `documents/upload`, v3 paper upload | storage `hms-private-documents` | Uses `serviceClient()` for the stored object and `hms_v3_document_add` / `hms_v4_paper_add`. |
 
@@ -26,7 +26,7 @@ Derived from the repo at clone time (2026-11-25, commit `abd58ff`). Re-check pat
 5. **Storage** — private bucket `hms-private-documents`; downloads via 60-second signed URL minted with the service role **after** `hms_v3_document_access`.
 
 ## Env switches that change the security posture
-`HMS_DEMO_MODE` (true → all roles open, live API 503); `NODE_ENV=development` also enables demo unless `HMS_DEMO_MODE=false`; `HMS_RAZORPAY_MODE`, `HMS_ENABLE_REAL_PAYMENTS`; `NEXT_PUBLIC_PORTAL_URL` (CSRF origin; wrong value blocks or over-allows POSTs); `HMS_ALLOW_INDEXING`; `HMS_PUBLIC_LIVE`.
+`RAZORPAY_KEY_ID` prefix (`rzp_live_` accepted only when `productionDeployment()` is true); `NEXT_PUBLIC_PORTAL_URL` (CSRF origin; wrong value blocks or over-allows POSTs). Feature env flags (callback, notify, reconciliation, auto-refund, indexing, real-payments) were removed: availability follows credentials and DB launch settings.
 
 ## Leads to verify (not findings — re-check against current files)
 1. v1 GET: `catalog`, `slots`, `bookings`, `auth/session` run before `staffContext`; confirm nothing else slipped above that line and that `hms_catalog`/`hms_available_slots` return only published data.
@@ -37,7 +37,7 @@ Derived from the repo at clone time (2026-11-25, commit `abd58ff`). Re-check pat
 6. Which `public.hms_*` functions are granted to `anon`/`authenticated` — grep every `GRANT EXECUTE` and compare to the intended list in `docs/API.md`.
 7. `app/auth/callback` and `auth/confirm`: open-redirect via `next` param (`/auth/callback?next=...`); confirm only same-site relative paths are accepted.
 8. `api/public/inquiry`: CORS allowlist (`OPTIONS`), Turnstile verification fails closed when secret missing, no PHI stored beyond the form, abuse limits.
-9. Demo-mode leakage: `demoEnabled` is derived from `NODE_ENV`; confirm production builds set `HMS_DEMO_MODE=false` explicitly (deployment doc) and that a missing Supabase env does not silently fall into a permissive path (`proxy.ts` returns `next()` when Supabase env is absent).
+9. Missing configuration: confirm a missing Supabase env never falls into a permissive path (`proxy.ts` returns `next()` when Supabase env is absent; the role page then redirects to `/login` because `staffContext` throws).
 10. Seed data (`supabase/seed.sql`) is synthetic and must not be applied to a real hospital database.
 
 ## Where to look for existing evidence
