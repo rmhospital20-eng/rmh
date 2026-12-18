@@ -5,7 +5,7 @@ export const phase3bHindi: Record<string, string> = {
   'Booking guide': 'बुकिंग मार्गदर्शिका',
   'Frequently asked questions': 'अक्सर पूछे जाने वाले प्रश्न',
   'Hospital facilities': 'अस्पताल की सुविधाएँ',
-  'Announcements': 'सूचनाएँ',
+  Announcements: 'सूचनाएँ',
   'Privacy policy': 'गोपनीयता नीति',
   'Terms and conditions': 'नियम और शर्तें',
   'Cancellation and refund policy': 'रद्दीकरण और धनवापसी नीति',

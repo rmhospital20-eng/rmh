@@ -26,3 +26,6 @@ supabase/.temp/
 # Generated audit evidence is retained locally, outside source control
 /docs/audits/*/evidence/
 *.log
+
+# Generated/owner-supplied website content data, kept byte-for-byte
+docs/website-content/*.json
