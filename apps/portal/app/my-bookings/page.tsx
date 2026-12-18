@@ -1,7 +1,6 @@
-import { MyBookings } from '../../features/live/booking';
-import { demoEnabled, websiteUrl } from '../../lib/config';
-import { PreviewDisabled } from '../../components/preview';
+import { MyBookings } from '../../features/live/my-bookings';
+import { websiteUrl } from '../../lib/config';
 export const dynamic = 'force-dynamic';
 export default function Page() {
-  return demoEnabled ? <PreviewDisabled websiteUrl={websiteUrl} /> : <MyBookings websiteUrl={websiteUrl} />;
+  return <MyBookings websiteUrl={websiteUrl} />;
 }

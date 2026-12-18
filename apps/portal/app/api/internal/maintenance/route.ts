@@ -10,7 +10,6 @@ export async function GET(req: NextRequest) {
     provided = req.headers.get('authorization') || '';
   const expected = 'Bearer ' + secret;
   if (
-    process.env.HMS_DEMO_MODE !== 'false' ||
     secret.length < 32 ||
     Buffer.byteLength(provided) !== Buffer.byteLength(expected) ||
     !timingSafeEqual(Buffer.from(provided), Buffer.from(expected))

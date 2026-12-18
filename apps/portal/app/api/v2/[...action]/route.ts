@@ -13,7 +13,6 @@ import {
 } from '../../../../lib/server/supabase';
 import { opdGet, opdPost, patientPost } from '../../../../lib/server/opd';
 import { p3Get, p3Post, p3PatientGet, p3PatientPost } from '../../../../lib/server/phase3';
-import { demoEnabled } from '../../../../lib/config';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,15 +22,18 @@ const id = z.string().uuid(),
   day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   role = z.enum(['doctor', 'receptionist', 'billing', 'content_manager', 'super_admin']);
 const errs: Record<string, string> = {
-  SLUG_ALREADY_EXISTS: 'That canonical URL already belongs to another content item. Open the existing item instead.',
-  CANONICAL_IDENTITY_LOCKED: 'A published URL cannot be changed here. Keep the existing content type and canonical slug.',
+  SLUG_ALREADY_EXISTS:
+    'That canonical URL already belongs to another content item. Open the existing item instead.',
+  CANONICAL_IDENTITY_LOCKED:
+    'A published URL cannot be changed here. Keep the existing content type and canonical slug.',
   REVIEW_REFERENCE_REQUIRED: 'Record the completed independent review and its reference.',
   MEDIA_REVIEW_REQUIRED: 'Complete copyright, privacy, consent and institutional review first.',
   PROVISIONAL_REVIEW_REQUIRED: 'This provisional story needs explicit verification and privacy resolution.',
   VIDEO_REVIEW_REQUIRED: 'Verify availability and embedding permission for every attached video.',
   ASSET_IN_USE: 'This asset is used by published content. Replace or unpublish those uses first.',
   NOT_FOUND: 'This item is unavailable in your organization.',
-  CONTACT_VALIDATION_REQUIRED: 'Check phone, email, postal code, public links and map details before approval.',
+  CONTACT_VALIDATION_REQUIRED:
+    'Check phone, email, postal code, public links and map details before approval.',
   FORBIDDEN: 'Access denied.',
   NOTICE_CHANGED: 'A policy has changed. Reload the booking policies.',
   LEGAL_APPROVAL_REQUIRED: 'Record a legal approval reference and effective date.',
@@ -134,7 +136,6 @@ function origin(req: NextRequest) {
 export async function GET(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
   const denial: DenialContext = { requestId: randomUUID(), surface: 'v2' };
   try {
-    if (demoEnabled) return out({ error: 'Live API disabled in preview' }, 503);
     const path = (await params).action.join('/'),
       q = req.nextUrl.searchParams,
       c = await sessionClient(denial.requestId);
@@ -172,7 +173,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
         }),
       );
     if (path === 'documents/download') {
-      const documentId=id.parse(q.get('id'));
+      const documentId = id.parse(q.get('id'));
       await rpc<string>(c, 'hms_v3_document_access', { p_id: documentId });
       return out({ url: `/api/v2/documents/file/${documentId}` });
     }
@@ -213,7 +214,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
 export async function POST(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
   const denial: DenialContext = { requestId: randomUUID(), surface: 'v2' };
   try {
-    if (demoEnabled) return out({ error: 'Live API disabled in preview' }, 503);
     origin(req);
     const path = (await params).action.join('/'),
       c = await sessionClient(denial.requestId);

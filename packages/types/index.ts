@@ -155,3 +155,6 @@ export const articles = [
   },
 ];
 export * from './policies';
+
+/** HMS runs a single hospital branch; the database RPCs still take the branch code as an argument. */
+export const HOSPITAL_BRANCH_CODE = 'MAIN';

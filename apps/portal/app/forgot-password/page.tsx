@@ -1,5 +1,4 @@
 import { Recovery } from '../../features/live/recovery';
-import { demoEnabled } from '../../lib/config';
 export default function Page() {
-  return <Recovery demo={demoEnabled} />;
+  return <Recovery />;
 }

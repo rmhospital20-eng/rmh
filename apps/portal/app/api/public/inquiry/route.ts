@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { HOSPITAL_BRANCH_CODE } from '@hms/types';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const allowed = () => {
@@ -29,8 +30,6 @@ export async function OPTIONS(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const env = (k: string) => process.env[k] || '';
-    if (env('HMS_DEMO_MODE') !== 'false' || env('HMS_CALLBACK_ENABLED') !== 'true')
-      return result({ error: 'Callback service is not available. Contact reception.' }, 503);
     if (req.headers.get('origin') !== allowed()) return result({ error: 'Invalid origin' }, 403);
     const raw = await req.text();
     if (raw.length > 10000) return result({ error: 'Invalid request' }, 400);
@@ -70,7 +69,7 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         p_slug: env('HMS_ORGANIZATION_SLUG'),
-        p_branch: env('HMS_BRANCH_CODE'),
+        p_branch: HOSPITAL_BRANCH_CODE,
         p_name: b.name.trim(),
         p_phone: b.phone,
         p_category: b.category,

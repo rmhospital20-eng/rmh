@@ -20,7 +20,6 @@ import {
   checkRefund,
   paymentConfig,
 } from '../../../../lib/server/razorpay';
-import { demoEnabled } from '../../../../lib/config';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -185,14 +184,19 @@ async function webhook(req: NextRequest) {
 export async function GET(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
   const denial: DenialContext = { requestId: randomUUID(), surface: 'v1' };
   try {
-    if (demoEnabled) return reply({ error: 'Live API disabled in demo mode' }, 503);
     const action = (await params).action.join('/'),
       client = await sessionClient(denial.requestId);
     denial.path = action;
     const q = req.nextUrl.searchParams;
     if (action === 'catalog') {
-      const catalog=await rpc<Record<string,unknown>|null>(client,'hms_catalog',scope());
-      if(catalog?.onlineEnabled){try{paymentConfig();}catch{return reply({...catalog,onlineEnabled:false});}}
+      const catalog = await rpc<Record<string, unknown> | null>(client, 'hms_catalog', scope());
+      if (catalog?.onlineEnabled) {
+        try {
+          paymentConfig();
+        } catch {
+          return reply({ ...catalog, onlineEnabled: false });
+        }
+      }
       return reply(catalog);
     }
     if (action === 'public/policies')
@@ -269,7 +273,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
 export async function POST(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
   const denial: DenialContext = { requestId: randomUUID(), surface: 'v1' };
   try {
-    if (demoEnabled) return reply({ error: 'Live API disabled in demo mode' }, 503);
     const action = (await params).action.join('/');
     if (action === 'payments/webhook') {
       try {

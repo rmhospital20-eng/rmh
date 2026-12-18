@@ -12,7 +12,6 @@ import {
 } from '../../../../lib/server/supabase';
 import { tryPolicyRefund } from '../../../../lib/server/policy-refunds';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
-import { demoEnabled } from '../../../../lib/config';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const id = z.string().uuid(),
@@ -49,7 +48,6 @@ function checkOrigin(req: NextRequest) {
 export async function GET(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
   const denial: DenialContext = { requestId: randomUUID(), surface: 'v3' };
   try {
-    if (demoEnabled) return out({ error: 'Live API disabled in preview' }, 503);
     const path = (await params).action.join('/'),
       c = await sessionClient(denial.requestId),
       q = req.nextUrl.searchParams;
@@ -71,7 +69,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
 export async function POST(req: NextRequest, { params }: { params: Promise<{ action: string[] }> }) {
   const denial: DenialContext = { requestId: randomUUID(), surface: 'v3' };
   try {
-    if (demoEnabled) return out({ error: 'Live API disabled in preview' }, 503);
     checkOrigin(req);
     const path = (await params).action.join('/'),
       c = await sessionClient(denial.requestId),
@@ -168,14 +165,17 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         p_slot: x.slotId,
       });
       // Cancellation is already committed. Provider failures do not undo it or trigger blind retries.
-      if (result.refundId && process.env.HMS_AUTO_POLICY_REFUNDS === 'true') {
+      if (result.refundId) {
         try {
           await tryPolicyRefund(result.refundId);
         } catch {
           /* Pending/processing remains visible for review. */
         }
       }
-      return out({...(await rpc<Record<string,unknown>>(c, 'hms_v4_cancel_quote', { p_id: x.id })),refundInfo:await rpc(c,'hms_v6_refund_info',scope())});
+      return out({
+        ...(await rpc<Record<string, unknown>>(c, 'hms_v4_cancel_quote', { p_id: x.id })),
+        refundInfo: await rpc(c, 'hms_v6_refund_info', scope()),
+      });
     }
     const ctx = await staffContext(c),
       args = { p_org: ctx.organizationId, p_branch: ctx.branchId };
