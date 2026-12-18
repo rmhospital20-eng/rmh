@@ -23,8 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Build-time values, identical to ci.yml. The API tests start the built portal with HMS_DEMO_MODE=false.
-  HMS_DEMO_MODE: 'true'
+  # Build-time values, identical to ci.yml..
   NEXT_PUBLIC_WEBSITE_URL: http://localhost:3000
   NEXT_PUBLIC_PORTAL_URL: http://localhost:3001
   # Local GoTrue needs an SMS provider block to enable phone sign-in; these credentials are fake and never used.

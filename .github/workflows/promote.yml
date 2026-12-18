@@ -58,7 +58,7 @@ jobs:
           if [ -z "${{ vars.STAGING_WEBSITE_URL }}" ] || [ -z "${{ vars.STAGING_PORTAL_URL }}" ]; then
             echo "Set repository variables STAGING_WEBSITE_URL and STAGING_PORTAL_URL (Settings > Secrets and variables > Actions > Variables)."; exit 1
           fi
-          node scripts/smoke-deployed.mjs --website "${{ vars.STAGING_WEBSITE_URL }}" --portal "${{ vars.STAGING_PORTAL_URL }}" ${{ vars.STAGING_DEMO == 'true' && '--demo' || '' }}
+          node scripts/smoke-deployed.mjs --website "${{ vars.STAGING_WEBSITE_URL }}" --portal "${{ vars.STAGING_PORTAL_URL }}"
 
   deploy:
     needs: plan
@@ -81,4 +81,29 @@ jobs:
       - name: Next steps
         run: |
           echo "Production builds started for the changed apps in Vercel."
-          echo "When they are Ready, run the 'Post-deploy smoke' workflow with the production URLs."
+          echo "The verify job below runs the read-only smoke test once they are up."
+
+  verify:
+    # Read-only wiring check of the live production pair (no credentials, writes nothing). It proves the two
+    # production apps still point at each other and at the same database; it does not prove which version is live.
+    needs: [plan, deploy]
+    if: needs.plan.outputs.promote == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Production smoke test
+        run: |
+          if [ -z "${{ vars.PRODUCTION_WEBSITE_URL }}" ] || [ -z "${{ vars.PRODUCTION_PORTAL_URL }}" ]; then
+            echo "::warning::Set repository variables PRODUCTION_WEBSITE_URL and PRODUCTION_PORTAL_URL to verify production automatically."; exit 0
+          fi
+          sleep 180 # let Vercel start the production builds
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if node scripts/smoke-deployed.mjs --website "${{ vars.PRODUCTION_WEBSITE_URL }}" --portal "${{ vars.PRODUCTION_PORTAL_URL }}"; then exit 0; fi
+            echo "Attempt $attempt failed; the build may still be rolling out. Waiting 60 seconds."; sleep 60
+          done
+          echo "::error::Production smoke test failed after promotion. Check Vercel and roll back if needed."; exit 1

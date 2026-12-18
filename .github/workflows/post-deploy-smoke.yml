@@ -9,10 +9,6 @@ on:
       portal_url:
         description: Portal base URL (e.g. https://portal-staging.example.org)
         required: true
-      demo:
-        description: Skip checks that need a live database (demo deployments)
-        type: boolean
-        default: false
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -21,4 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/smoke-deployed.mjs --website "${{ inputs.website_url }}" --portal "${{ inputs.portal_url }}" ${{ inputs.demo && '--demo' || '' }}
+      - run: node scripts/smoke-deployed.mjs --website "${{ inputs.website_url }}" --portal "${{ inputs.portal_url }}"
