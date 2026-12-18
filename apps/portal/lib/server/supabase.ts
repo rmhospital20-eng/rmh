@@ -2,6 +2,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { HOSPITAL_BRANCH_CODE } from '@hms/types';
 export function env(name: string) {
   const value = process.env[name];
   if (!value) throw new Error('CONFIGURATION_REQUIRED');
@@ -14,7 +15,7 @@ export function env(name: string) {
   return value;
 }
 export function scope() {
-  return { p_slug: env('HMS_ORGANIZATION_SLUG'), p_branch: env('HMS_BRANCH_CODE') };
+  return { p_slug: env('HMS_ORGANIZATION_SLUG'), p_branch: HOSPITAL_BRANCH_CODE };
 }
 // A correlation label sent with every database call of one request (x-request-id). The database keeps it as an UNTRUSTED
 // label next to values it derives itself (session, transaction, actor); it is never used to authorise anything.

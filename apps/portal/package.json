@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hms/core": "workspace:*",
     "@hms/types": "workspace:*",
     "@hms/ui": "workspace:*",
     "@hms/validation": "workspace:*",

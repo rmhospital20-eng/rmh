@@ -1,0 +1,11 @@
+{
+  "name": "@hms/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./payments/crypto": "./payments/crypto.ts",
+    "./payments/refund-presentation": "./payments/refund-presentation.ts",
+    "./notifications/outcome": "./notifications/outcome.ts"
+  }
+}

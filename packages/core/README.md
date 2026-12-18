@@ -1,3 +1,11 @@
-# Domain boundaries
+# @hms/core
 
-The portal uses `apps/portal/lib/server` for the trusted auth/payment integrations and `apps/portal/app/api/v1/[...action]/route.ts` for request validation/dispatch. Database-enforced domain services, locks and permission checks are implemented as narrowly scoped RPCs in `supabase/migrations/006–010` (full timestamped filenames). The per-domain folders remain reserved for extraction into a shared server-only core package as the system grows. No unsupported claim is made that every clinical, notification or document module is implemented. Keep the UI, integration adapters and SQL transaction boundaries separate. See docs/API.md.
+Framework-free domain logic shared by the apps and tested without a database or Next.js. Only code that exists lives here; new modules are added when logic is extracted from a portal route or `apps/portal/lib/server`.
+
+| Export | Contents | Safe in the browser |
+|---|---|---|
+| `@hms/core/payments/crypto` | Razorpay signature check, body digest, key/mode rule (`allowedPaymentKey`, `productionDeployment`) | No (uses `node:crypto`) |
+| `@hms/core/payments/refund-presentation` | Refund timing wording | Yes |
+| `@hms/core/notifications/outcome` | Provider response to delivery state | Yes |
+
+Rules: no `process.env`, no Supabase, no secrets. Database-enforced rules stay in SQL RPCs (`supabase/migrations`). The API route handlers in `apps/portal/app/api` stay thin adapters over this package and `apps/portal/lib/server`. See `docs/API.md`.

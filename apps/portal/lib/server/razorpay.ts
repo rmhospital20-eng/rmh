@@ -1,14 +1,20 @@
 import 'server-only';
-import { allowedPaymentKey } from './payment-crypto';
-export { signatureValid, digest } from './payment-crypto';
+import { allowedPaymentKey, productionDeployment } from '@hms/core/payments/crypto';
+export { signatureValid, digest } from '@hms/core/payments/crypto';
 import { env, rpc, serviceClient } from './supabase';
 export function paymentConfig() {
   const key = env('RAZORPAY_KEY_ID');
   env('RAZORPAY_KEY_SECRET');
-  const mode = process.env.HMS_RAZORPAY_MODE || 'test';
-  if (!allowedPaymentKey(key, mode, process.env.HMS_ENABLE_REAL_PAYMENTS === 'true'))
-    throw new Error('CONFIGURATION_REQUIRED');
+  if (!allowedPaymentKey(key, productionDeployment(process.env))) throw new Error('CONFIGURATION_REQUIRED');
   return key;
+}
+/** Non-throwing readiness check so scheduled work can report "not configured" instead of failing. */
+export function paymentStatus(): 'not configured' | 'configured (test mode)' | 'configured (live)' {
+  try {
+    return paymentConfig().startsWith('rzp_live_') ? 'configured (live)' : 'configured (test mode)';
+  } catch {
+    return 'not configured';
+  }
 }
 export async function gateway<T>(path: string, body?: Record<string, unknown>): Promise<T> {
   paymentConfig();

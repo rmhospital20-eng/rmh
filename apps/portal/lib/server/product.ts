@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { rpc, type sessionClient } from './supabase';
 import { websiteGet, websitePost } from './website';
+import { channels } from './notifications';
+import { paymentStatus } from './razorpay';
 type Client = Awaited<ReturnType<typeof sessionClient>>;
 type Args = { p_org: string; p_branch: string };
 const id = z.string().uuid();
@@ -29,12 +31,12 @@ export async function productGet(c: Client, path: string, args: Args) {
       // Permissions are checked by the same configuration read; no credentials leave the server.
       await rpc(c, 'hms_product_settings', { ...args, p_action: 'read' });
       return {
-        payments: 'disabled',
-        sms: 'disabled',
-        whatsapp: 'disabled',
-        email: 'disabled',
-        scanner: process.env.HMS_PRIVATE_SCANNER_URL ? 'configured; approval required' : 'not configured',
-        scheduler: process.env.HMS_MAINTENANCE_SECRET ? 'configured; activation required' : 'not configured',
+        payments: paymentStatus(),
+        sms: channels().includes('sms') ? 'configured' : 'not configured',
+        whatsapp: channels().includes('whatsapp') ? 'configured' : 'not configured',
+        email: channels().includes('email') ? 'configured' : 'not configured',
+        scanner: process.env.HMS_PRIVATE_SCANNER_URL ? 'configured' : 'not configured',
+        scheduler: (process.env.CRON_SECRET || '').length >= 32 ? 'configured' : 'not configured',
       };
     default:
       return undefined;
@@ -158,7 +160,12 @@ export async function productPost(c: Client, path: string, b: unknown, args: Arg
           }),
         })
         .parse(b);
-      return rpc(c, 'hms_website_policy_save', { ...args, p_id: x.id || null, p_expected: x.expected || null, p_document: x.document });
+      return rpc(c, 'hms_website_policy_save', {
+        ...args,
+        p_id: x.id || null,
+        p_expected: x.expected || null,
+        p_document: x.document,
+      });
     }
     case 'product/policy/transition': {
       const x = z
@@ -187,7 +194,11 @@ export async function productPost(c: Client, path: string, b: unknown, args: Arg
           expected: text(80).optional(),
         })
         .parse(b);
-      return rpc(c, 'hms_product_settings', { ...args, p_action: x.action, p_data: { ...x.data, _expectedUpdatedAt: x.expected || '' } });
+      return rpc(c, 'hms_product_settings', {
+        ...args,
+        p_action: x.action,
+        p_data: { ...x.data, _expectedUpdatedAt: x.expected || '' },
+      });
     }
     case 'product/doctor/save': {
       const x = z

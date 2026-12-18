@@ -7,7 +7,7 @@ const config: NextConfig = {
       : process.env.HMS_LOCAL_PREVIEW === 'phase3b'
         ? '.next-phase3b'
         : '.next',
-  transpilePackages: ['@hms/ui', '@hms/types', '@hms/validation'],
+  transpilePackages: ['@hms/core', '@hms/ui', '@hms/types', '@hms/validation'],
   poweredByHeader: false,
   images: { formats: ['image/avif', 'image/webp'] },
   async headers() {

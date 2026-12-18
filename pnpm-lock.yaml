@@ -44,6 +44,9 @@ importers:
 
   apps/portal:
     dependencies:
+      '@hms/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@hms/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -127,6 +130,8 @@ importers:
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
+
+  packages/core: {}
 
   packages/types: {}
 

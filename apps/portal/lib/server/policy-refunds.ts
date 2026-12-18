@@ -1,6 +1,6 @@
 import 'server-only';
 import { rpc, scope, serviceClient } from './supabase';
-import { paymentConfig, sendRefund } from './razorpay';
+import { paymentConfig, paymentStatus, sendRefund } from './razorpay';
 export async function tryPolicyRefund(id: string) {
   paymentConfig();
   const ref = await rpc<Parameters<typeof sendRefund>[0] | null>(
@@ -13,7 +13,8 @@ export async function tryPolicyRefund(id: string) {
   return true;
 }
 export async function processPolicyRefunds() {
-  if (process.env.HMS_AUTO_POLICY_REFUNDS !== 'true') return { claimed: 0, review: 0 };
+  if (paymentStatus() === 'not configured')
+    return { claimed: 0, review: 0, skipped: 'payments_not_configured' };
   paymentConfig();
   const ids = await rpc<string[]>(serviceClient(), 'hms_v4_requested_refunds', scope());
   let claimed = 0,
