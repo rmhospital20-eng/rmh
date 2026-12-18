@@ -5,7 +5,7 @@ import { PatientHeader } from '../../components/patient-header';
 import { api, message, rupees, when, human, type BookingRecord } from './client';
 import { v3, type CancellationQuote, type CancellationPolicy } from './v3-client';
 import { Captcha } from './captcha';
-import { refundTimingText } from '../../lib/refund-presentation';
+import { refundTimingText } from '@hms/core/payments/refund-presentation';
 export function PolicyExplanation({ policy }: { policy: CancellationPolicy }) {
   const lang = useLanguage();
   return (
@@ -27,33 +27,9 @@ export function PolicyExplanation({ policy }: { policy: CancellationPolicy }) {
     </div>
   );
 }
-const example: BookingRecord = {
-  id: 'demo-booking',
-  reference: 'BK-00012A7',
-  mrn: 'PT-000127',
-  doctor: 'Dr. Ananya Sharma',
-  patient: 'Sample Patient',
-  startsAt: '2026-12-02T05:30:00Z',
-  status: 'confirmed',
-  paymentChoice: 'online',
-  feePaise: 50000,
-  paymentStatus: 'paid',
-  invoiceNumber: 'DEMO-INV-01',
-  expiresAt: null,
-};
-const demoQuote: CancellationQuote = {
-  eligible: true,
-  paidPaise: 50000,
-  deductionPaise: 5000,
-  refundPaise: 45000,
-  policyVersion: 1,
-  slotId: 'demo-slot',
-  feePaise: 5000,
-  freeHours: 24,
-};
 export function RefundEta({ info, status }: { info?: CancellationQuote['refundInfo']; status?: string }) {
   const lang = useLanguage();
-  return <>{refundTimingText(info,status,lang)}</>;
+  return <>{refundTimingText(info, status, lang)}</>;
 }
 function MoneyBreakdown({ q }: { q: CancellationQuote }) {
   return (
@@ -81,12 +57,10 @@ function MoneyBreakdown({ q }: { q: CancellationQuote }) {
 }
 export function CancelBookingButton({
   row,
-  demo = false,
   onDone,
   disabled = false,
 }: {
   row: BookingRecord;
-  demo?: boolean;
   onDone?: () => Promise<void> | void;
   disabled?: boolean;
 }) {
@@ -108,9 +82,7 @@ export function CancelBookingButton({
     setBusy(true);
     setError('');
     try {
-      const q = demo
-        ? result || demoQuote
-        : await v3<CancellationQuote>('cancel/quote?id=' + encodeURIComponent(row.id));
+      const q = await v3<CancellationQuote>('cancel/quote?id=' + encodeURIComponent(row.id));
       setQuote(q);
       if (q.cancelled) {
         setResult(q);
@@ -128,24 +100,22 @@ export function CancelBookingButton({
     setQuote(null);
   }, [row.id]);
   useEffect(() => {
-    if (row.status === 'cancelled' && !demo) void readQuote(false);
-  }, [row.id, row.status, demo]);
+    if (row.status === 'cancelled') void readQuote(false);
+  }, [row.id, row.status]);
   async function submit() {
     if (lock.current || !quote?.eligible) return;
     lock.current = true;
     setBusy(true);
     setError('');
     try {
-      const q = demo
-        ? { ...quote, eligible: false, cancelled: true, refundStatus: 'requested' }
-        : await v3<CancellationQuote>('cancel/confirm', {
-            id: row.id,
-            paidPaise: quote.paidPaise,
-            deductionPaise: quote.deductionPaise,
-            refundPaise: quote.refundPaise,
-            policyVersion: quote.policyVersion,
-            slotId: quote.slotId,
-          });
+      const q = await v3<CancellationQuote>('cancel/confirm', {
+        id: row.id,
+        paidPaise: quote.paidPaise,
+        deductionPaise: quote.deductionPaise,
+        refundPaise: quote.refundPaise,
+        policyVersion: quote.policyVersion,
+        slotId: quote.slotId,
+      });
       setResult(q);
       setQuote(q);
       setOpen(false);
@@ -175,10 +145,7 @@ export function CancelBookingButton({
       {result?.cancelled && (
         <section className="cancel-result stack" aria-live="polite">
           <Notice tone="success">
-            <L
-              en={demo ? 'Demo booking cancelled. No money was moved.' : 'Booking cancelled.'}
-              hi={demo ? 'डेमो बुकिंग रद्द हुई। कोई वास्तविक भुगतान नहीं हुआ।' : 'बुकिंग रद्द हो गई।'}
-            />
+            <L en="Booking cancelled." hi="बुकिंग रद्द हो गई।" />
           </Notice>
           <MoneyBreakdown q={result} />
           <p>
@@ -192,11 +159,9 @@ export function CancelBookingButton({
               <RefundEta info={result.refundInfo} status={result.refundStatus} />
             </p>
           )}
-          {!demo && (
-            <Button variant="secondary" disabled={busy} onClick={() => void readQuote(false)}>
-              <L en="Refresh refund status" hi="धनवापसी की स्थिति अपडेट करें" />
-            </Button>
-          )}
+          <Button variant="secondary" disabled={busy} onClick={() => void readQuote(false)}>
+            <L en="Refresh refund status" hi="धनवापसी की स्थिति अपडेट करें" />
+          </Button>
         </section>
       )}
       <dialog
@@ -268,26 +233,25 @@ export function CancelBookingButton({
     </div>
   );
 }
-export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string; demo?: boolean }) {
+export function ManageBooking({ websiteUrl }: { websiteUrl: string }) {
   const [phone, setPhone] = useState('+91'),
     [code, setCode] = useState(''),
     [token, setToken] = useState(''),
     [reset, setReset] = useState(0),
     [sent, setSent] = useState(false),
-    [verified, setVerified] = useState(demo),
-    [reference, setReference] = useState(demo ? example.reference : ''),
-    [identity, setIdentity] = useState(demo ? example.mrn || '' : ''),
+    [verified, setVerified] = useState(false),
+    [reference, setReference] = useState(''),
+    [identity, setIdentity] = useState(''),
     [row, setRow] = useState<BookingRecord | null>(null),
     [searched, setSearched] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const lock = useRef(false);
   useEffect(() => {
-    if (!demo)
-      api<{ phoneVerified: boolean }>('auth/session')
-        .then((s) => setVerified(s.phoneVerified))
-        .catch(() => {});
-  }, [demo]);
+    api<{ phoneVerified: boolean }>('auth/session')
+      .then((s) => setVerified(s.phoneVerified))
+      .catch(() => {});
+  }, []);
   async function run(fn: () => Promise<void>) {
     if (lock.current) return;
     lock.current = true;
@@ -306,13 +270,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
     setRow(null);
     setSearched(false);
     await run(async () => {
-      const r = demo
-        ? reference.trim().toUpperCase() === example.reference &&
-          (identity.trim().toUpperCase() === example.mrn ||
-            identity.trim().toLowerCase() === example.patient.toLowerCase())
-          ? example
-          : null
-        : await v3<BookingRecord | null>('booking/find', { reference, identity });
+      const r = await v3<BookingRecord | null>('booking/find', { reference, identity });
       setRow(r);
       setSearched(true);
     });
@@ -410,7 +368,7 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
               )}
             </>
           )}
-          {verified && !demo && (
+          {verified && (
             <Button
               variant="ghost"
               onClick={() =>
@@ -524,12 +482,9 @@ export function ManageBooking({ websiteUrl, demo = false }: { websiteUrl: string
             </dl>
             <CancelBookingButton
               row={row}
-              demo={demo}
               onDone={async () => {
-                if (!demo) {
-                  const r = await v3<BookingRecord | null>('booking/find', { reference, identity });
-                  setRow(r);
-                } else setRow((v) => (v ? { ...v, status: 'cancelled' } : v));
+                const r = await v3<BookingRecord | null>('booking/find', { reference, identity });
+                setRow(r);
               }}
             />
           </section>

@@ -5,7 +5,7 @@ import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui';
 import { api, localDay, when, rupees, human, message } from './client';
 import { v2 } from './v2-client';
 import type { StaffContext } from '../../lib/server/supabase';
-import { MoveAppointment, InvoiceButton } from './extended';
+import { MoveAppointment, InvoiceButton } from './care-panel';
 import { extendedNav } from '../../lib/extended-nav';
 import { LiveAdminSettings, LiveRefunds } from './admin';
 import type { Role } from '@hms/types';

@@ -13,7 +13,7 @@ export async function v3<T = unknown>(path: string, data?: unknown): Promise<T> 
 }
 export type CancellationPolicy = { feePaise: number; freeHours: number; version: number };
 export type CancellationQuote = {
-  refundInfo?: import('../../lib/refund-presentation').RefundTiming | null;
+  refundInfo?: import('@hms/core/payments/refund-presentation').RefundTiming | null;
   eligible: boolean;
   cancelled?: boolean;
   reason?: string;

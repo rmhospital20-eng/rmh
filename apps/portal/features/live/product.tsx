@@ -209,7 +209,11 @@ export function PolicyManagement({ permissions = [] }: { permissions?: string[] 
               disabled={a.busy}
               onClick={() =>
                 void a.run(async () => {
-                  const id = await v2<string>('product/policy/save', { id: selected, expected: current?.updated_at, document: doc });
+                  const id = await v2<string>('product/policy/save', {
+                    id: selected,
+                    expected: current?.updated_at,
+                    document: doc,
+                  });
                   setSelected(id);
                   await refresh();
                 }, 'Draft saved; publication still requires approval.')
@@ -270,7 +274,12 @@ export function PolicyManagement({ permissions = [] }: { permissions?: string[] 
     </div>
   );
 }
-type Settings = { draft?: Record<string, string>; published?: Record<string, string>; status?: string; updated_at?: string };
+type Settings = {
+  draft?: Record<string, string>;
+  published?: Record<string, string>;
+  status?: string;
+  updated_at?: string;
+};
 const settingLabels: Record<string, string> = {
   shortName: 'Short hospital name',
   hindiName: 'Hindi hospital name',
@@ -315,7 +324,11 @@ export function HospitalPublicSettings({ permissions = [] }: { permissions?: str
   }, []);
   const action = (action: string) =>
     void a.run(async () => {
-      await v2('product/settings', { action, expected: s.updated_at, ...(action === 'save' ? { data: draft } : {}) });
+      await v2('product/settings', {
+        action,
+        expected: s.updated_at,
+        ...(action === 'save' ? { data: draft } : {}),
+      });
       await refresh();
     }, 'Public settings workflow updated.');
   return (

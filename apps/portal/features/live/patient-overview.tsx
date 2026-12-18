@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Notice, L } from '@hms/ui';
 import { api, type BookingRecord } from './client';
-import { BookingRecords } from './booking';
+import { BookingRecords } from './booking-records';
 import { Tabs, Panel, useAction } from './shared';
 export function PatientOverview() {
   const [rows, setRows] = useState<BookingRecord[]>([]),

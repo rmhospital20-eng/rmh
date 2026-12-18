@@ -5,7 +5,6 @@ import { v3, type CancellationPolicy } from './v3-client';
 import { v2 } from './v2-client';
 import { message, when, human } from './client';
 import { PolicyExplanation } from './manage-booking';
-const sampleMrn = 'PT-000127';
 type RxItem = {
   medicine: string;
   dose: string;
@@ -58,93 +57,6 @@ type Register = {
     method: string | null;
   }[];
   paper: { document_id: string; reference: string; uploaded_at: string; verified_at: string | null }[];
-};
-const demoDate = '2026-11-24T05:30:00Z';
-const sample: Timeline = {
-  name: 'Sample Patient',
-  mrn: sampleMrn,
-  offset: 0,
-  history: [
-    { kind: 'allergy', detail: 'Fictional allergy record — not for clinical use', recorded_at: demoDate },
-  ],
-  visits: [
-    {
-      id: 'visit-2',
-      reference: 'BK-00012A7',
-      status: 'completed',
-      starts_at: demoDate,
-      doctor: 'Dr. Ananya Sharma',
-      encounter_status: 'signed',
-      note: 'Fictional follow-up note for UI review.',
-      vitals: [{ pulse: 76, systolic: 120, diastolic: 80 }],
-      diagnoses: ['Demo observation'],
-      prescriptions: [
-        {
-          id: 'DEMO-RX-002',
-          version: 1,
-          doctor: 'Dr. Ananya Sharma',
-          registration: 'DEMO',
-          issuedAt: demoDate,
-          followUp: '2026-12-01',
-          items: [
-            {
-              medicine: 'Example medicine — demo only',
-              dose: 'Sample',
-              frequency: 'Sample',
-              duration: 'Sample',
-              instructions: 'Not medical advice',
-            },
-          ],
-        },
-      ],
-      paper: [
-        {
-          id: 'paper-1',
-          name: 'Sample paper prescription.pdf',
-          verifiedAt: null,
-          uploadedAt: demoDate,
-          canVerify: true,
-        },
-      ],
-    },
-    {
-      id: 'visit-1',
-      reference: 'BK-00000K2',
-      status: 'completed',
-      starts_at: '2026-10-15T06:00:00Z',
-      doctor: 'Dr. Ananya Sharma',
-      encounter_status: 'signed',
-      note: 'Earlier fictional visit.',
-      vitals: [],
-      diagnoses: [],
-      prescriptions: [],
-      paper: [],
-    },
-  ],
-};
-const sampleRegister: Register = {
-  patient: sample.name,
-  mrn: sample.mrn,
-  visits: sample.visits.map((v) => ({
-    id: v.id,
-    reference: v.reference,
-    status: v.status,
-    doctor: v.doctor,
-    starts_at: v.starts_at,
-  })),
-  prescriptions: [
-    {
-      id: 'DEMO-RX-002',
-      reference: 'BK-00012A7',
-      appointment_id: 'visit-2',
-      signed_at: demoDate,
-      doctor: 'Dr. Ananya Sharma',
-      version: 1,
-      handed_over_at: null,
-      method: null,
-    },
-  ],
-  paper: [{ document_id: 'paper-1', reference: 'BK-00012A7', uploaded_at: demoDate, verified_at: null }],
 };
 function useWork() {
   const [busy, setBusy] = useState(false),
@@ -218,19 +130,15 @@ function SearchBox({
     </form>
   );
 }
-export function PatientTimeline({ demo = false }: { demo?: boolean }) {
-  const [mrn, setMrn] = useState(demo ? sampleMrn : ''),
+export function PatientTimeline() {
+  const [mrn, setMrn] = useState(''),
     [data, setData] = useState<Timeline | null>(null),
     [searched, setSearched] = useState(false),
     [offset, setOffset] = useState(0);
   const w = useWork();
   async function search(next = 0) {
     await w.run(async () => {
-      const result = demo
-        ? mrn.trim().toUpperCase() === sampleMrn && next === 0
-          ? sample
-          : null
-        : await v3<Timeline | null>('timeline', { mrn, offset: next });
+      const result = await v3<Timeline | null>('timeline', { mrn, offset: next });
       setData(result);
       setOffset(next);
       setSearched(true);
@@ -238,7 +146,7 @@ export function PatientTimeline({ demo = false }: { demo?: boolean }) {
   }
   function verify(p: Paper) {
     void w.run(async () => {
-      if (!demo) await v3('prescription/verify', { id: p.id });
+      await v3('prescription/verify', { id: p.id });
       setData((old) =>
         old
           ? {
@@ -418,7 +326,6 @@ export function PatientTimeline({ demo = false }: { demo?: boolean }) {
                       disabled={w.busy}
                       onClick={() =>
                         void w.run(async () => {
-                          if (demo) throw new Error('Preview only — no real file.');
                           const r = await v2<{ url: string }>(
                             'documents/download?id=' + encodeURIComponent(p.id),
                           );
@@ -464,19 +371,15 @@ export function PatientTimeline({ demo = false }: { demo?: boolean }) {
     </section>
   );
 }
-export function PrescriptionRegister({ demo = false }: { demo?: boolean }) {
-  const [mrn, setMrn] = useState(demo ? sampleMrn : ''),
+export function PrescriptionRegister() {
+  const [mrn, setMrn] = useState(''),
     [data, setData] = useState<Register | null>(null),
     [searched, setSearched] = useState(false),
     [visit, setVisit] = useState(''),
     [file, setFile] = useState<File | null>(null);
   const w = useWork();
   async function load() {
-    const result = demo
-      ? mrn.trim().toUpperCase() === sampleMrn
-        ? sampleRegister
-        : null
-      : await v3<Register | null>('prescription-register', { mrn });
+    const result = await v3<Register | null>('prescription-register', { mrn });
     setData(result);
     setSearched(true);
     setVisit('');
@@ -548,23 +451,8 @@ export function PrescriptionRegister({ demo = false }: { demo?: boolean }) {
                   variant="secondary"
                   onClick={() =>
                     void w.run(async () => {
-                      if (demo)
-                        setData((old) =>
-                          old
-                            ? {
-                                ...old,
-                                prescriptions: old.prescriptions.map((x) =>
-                                  x.id === r.id
-                                    ? { ...x, handed_over_at: new Date().toISOString(), method: 'printed' }
-                                    : x,
-                                ),
-                              }
-                            : old,
-                        );
-                      else {
-                        await v3('prescription/handover', { id: r.id, method: 'printed' });
-                        await load();
-                      }
+                      await v3('prescription/handover', { id: r.id, method: 'printed' });
+                      await load();
                     }, 'Handover recorded.')
                   }
                 >
@@ -582,30 +470,11 @@ export function PrescriptionRegister({ demo = false }: { demo?: boolean }) {
               e.preventDefault();
               void w.run(async () => {
                 if (!visit || !file) return;
-                if (demo) {
-                  setData((old) =>
-                    old
-                      ? {
-                          ...old,
-                          paper: [
-                            {
-                              document_id: 'demo-' + Date.now(),
-                              reference: old.visits.find((v) => v.id === visit)?.reference || '',
-                              uploaded_at: new Date().toISOString(),
-                              verified_at: null,
-                            },
-                            ...old.paper,
-                          ],
-                        }
-                      : old,
-                  );
-                } else {
-                  const form = new FormData();
-                  form.set('appointment', visit);
-                  form.set('file', file);
-                  await v3('prescription/paper', form);
-                  await load();
-                }
+                const form = new FormData();
+                form.set('appointment', visit);
+                form.set('file', file);
+                await v3('prescription/paper', form);
+                await load();
                 setFile(null);
               }, 'Copy archived; clinician review pending.');
             }}
@@ -658,7 +527,7 @@ export function PrescriptionRegister({ demo = false }: { demo?: boolean }) {
     </section>
   );
 }
-export function CancellationPolicySettings({ demo = false }: { demo?: boolean }) {
+export function CancellationPolicySettings() {
   const [policy, setPolicy] = useState<CancellationPolicy | null>(null),
     [fee, setFee] = useState(''),
     [hours, setHours] = useState('24'),
@@ -666,12 +535,12 @@ export function CancellationPolicySettings({ demo = false }: { demo?: boolean })
   const w = useWork();
   useEffect(() => {
     void w.run(async () => {
-      const p = demo ? { feePaise: 5000, freeHours: 24, version: 1 } : await v3<CancellationPolicy>('policy');
+      const p = await v3<CancellationPolicy>('policy');
       setPolicy(p);
       setFee((p.feePaise / 100).toFixed(2));
       setHours(String(p.freeHours));
     });
-  }, [demo]);
+  }, []);
   return (
     <section className="surface ops-panel stack">
       <h2>
@@ -693,9 +562,7 @@ export function CancellationPolicySettings({ demo = false }: { demo?: boolean })
                   freeHours: Number(hours),
                   version: policy.version,
                 };
-                const result = demo
-                  ? { ...next, version: policy.version + 1 }
-                  : await v3<CancellationPolicy>('policy', next);
+                const result = await v3<CancellationPolicy>('policy', next);
                 setPolicy(result);
                 setAccept(false);
               }, 'Policy saved for future bookings.');

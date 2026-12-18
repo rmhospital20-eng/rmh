@@ -5,7 +5,7 @@ import { Brand, Button, Field, Notice } from '@hms/ui';
 import { WorkforceHeader } from '../../components/workforce-header';
 import { Captcha } from './captcha';
 import { v2 } from './v2-client';
-export function Recovery({ reset = false, demo = false }: { reset?: boolean; demo?: boolean }) {
+export function Recovery({ reset = false }: { reset?: boolean }) {
   const [value, setValue] = useState(''),
     [captcha, setCaptcha] = useState(''),
     [key, setKey] = useState(0),
@@ -23,10 +23,6 @@ export function Recovery({ reset = false, demo = false }: { reset?: boolean; dem
             setBusy(true);
             setMsg('');
             try {
-              if (demo) {
-                setMsg('Preview only. No email or password changes were sent.');
-                return;
-              }
               await v2(
                 reset ? 'auth/password' : 'auth/recover',
                 reset ? { password: value } : { email: value, captchaToken: captcha },
@@ -63,8 +59,8 @@ export function Recovery({ reset = false, demo = false }: { reset?: boolean; dem
               onChange={(e) => setValue(e.target.value)}
             />
           </Field>
-          {!reset && !demo && <Captcha onToken={setCaptcha} resetKey={key} />}
-          <Button type="submit" disabled={busy || (!reset && !demo && !captcha)}>
+          {!reset && <Captcha onToken={setCaptcha} resetKey={key} />}
+          <Button type="submit" disabled={busy || (!reset && !captcha)}>
             {reset ? 'Set password' : 'Send recovery link'}
           </Button>
           {msg && <Notice>{msg}</Notice>}
