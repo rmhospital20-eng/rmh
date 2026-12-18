@@ -1,7 +1,7 @@
 const { test } = require('node:test'),
   assert = require('node:assert/strict');
-const { refundTimingText } = require('../apps/portal/lib/refund-presentation.ts');
-const { notificationOutcome } = require('../apps/portal/lib/notification-outcome.ts');
+const { refundTimingText } = require('../packages/core/payments/refund-presentation.ts');
+const { notificationOutcome } = require('../packages/core/notifications/outcome.ts');
 const fs = require('node:fs'),
   path = require('node:path'),
   { createRequire } = require('node:module'),
@@ -68,13 +68,7 @@ test('Provider acceptance requires an actual message identifier, including Whats
 });
 
 test('Offline notification adapter blocks missing hospital templates and preserves configured Hindi text', async () => {
-  const names = [
-      'HMS_NOTIFY_EMAIL',
-      'RESEND_API_KEY',
-      'HMS_FROM_EMAIL',
-      'HMS_NOTIFY_SMS',
-      'HMS_NOTIFY_WHATSAPP',
-    ],
+  const names = ['RESEND_API_KEY', 'HMS_FROM_EMAIL', 'TWILIO_ACCOUNT_SID', 'WHATSAPP_ACCESS_TOKEN'],
     previous = Object.fromEntries(names.map((name) => [name, process.env[name]])),
     originalFetch = global.fetch;
   let template = null,
@@ -82,12 +76,11 @@ test('Offline notification adapter blocks missing hospital templates and preserv
     outcome;
   const body = 'पोर्टल में नया अपडेट उपलब्ध है।';
   Object.assign(process.env, {
-    HMS_NOTIFY_EMAIL: 'true',
     RESEND_API_KEY: 'offline-fixture-only',
     HMS_FROM_EMAIL: 'fixture@example.test',
-    HMS_NOTIFY_SMS: 'false',
-    HMS_NOTIFY_WHATSAPP: 'false',
   });
+  delete process.env.TWILIO_ACCOUNT_SID;
+  delete process.env.WHATSAPP_ACCESS_TOKEN;
   const file = path.resolve(__dirname, '../apps/portal/lib/server/notifications.ts'),
     mod = { exports: {} },
     portalRequire = createRequire(path.resolve(__dirname, '../apps/portal/package.json')),
@@ -132,7 +125,7 @@ test('Offline notification adapter blocks missing hospital templates and preserv
           ? supabase
           : name === './razorpay'
             ? {}
-            : name === '../notification-outcome'
+            : name === '@hms/core/notifications/outcome'
               ? { notificationOutcome }
               : portalRequire(name),
     );

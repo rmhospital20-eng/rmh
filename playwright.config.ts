@@ -32,14 +32,14 @@ export default defineConfig({
       url: websiteUrl,
       reuseExistingServer: reuse,
       timeout: 120000,
-      env: { HMS_DEMO_MODE: 'true', NEXT_PUBLIC_PORTAL_URL: portalUrl },
+      env: { NEXT_PUBLIC_PORTAL_URL: portalUrl },
     },
     {
       command: dev('portal', portalPort),
       url: `${portalUrl}/login`,
       reuseExistingServer: reuse,
       timeout: 120000,
-      env: { HMS_DEMO_MODE: 'true', NEXT_PUBLIC_WEBSITE_URL: websiteUrl },
+      env: { NEXT_PUBLIC_WEBSITE_URL: websiteUrl },
     },
   ],
 });

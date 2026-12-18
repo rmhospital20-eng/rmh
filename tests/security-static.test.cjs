@@ -2,7 +2,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHmac } = require('node:crypto');
 const { readFileSync } = require('node:fs');
-const { signatureValid, digest, allowedPaymentKey } = require('../apps/portal/lib/server/payment-crypto.ts');
+const {
+  signatureValid,
+  digest,
+  allowedPaymentKey,
+  productionDeployment,
+} = require('../packages/core/payments/crypto.ts');
 test('valid checkout signature and strict tampering rejection', () => {
   const s = createHmac('sha256', 'test-secret').update('order_abc|pay_xyz').digest('hex');
   assert.equal(signatureValid('order_abc|pay_xyz', s, 'test-secret'), true);
@@ -18,13 +23,19 @@ test('webhook signatures bind raw bytes', () => {
   assert.equal(signatureValid(raw + ' ', s, 'hook-secret'), false);
   assert.notEqual(digest(raw), digest(raw + ' '));
 });
-test('test and real payment key modes cannot be mixed', () => {
-  assert.equal(allowedPaymentKey('rzp_test_abc', 'test', false), true);
-  assert.equal(allowedPaymentKey('rzp_live_abc', 'test', true), false);
-  assert.equal(allowedPaymentKey('rzp_live_abc', 'live', false), false);
-  assert.equal(allowedPaymentKey('rzp_test_abc', 'live', true), false);
-  assert.equal(allowedPaymentKey('rzp_live_abc', 'live', true), true);
-  assert.equal(allowedPaymentKey('rzp_live_abc', 'unknown', true), false);
+test('payment key selects the mode; live keys only work on the production deployment', () => {
+  assert.equal(allowedPaymentKey('rzp_test_abc', false), true);
+  assert.equal(allowedPaymentKey('rzp_test_abc', true), true);
+  assert.equal(allowedPaymentKey('rzp_live_abc', false), false);
+  assert.equal(allowedPaymentKey('rzp_live_abc', true), true);
+  assert.equal(allowedPaymentKey('sk_other', true), false);
+  assert.equal(allowedPaymentKey('', true), false);
+  const prod = { NODE_ENV: 'production', VERCEL_ENV: 'production' };
+  assert.equal(productionDeployment(prod), true);
+  assert.equal(productionDeployment({ NODE_ENV: 'production' }), true);
+  assert.equal(productionDeployment({ ...prod, VERCEL_ENV: 'preview' }), false);
+  assert.equal(productionDeployment({ ...prod, VERCEL_GIT_COMMIT_REF: 'staging' }), false);
+  assert.equal(productionDeployment({ NODE_ENV: 'development' }), false);
 });
 const sql = (n) => readFileSync(`supabase/migrations/${n}`, 'utf8');
 // Formatting-insensitive view of TS/JS source for static guards: drops whitespace around
@@ -51,9 +62,8 @@ test('static guard: slot uniqueness, row locking and staff MFA', () => {
   assert.match(sql('202611240007_payment_engine.sql'), /a\.hold_expires_at>now\(\)/);
   assert.match(sql('202611240008_operations.sql'), /auth\.jwt\(\)->>'aal'\)='aal2'/);
 });
-test('static guard: webhook bypasses browser CSRF only after signature validation and live API disabled in demo', () => {
+test('static guard: webhook bypasses browser CSRF only after signature validation', () => {
   const src = code('apps/portal/app/api/v1/[...action]/route.ts');
-  assert.match(src, /if\(demoEnabled\)return reply/);
   assert.match(src, /signatureValid\(raw,sig,env\('RAZORPAY_WEBHOOK_SECRET'\)\)/);
   assert.match(src, /sameOrigin\(req\)/);
 });

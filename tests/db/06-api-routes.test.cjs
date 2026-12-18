@@ -1,6 +1,6 @@
 'use strict';
 // Next.js API routes (/api/v1..v3, webhook, maintenance, inquiry) exercised over HTTP against the BUILT portal
-// running in live mode (HMS_DEMO_MODE=false) on top of the local Supabase stack. All provider secrets are fake.
+// running on top of the local Supabase stack. All provider secrets are fake.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
@@ -98,28 +98,18 @@ before(async () => {
     ...process.env,
     NODE_ENV: 'production',
     PORT: String(PORT),
-    HMS_DEMO_MODE: 'false',
     NEXT_PUBLIC_PORTAL_URL: ORIGIN,
     NEXT_PUBLIC_WEBSITE_URL: WEBSITE,
     NEXT_PUBLIC_SUPABASE_URL: e.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: e.ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: e.SERVICE_ROLE_KEY,
     HMS_ORGANIZATION_SLUG: st.org1.slug,
-    HMS_BRANCH_CODE: 'MAIN',
     HMS_NOTICE_VERSION: S.NOTICE,
     HMS_NOTICE_URL: WEBSITE + '/privacy',
-    HMS_RAZORPAY_MODE: 'test',
-    HMS_ENABLE_REAL_PAYMENTS: 'false',
     RAZORPAY_KEY_ID: 'rzp_test_qa00000000',
     RAZORPAY_KEY_SECRET: 'qa-key-secret',
     RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET,
     CRON_SECRET: CRON,
-    HMS_CALLBACK_ENABLED: 'false',
-    HMS_RECONCILIATION_ENABLED: 'false',
-    HMS_AUTO_POLICY_REFUNDS: 'false',
-    HMS_NOTIFY_EMAIL: 'false',
-    HMS_NOTIFY_SMS: 'false',
-    HMS_NOTIFY_WHATSAPP: 'false',
     HMS_PRIVATE_SCANNER_URL: '',
     HMS_PRIVATE_SCANNER_TOKEN: '',
   };

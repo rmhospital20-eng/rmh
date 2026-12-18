@@ -75,7 +75,6 @@ const run = (cmd, a, opts) =>
   const origin = `http://localhost:${port}`;
   const portalEnv = {
     ...process.env,
-    HMS_DEMO_MODE: 'false',
     NEXT_PUBLIC_PORTAL_URL: origin,
     NEXT_PUBLIC_WEBSITE_URL: 'http://localhost:3000',
     NEXT_PUBLIC_SUPABASE_URL: e.API_URL,
@@ -85,17 +84,8 @@ const run = (cmd, a, opts) =>
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
     TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
     HMS_ORGANIZATION_SLUG: st.org1.slug,
-    HMS_BRANCH_CODE: 'MAIN',
     HMS_NOTICE_VERSION: 'qa-notice-v1',
     HMS_NOTICE_URL: 'http://localhost:3000/privacy',
-    HMS_RAZORPAY_MODE: 'test',
-    HMS_ENABLE_REAL_PAYMENTS: 'false',
-    HMS_CALLBACK_ENABLED: 'false',
-    HMS_RECONCILIATION_ENABLED: 'false',
-    HMS_AUTO_POLICY_REFUNDS: 'false',
-    HMS_NOTIFY_EMAIL: 'false',
-    HMS_NOTIFY_SMS: 'false',
-    HMS_NOTIFY_WHATSAPP: 'false',
     HMS_PRIVATE_SCANNER_URL: '',
     HMS_PRIVATE_SCANNER_TOKEN: '',
   };

@@ -30,13 +30,14 @@ test('every portal link used by the website points to an existing portal page', 
   for (const f of sources('apps/website'))
     for (const m of read(f).matchAll(/\$\{portalUrl\}(\/[A-Za-z0-9_\-/]*)/g))
       paths.add(m[1].replace(/\/$/, ''));
-  assert.ok(paths.size >= 4, 'expected the website to link to several portal pages');
+  assert.ok(paths.size >= 3, 'expected the website to link to several portal pages');
   for (const p of paths)
     assert.ok(
       existsSync(`apps/portal/app${p}/page.tsx`),
       `website links to ${p} but the portal has no such page`,
     );
-  for (const required of ['/book', '/login', '/manage-booking', '/patient'])
+  // The public site deliberately does not advertise the staff /login page.
+  for (const required of ['/book', '/manage-booking', '/patient'])
     assert.ok(
       paths.has(required),
       `website no longer links to ${required}; update docs/RELEASE-AND-SERVICES.md`,
@@ -85,7 +86,6 @@ test('website and portal point at the same organization, branch and database', (
     portal = envKeys('apps/portal/.env.local.example');
   for (const k of [
     'HMS_ORGANIZATION_SLUG',
-    'HMS_BRANCH_CODE',
     'NEXT_PUBLIC_SUPABASE_URL',
     'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
     'NEXT_PUBLIC_PORTAL_URL',

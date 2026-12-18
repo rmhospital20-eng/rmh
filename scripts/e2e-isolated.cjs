@@ -4,7 +4,7 @@
 // Why a copy: `next dev` allows one dev server per project directory, and the default ports (3000/3001) are
 // usually held by the developer's own servers. This script never stops or reuses those. It copies the working
 // tree (tracked + untracked, excluding ignored files and any .env* files) to a scratch directory, installs from
-// the lockfile there (offline store first), and runs Playwright on free ports with HMS_E2E_ISOLATED=1 (no server reuse, demo mode).
+// the lockfile there (offline store first), and runs Playwright on free ports with HMS_E2E_ISOLATED=1 (no server reuse).
 //
 // Usage: node scripts/e2e-isolated.cjs [--keep] [-- <playwright args>]
 const { spawnSync, execFileSync } = require('node:child_process');
@@ -46,7 +46,7 @@ function run(cmd, cmdArgs, opts) {
     .toString('utf8')
     .split('\0')
     .filter(Boolean)
-    // Never copy environment files into the scratch tree: the demo run needs none and must hold no secrets.
+    // Never copy environment files into the scratch tree: the isolated run needs none and must hold no secrets.
     .filter((f) => !/(^|\/)\.env(\.|$)/.test(f) || /\.example$/.test(f))
     .filter((f) => fs.existsSync(path.join(ROOT, f)));
   for (const f of files) {
@@ -64,7 +64,6 @@ function run(cmd, cmdArgs, opts) {
     HMS_E2E_ISOLATED: '1',
     HMS_E2E_WEBSITE_PORT: String(website),
     HMS_E2E_PORTAL_PORT: String(portal),
-    HMS_DEMO_MODE: 'true',
   };
   delete env.CI;
   const code = run('pnpm', ['exec', 'playwright', 'test', ...pwArgs], { cwd: dest, env });

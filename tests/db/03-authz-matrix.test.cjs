@@ -134,7 +134,9 @@ test('guessing identifiers: new random references and historical sequential gues
     if (r.ok && r.data) found.push(guess);
   }
   assert.deepEqual(found, [], 'non-owner resolved a booking by guessing');
-  console.log('# New references have no booking-count sequence; historical lookups remain ownership-controlled.');
+  console.log(
+    '# New references have no booking-count sequence; historical lookups remain ownership-controlled.',
+  );
 });
 
 test('membership revocation takes effect on the next call without re-login', async () => {

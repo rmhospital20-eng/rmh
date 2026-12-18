@@ -13,8 +13,10 @@ const plainPages = [
 for (const path of pwaPages)
   test(`portal ${path} is part of the PWA`, async ({ page }) => {
     await page.goto(portal + path);
-    await expect(page.locator('.pwa-strip')).toBeVisible();
-    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      /^\/manifest\.webmanifest(\?|$)/,
+    );
   });
 for (const path of plainPages)
   test(`portal ${path} is a plain web page without PWA`, async ({ page }) => {

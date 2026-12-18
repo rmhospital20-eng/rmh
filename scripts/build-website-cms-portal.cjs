@@ -36,11 +36,6 @@ Object.assign(env, {
   NEXT_PUBLIC_WEBSITE_URL: 'http://127.0.0.1:3610',
   NEXT_PUBLIC_SUPABASE_URL: '',
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
-  HMS_DEMO_MODE: 'false',
-  HMS_ENABLE_REAL_PAYMENTS: 'false',
-  HMS_NOTIFY_SMS: 'false',
-  HMS_NOTIFY_EMAIL: 'false',
-  HMS_NOTIFY_WHATSAPP: 'false',
 });
 const child = spawn(process.execPath, [path.join(app, 'node_modules/next/dist/bin/next'), 'build'], {
   cwd: app,

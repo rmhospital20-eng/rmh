@@ -1,19 +1,18 @@
 #!/usr/bin/env node
 // Read-only post-deploy smoke test for a website + portal pair (staging or production).
-//   node scripts/smoke-deployed.mjs --website https://site.example --portal https://portal.example [--demo]
+//   node scripts/smoke-deployed.mjs --website https://site.example --portal https://portal.example
 // Verifies the two deployments are wired to each other and to the same database/branch.
-// Sends no credentials and writes nothing. --demo skips checks that need a live database.
+// Sends no credentials and writes nothing.
 const args = process.argv.slice(2);
 const opt = (name) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const demo = args.includes('--demo');
 const clean = (u) => (u || '').replace(/\/$/, '');
 const website = clean(opt('website')),
   portal = clean(opt('portal'));
 if (!website || !portal) {
-  console.error('Usage: smoke-deployed.mjs --website <url> --portal <url> [--demo]');
+  console.error('Usage: smoke-deployed.mjs --website <url> --portal <url>');
   process.exit(2);
 }
 const results = [];
@@ -63,23 +62,21 @@ await check('website links its Book button to this portal', async () => {
     `no link to ${portal}/book (check NEXT_PUBLIC_PORTAL_URL on the website project)`,
   );
 });
-if (!demo) {
-  await check('portal accepts the website origin for callback requests (CORS)', async () => {
-    const r = await get(portal + '/api/public/inquiry', {
-      method: 'OPTIONS',
-      headers: { Origin: website, 'Access-Control-Request-Method': 'POST' },
-    });
-    ok(r.status === 204, `status ${r.status} (check NEXT_PUBLIC_WEBSITE_URL on the portal project)`);
+await check('portal accepts the website origin for callback requests (CORS)', async () => {
+  const r = await get(portal + '/api/public/inquiry', {
+    method: 'OPTIONS',
+    headers: { Origin: website, 'Access-Control-Request-Method': 'POST' },
   });
-  await check('website and portal show the same doctors (same database and branch)', async () => {
-    const r = await get(portal + '/api/v1/catalog');
-    ok(r.status === 200, `portal catalog status ${r.status}`);
-    const doctors = (await r.json())?.doctors;
-    ok(Array.isArray(doctors), 'portal catalog has no doctors array');
-    const page = norm(await (await get(website + '/doctors')).text());
-    const missing = doctors.filter((d) => !page.includes(norm(d.name))).map((d) => d.name);
-    ok(missing.length === 0, `doctors in portal but not on website: ${missing.join(', ')}`);
-  });
-}
+  ok(r.status === 204, `status ${r.status} (check NEXT_PUBLIC_WEBSITE_URL on the portal project)`);
+});
+await check('website and portal show the same doctors (same database and branch)', async () => {
+  const r = await get(portal + '/api/v1/catalog');
+  ok(r.status === 200, `portal catalog status ${r.status}`);
+  const doctors = (await r.json())?.doctors;
+  ok(Array.isArray(doctors), 'portal catalog has no doctors array');
+  const page = norm(await (await get(website + '/doctors')).text());
+  const missing = doctors.filter((d) => !page.includes(norm(d.name))).map((d) => d.name);
+  ok(missing.length === 0, `doctors in portal but not on website: ${missing.join(', ')}`);
+});
 for (const [pass, name] of results) console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}`);
 process.exit(results.every(([p]) => p) ? 0 : 1);

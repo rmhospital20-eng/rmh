@@ -172,10 +172,6 @@ module.exports = async function ({ F, contexts, pages, call, shot, record, base,
     orderCalls = 0,
     receipt = '',
     refundAccess;
-  const keys = ['HMS_RAZORPAY_MODE', 'HMS_ENABLE_REAL_PAYMENTS'],
-    before = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
-  process.env.HMS_RAZORPAY_MODE = 'test';
-  process.env.HMS_ENABLE_REAL_PAYMENTS = 'false';
   function load(file, overrides) {
     const module = { exports: {} },
       code = ts.transpileModule(fs.readFileSync(path.join(S.root, file), 'utf8'), {
@@ -190,14 +186,14 @@ module.exports = async function ({ F, contexts, pages, call, shot, record, base,
     );
     return module.exports;
   }
-  const crypto = load('apps/portal/lib/server/payment-crypto.ts', {});
+  const crypto = load('packages/core/payments/crypto.ts', {});
   const signature = createHmac('sha256', 'offline-secret').update('exact raw body\n').digest('hex');
   assert.ok(crypto.signatureValid('exact raw body\n', signature, 'offline-secret'));
   assert.ok(!crypto.signatureValid('exact raw body', signature, 'offline-secret'));
   const fakeEnv = (k) =>
     ({ RAZORPAY_KEY_ID: 'rzp_test_offline_phase8', RAZORPAY_KEY_SECRET: 'offline-fixture-only' })[k] || '';
   const api = load('apps/portal/lib/server/razorpay.ts', {
-    './payment-crypto': crypto,
+    '@hms/core/payments/crypto': crypto,
     './supabase': {
       env: fakeEnv,
       serviceClient: () => F.service,
@@ -380,10 +376,6 @@ module.exports = async function ({ F, contexts, pages, call, shot, record, base,
     assert.equal(print.refundInfo.estimate, false);
   } finally {
     global.fetch = originalFetch;
-    for (const k of keys) {
-      if (before[k] === undefined) delete process.env[k];
-      else process.env[k] = before[k];
-    }
   }
   // Existing notification queue: real preferences/lease/retry transitions, no provider delivery.
   const hookBody = JSON.stringify({ event: 'payment.failed', payload: {} }) + '\n',
