@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { publicSettings, publicCatalog, demoPublic } from '../lib/live';
+import { publicSettings, publicCatalog } from '../lib/live';
 import { brand, Brand, L, LanguageLink } from '@hms/ui';
 import { portalUrl } from '../lib/config';
 import { patientActions } from '../lib/patient-actions';
@@ -8,7 +8,7 @@ import { WhatsAppContact } from './whatsapp';
 import { LocationMap } from './location-map';
 export async function WebsiteHeader() {
   const [settings, catalog] = await Promise.all([publicSettings(), publicCatalog()]);
-  const actions = patientActions(catalog, settings, demoPublic);
+  const actions = patientActions(catalog, settings);
   return (
     <header className="site-header public-header">
       <div className="site-container nav-inner">
@@ -21,7 +21,7 @@ export async function WebsiteHeader() {
 export async function WebsiteFooter() {
   const [s, catalog] = await Promise.all([publicSettings(), publicCatalog()]);
   const hi = (await headers()).get('x-hms-language') === 'hi';
-  const actions = patientActions(catalog, s, demoPublic);
+  const actions = patientActions(catalog, s);
   return (
     <footer className="footer public-footer">
       <div className="site-container">
@@ -98,15 +98,22 @@ export async function WebsiteFooter() {
             </h3>
             {s.address && (
               <p>
-                <L
-                  en={s.address}
-                  hi={demoPublic ? 'रौज़ा रोड, विद्यासागर स्कूल के पास, सासाराम, रोहतास, बिहार' : s.address}
-                />
+                <L en={s.address} hi={s.address} />
               </p>
             )}
             {s.phone && <a href={'tel:' + s.phone}>{s.phone}</a>}
             {s.email && <a href={'mailto:' + s.email}>{s.email}</a>}
-            {Object.entries({ Facebook: s.facebookUrl, YouTube: s.youtubeUrl, Instagram: s.instagramUrl }).map(([label, url]) => url ? <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label}</a> : null)}
+            {Object.entries({
+              Facebook: s.facebookUrl,
+              YouTube: s.youtubeUrl,
+              Instagram: s.instagramUrl,
+            }).map(([label, url]) =>
+              url ? (
+                <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              ) : null,
+            )}
             {s.hours && <p>{s.hours}</p>}
             {s.whatsapp && <WhatsAppContact inline />}
             {(s.mapQuery || s.address) && <LocationMap query={s.mapQuery || s.address!} compact />}
@@ -122,7 +129,8 @@ export async function WebsiteFooter() {
         </div>
         <div className="public-footer-bottom">
           <span>
-            © {new Date().getFullYear()} <L en={s.name || brand.officialName} hi={s.hindiName || brand.hindiName} />
+            © {new Date().getFullYear()}{' '}
+            <L en={s.name || brand.officialName} hi={s.hindiName || brand.hindiName} />
           </span>
           <nav aria-label={hi ? 'अस्पताल की नीतियाँ' : 'Hospital policies'}>
             {[

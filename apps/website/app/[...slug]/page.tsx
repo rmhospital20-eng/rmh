@@ -1,18 +1,11 @@
 import type { Metadata } from 'next';
 import { LivePage } from '../../components/live';
 import { PolicyPage } from '../../components/policy-page';
-import {
-  publicContent,
-  publicCatalog,
-  publicPolicies,
-  canIndex,
-  hospitalName,
-  demoPublic,
-} from '../../lib/live';
+import { publicContent, publicCatalog, publicPolicies, canIndex, hospitalName } from '../../lib/live';
 import { notFound, redirect } from 'next/navigation';
 import { permanentRedirect } from 'next/navigation';
 import { healthCard } from '../../lib/health-presentation';
-import { policyDrafts, type PolicyKind } from '@hms/types';
+import type { PolicyKind } from '@hms/types';
 export const dynamic = 'force-dynamic';
 const labels: Record<string, string> = {
   about: 'About RM Hospital',
@@ -50,15 +43,18 @@ export async function generateMetadata({
     const contentLanguage = lang === 'hi' && article?.bodyHi ? 'hi' : 'en';
     const path = article ? `/health-library/${article.slug}` : `/${parts[0]}`;
     const title =
-      (contentLanguage === 'hi' ? article?.website?.seoTitleHi || article?.titleHi : article?.seoTitle || article?.title) ||
+      (contentLanguage === 'hi'
+        ? article?.website?.seoTitleHi || article?.titleHi
+        : article?.seoTitle || article?.title) ||
       (parts[0] === 'blog'
         ? 'Health blog: seasonal and everyday care'
         : 'Health library: symptoms, prevention and care');
     const description =
-      (contentLanguage === 'hi' ? article?.website?.seoDescriptionHi || article?.summaryHi : article?.seoDescription || article?.summary) ||
+      (contentLanguage === 'hi'
+        ? article?.website?.seoDescriptionHi || article?.summaryHi
+        : article?.seoDescription || article?.summary) ||
       'Explore clear, sourced guides to seasonal illness, common symptoms, prevention and everyday health for families in Sasaram, Rohtas and beyond.';
-    const image =
-      card?.image || (demoPublic && parts.length === 1 ? '/images/health/respiratory.png' : undefined);
+    const image = card?.image;
     return {
       title: { absolute: `${title} | RM Hospital` },
       description,
@@ -73,7 +69,9 @@ export async function generateMetadata({
       },
       openGraph: {
         title: (contentLanguage === 'hi' ? article?.website?.ogTitleHi : article?.website?.ogTitle) || title,
-        description: (contentLanguage === 'hi' ? article?.website?.ogDescriptionHi : article?.website?.ogDescription) || description,
+        description:
+          (contentLanguage === 'hi' ? article?.website?.ogDescriptionHi : article?.website?.ogDescription) ||
+          description,
         type: article ? 'article' : 'website',
         url: `/${contentLanguage}${path}`,
         locale: contentLanguage === 'hi' ? 'hi_IN' : 'en_IN',
@@ -99,11 +97,7 @@ export async function generateMetadata({
     };
   }
   const doctor = parts[0] === 'doctors' ? catalog?.doctors.find((d) => d.slug === parts[1]) : null;
-  const policy =
-    parts[0] === 'policies'
-      ? policies.find((p) => p.kind === parts[1]) ||
-        (demoPublic ? policyDrafts[parts[1] as PolicyKind] : undefined)
-      : null;
+  const policy = parts[0] === 'policies' ? policies.find((p) => p.kind === parts[1]) : null;
   const title =
     (lang === 'hi' ? doctor?.nameHi || doctor?.name : doctor?.name) ||
     (policy ? (lang === 'hi' ? policy.titleHi : policy.title) : null) ||
@@ -114,16 +108,24 @@ export async function generateMetadata({
   const path = '/' + parts.join('/');
   return {
     title,
-    description: (lang === 'hi' ? entry?.website?.seoDescriptionHi || entry?.summaryHi : entry?.seoDescription || entry?.summary) || doctor?.specialty || `${title} — ${hospitalName}`,
+    description:
+      (lang === 'hi'
+        ? entry?.website?.seoDescriptionHi || entry?.summaryHi
+        : entry?.seoDescription || entry?.summary) ||
+      doctor?.specialty ||
+      `${title} — ${hospitalName}`,
     robots: { index, follow: index },
     alternates: {
       canonical: `/${lang}${path}`,
       languages: { en: `/en${path}`, hi: `/hi${path}`, 'x-default': `/en${path}` },
     },
-    openGraph: { title: (lang === 'hi' ? entry?.website?.ogTitleHi : entry?.website?.ogTitle) || title,
-      description: (lang === 'hi' ? entry?.website?.ogDescriptionHi : entry?.website?.ogDescription) || undefined,
-      images: entry?.mediaPath ? [{url:entry.mediaPath,alt:entry.mediaAlt || ''}] : undefined,
-      locale: lang === 'hi' ? 'hi_IN' : 'en_IN' },
+    openGraph: {
+      title: (lang === 'hi' ? entry?.website?.ogTitleHi : entry?.website?.ogTitle) || title,
+      description:
+        (lang === 'hi' ? entry?.website?.ogDescriptionHi : entry?.website?.ogDescription) || undefined,
+      images: entry?.mediaPath ? [{ url: entry.mediaPath, alt: entry.mediaAlt || '' }] : undefined,
+      locale: lang === 'hi' ? 'hi_IN' : 'en_IN',
+    },
   };
 }
 export default async function PublicPage({

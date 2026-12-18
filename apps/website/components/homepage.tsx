@@ -1,6 +1,5 @@
 import { brand, Button, Icon, L, LanguageLink } from '@hms/ui';
 import type { Catalog, HospitalPublicSettings, PublicEntry } from '../lib/live';
-import { demoPublic } from '../lib/live';
 import { principalDoctor } from '../lib/principal-doctor';
 import { publicMedia } from '../lib/media';
 import { PrincipalDoctor } from './principal-doctor';
@@ -24,40 +23,32 @@ export async function Homepage({
   settings: HospitalPublicSettings;
   faq: ReactNode;
 }) {
-  const draft =
-    process.env.NODE_ENV === 'development' && demoPublic
-      ? (await import('../lib/identity-drafts')).identityDrafts()
-      : null;
-  const blocks = draft?.content.pages.home.blocks;
   const hi = (await headers()).get('x-hms-language') === 'hi';
   const hero = entries.find((e) => e.kind === 'page' && e.slug === 'home-hero');
   const about = entries.find((e) => e.kind === 'page' && e.slug === 'about');
-  const facilities = !demoPublic
-    ? entries.find((e) => e.kind === 'page' && e.slug === 'facilities')
-    : undefined;
-  const selected = (items: PublicEntry[]) => items.some(e => e.website?.featured) ? items.filter(e => e.website?.featured) : items;
-  const services = demoPublic ? [] : selected(entries.filter((e) => e.kind === 'service')).slice(0, 6);
-  const articles = selected(entries
-    .filter(
-      (e) =>
-        e.kind === 'article' && (demoPublic ? !!e.editorial : !!e.author && !!e.reviewer && !!e.lastReviewed),
-    ))
-    .slice(0, 3);
+  const facilities = entries.find((e) => e.kind === 'page' && e.slug === 'facilities');
+  const selected = (items: PublicEntry[]) =>
+    items.some((e) => e.website?.featured) ? items.filter((e) => e.website?.featured) : items;
+  const services = selected(entries.filter((e) => e.kind === 'service')).slice(0, 6);
+  const articles = selected(
+    entries.filter((e) => e.kind === 'article' && !!e.author && !!e.reviewer && !!e.lastReviewed),
+  ).slice(0, 3);
   const allMedia = await publicMedia();
-  const media = !demoPublic && allMedia.some(story => story.featured) ? allMedia.filter(story => story.featured) : allMedia;
-  const structured =
-    !demoPublic && s.launchReady
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'Hospital',
-          name: s.name || brand.officialName,
-          alternateName: s.shortName || brand.shortName,
-          address: s.address,
-          telephone: s.phone,
-          email: s.email,
-          url: process.env.NEXT_PUBLIC_WEBSITE_URL,
-        }
-      : null;
+  const media = allMedia.some((story) => story.featured)
+    ? allMedia.filter((story) => story.featured)
+    : allMedia;
+  const structured = s.launchReady
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Hospital',
+        name: s.name || brand.officialName,
+        alternateName: s.shortName || brand.shortName,
+        address: s.address,
+        telephone: s.phone,
+        email: s.email,
+        url: process.env.NEXT_PUBLIC_WEBSITE_URL,
+      }
+    : null;
   const shortcuts = [
     {
       icon: 'file',
@@ -108,35 +99,21 @@ export async function Homepage({
         <div className="site-container home-hero-grid">
           <div className="home-hero-copy">
             <p className="home-kicker">
-              <L
-                en={demoPublic ? 'Patient-centred healthcare in Sasaram' : brand.officialName}
-                hi={demoPublic ? 'सासाराम में रोगी-केंद्रित स्वास्थ्य सेवा' : brand.hindiName}
-              />
+              <L en={brand.officialName} hi={brand.hindiName} />
             </p>
             <h1 id="home-title">
-              {demoPublic ? (
-                <>
-                  <L en="Care you can trust." hi="भरोसे के साथ देखभाल।" />
-                  <span>
-                    <L en="Closer to home." hi="आपके अपने शहर में।" />
-                  </span>
-                </>
-              ) : (
-                <L en={hero?.title || brand.officialName} hi={hero?.titleHi || brand.hindiName} />
-              )}
+              <L en={hero?.title || brand.officialName} hi={hero?.titleHi || brand.hindiName} />
             </h1>
             <p className="home-hero-description">
-              {demoPublic ? (
-                <L
-                  en="Thoughtful medical care, clear communication and compassionate patient support."
-                  hi="संवेदनशील देखभाल, स्पष्ट संवाद और रोगियों के लिए सहानुभूतिपूर्ण सहयोग।"
-                />
-              ) : (
-                <L
-                  en={hero?.body || hero?.summary || s.description || 'Doctor profiles and information to plan your visit.'}
-                  hi={hero?.bodyHi || hero?.summaryHi || 'चिकित्सकों का परिचय और मुलाकात की योजना के लिए जानकारी।'}
-                />
-              )}
+              <L
+                en={
+                  hero?.body ||
+                  hero?.summary ||
+                  s.description ||
+                  'Doctor profiles and information to plan your visit.'
+                }
+                hi={hero?.bodyHi || hero?.summaryHi || 'चिकित्सकों का परिचय और मुलाकात की योजना के लिए जानकारी।'}
+              />
             </p>
             <div className="home-hero-actions">
               <Button href="#home-contact" variant="secondary">
@@ -146,7 +123,6 @@ export async function Homepage({
           </div>
           <ApprovedMedia
             slot="home-hero"
-            allowIllustration={false}
             className="home-authorized-photo"
             priority
             fallback={
@@ -162,12 +138,6 @@ export async function Homepage({
                 <p>
                   <L en={brand.officialName} hi={brand.hindiName} />
                 </p>
-                {demoPublic && (
-                  <span className="home-location">
-                    <Icon name="map" size={16} />
-                    <L en="Sasaram · Rohtas · Bihar" hi="सासाराम · रोहतास · बिहार" />
-                  </span>
-                )}
                 <small>
                   <L
                     en="Clear information. A thoughtful next step."
@@ -214,7 +184,7 @@ export async function Homepage({
       <div className="home-principal" id="home-doctor">
         <PrincipalDoctor doctor={principalDoctor(catalog, entries)} />
       </div>
-      {(blocks || about) && (
+      {about && (
         <section className="home-about home-section site-container">
           <div>
             <p className="home-kicker">
@@ -230,12 +200,9 @@ export async function Homepage({
           </div>
           <div>
             <p>
-              <HospitalCopy
-                en={blocks?.introduction.en || about?.summary || ''}
-                hi={blocks?.introduction.hi || about?.summaryHi}
-              />
+              <HospitalCopy en={about?.summary || ''} hi={about?.summaryHi} />
             </p>
-            {!blocks && about?.body && (
+            {about?.body && (
               <p className="home-about-philosophy">
                 <L en={about.body} hi={about.bodyHi} />
               </p>
@@ -326,7 +293,6 @@ export async function Homepage({
         </div>
         <ApprovedMedia
           slot="home-facilities"
-          allowIllustration={false}
           className="home-facility-photo"
           fallback={
             <div className="home-facility-note">
@@ -336,11 +302,8 @@ export async function Homepage({
               </h3>
               <p>
                 <L
-                  en={
-                    blocks?.patientSupport.en ||
-                    'Confirm visit timings, charges and support arrangements before travelling.'
-                  }
-                  hi={blocks?.patientSupport.hi || 'आने से पहले समय, शुल्क और सहायता की व्यवस्था की पुष्टि करें।'}
+                  en="Confirm visit timings, charges and support arrangements before travelling."
+                  hi="आने से पहले समय, शुल्क और सहायता की व्यवस्था की पुष्टि करें।"
                 />
               </p>
               <LanguageLink href="/patient-information">
@@ -423,7 +386,7 @@ export async function Homepage({
           <HealthCardRow entries={articles} allEntries={entries} />
         </section>
       )}
-      {(demoPublic || entries.some((e) => e.kind === 'faq')) && (
+      {entries.some((e) => e.kind === 'faq') && (
         <section className="home-faq home-section site-container">
           <div>
             <p className="home-kicker">
@@ -471,10 +434,7 @@ export async function Homepage({
               </dt>
               <dd>
                 {s.address ? (
-                  <L
-                    en={s.address}
-                    hi={draft ? 'रौज़ा रोड, विद्यासागर स्कूल के पास, सासाराम, रोहतास, बिहार' : s.address}
-                  />
+                  <L en={s.address} hi={s.address} />
                 ) : (
                   <L
                     en="Contact the hospital for the confirmed address."
@@ -509,19 +469,6 @@ export async function Homepage({
                   <L en="Visiting information" hi="मुलाकात का समय" />
                 </dt>
                 <dd>{s.hours}</dd>
-              </div>
-            )}
-            {draft && (
-              <div>
-                <dt>
-                  <L en="Consultation hours" hi="परामर्श का समय" />
-                </dt>
-                <dd>
-                  {draft.master.hospital.doctorConsultationSchedule.value.start}–
-                  {draft.master.hospital.doctorConsultationSchedule.value.end}
-                  <br />
-                  <L en="Weekly closing: Saturday" hi="साप्ताहिक अवकाश: शनिवार" />
-                </dd>
               </div>
             )}
             <div>

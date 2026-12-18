@@ -1,6 +1,5 @@
 import { PageHero } from '../../components/page-hero';
 import { CallbackForm } from '../../components/callback';
-import { demoPublic } from '../../lib/live';
 import { portalUrl } from '../../lib/config';
 import { Button, L } from '@hms/ui';
 export const metadata = {
@@ -33,7 +32,7 @@ export default function Page() {
             <L en="Contact hospital" hi="अस्पताल से संपर्क करें" />
           </Button>
         </div>
-        <CallbackForm demo={demoPublic} portalUrl={portalUrl} />
+        <CallbackForm portalUrl={portalUrl} />
       </section>
     </>
   );

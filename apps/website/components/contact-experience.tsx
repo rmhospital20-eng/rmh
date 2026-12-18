@@ -1,5 +1,5 @@
 import { brand, Button, Icon, L } from '@hms/ui';
-import { publicCatalog, publicSettings, demoPublic } from '../lib/live';
+import { publicCatalog, publicSettings } from '../lib/live';
 import { patientActions } from '../lib/patient-actions';
 import { portalUrl } from '../lib/config';
 import { LocationMap } from './location-map';
@@ -8,8 +8,7 @@ import { CallbackForm } from './callback';
 
 export async function ContactExperience() {
   const [s, catalog] = await Promise.all([publicSettings(), publicCatalog()]);
-  const actions = patientActions(catalog, s, demoPublic);
-  const draft = demoPublic ? (await import('../lib/identity-drafts')).identityDrafts() : null;
+  const actions = patientActions(catalog, s);
   return (
     <div className="contact-page-layout">
       <div className="contact-experience">
@@ -34,10 +33,7 @@ export async function ContactExperience() {
               </dt>
               <dd>
                 {s.address ? (
-                  <L
-                    en={s.address}
-                    hi={draft ? 'रौज़ा रोड, विद्यासागर स्कूल के पास, सासाराम, रोहतास, बिहार' : s.address}
-                  />
+                  <L en={s.address} hi={s.address} />
                 ) : (
                   <L en="Ask reception for directions." hi="रास्ते के लिए रिसेप्शन से पूछें।" />
                 )}
@@ -64,23 +60,7 @@ export async function ContactExperience() {
                 </dd>
               </div>
             )}
-            {draft && (
-              <div>
-                <dt>
-                  <Icon name="clock" />
-                  <L en="Consultation hours" hi="परामर्श का समय" />
-                </dt>
-                <dd>
-                  <strong>
-                    {draft.master.hospital.doctorConsultationSchedule.value.start}–
-                    {draft.master.hospital.doctorConsultationSchedule.value.end}
-                  </strong>
-                  <br />
-                  <L en="Weekly closing: Saturday" hi="साप्ताहिक अवकाश: शनिवार" />
-                </dd>
-              </div>
-            )}
-            {!draft && s.hours && (
+            {s.hours && (
               <div>
                 <dt>
                   <L en="Opening hours" hi="खुलने का समय" />
@@ -89,7 +69,12 @@ export async function ContactExperience() {
               </div>
             )}
           </dl>
-          {s.appointmentPhone && s.appointmentPhone !== s.phone && <p><L en="Appointment enquiries" hi="अपॉइंटमेंट की जानकारी" />: <a href={`tel:${s.appointmentPhone}`}>{s.appointmentPhone}</a></p>}
+          {s.appointmentPhone && s.appointmentPhone !== s.phone && (
+            <p>
+              <L en="Appointment enquiries" hi="अपॉइंटमेंट की जानकारी" />:{' '}
+              <a href={`tel:${s.appointmentPhone}`}>{s.appointmentPhone}</a>
+            </p>
+          )}
           <div className="contact-inline-actions">
             {s.phone && (
               <Button href={`tel:${s.phone}`} icon="phone">
@@ -118,9 +103,7 @@ export async function ContactExperience() {
           <Button href="/patient-information" variant="secondary">
             <L en="Prepare for your visit" hi="मुलाकात की तैयारी करें" />
           </Button>
-          {!demoPublic && process.env.HMS_CALLBACK_ENABLED === 'true' && (
-            <CallbackForm demo={false} portalUrl={portalUrl} />
-          )}
+          <CallbackForm portalUrl={portalUrl} />
         </aside>
       </div>
       {(s.mapQuery || s.address) && (

@@ -2,7 +2,7 @@ import { Icon, L, LanguageLink } from '@hms/ui';
 import { PageHero } from './page-hero';
 import { ApprovedMedia } from './approved-media';
 import { DoctorBookingAction } from './doctor-booking';
-import { demoPublic, type PublicDoctor } from '../lib/live';
+import type { PublicDoctor } from '../lib/live';
 import { publicMedia } from '../lib/media';
 import { MediaCarousel } from './media-community';
 import { HospitalCopy } from './hospital-copy';
@@ -13,7 +13,6 @@ export async function DoctorProfile({
   doctor: PublicDoctor;
   language: 'en' | 'hi';
 }) {
-  const draft = demoPublic ? (await import('../lib/identity-drafts')).identityDrafts() : null;
   return (
     <>
       <PageHero
@@ -89,18 +88,6 @@ export async function DoctorProfile({
               }).format(d.feePaise / 100)}
             </p>
           )}
-          {draft && (
-            <>
-              <p>
-                <L en="Consultation hours" hi="परामर्श का समय" />:{' '}
-                {draft.master.hospital.doctorConsultationSchedule.value.start}–
-                {draft.master.hospital.doctorConsultationSchedule.value.end}
-              </p>
-              <p>
-                <L en="Weekly closing: Saturday" hi="साप्ताहिक अवकाश: शनिवार" />
-              </p>
-            </>
-          )}
           {!d.preview && !!d.schedule?.length && (
             <ul>
               {d.schedule.map((s, i) => (
@@ -125,7 +112,7 @@ export async function DoctorProfile({
         </aside>
       </div>
       <MediaCarousel
-        stories={(await publicMedia()).filter((s) => s.doctorSlug === d.slug && (demoPublic || !d.preview))}
+        stories={(await publicMedia()).filter((s) => s.doctorSlug === d.slug && !d.preview)}
         related
         autoPlay
       />

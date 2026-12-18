@@ -1,10 +1,8 @@
 import 'server-only';
 import { cache } from 'react';
-import { demoPublic, publicMediaEntries, publicCatalog } from './live';
+import { publicMediaEntries, publicCatalog } from './live';
 import { orderMedia, projectPublishedMedia, type MediaStory } from './media-contract';
 export const publicMedia = cache(async (): Promise<MediaStory[]> => {
-  if (process.env.NODE_ENV === 'development' && demoPublic)
-    return (await import('./development-media')).developmentMedia();
   const [entries, catalog] = await Promise.all([publicMediaEntries(), publicCatalog()]);
   const stories = entries
     .map((e) => projectPublishedMedia(e, catalog?.doctors))

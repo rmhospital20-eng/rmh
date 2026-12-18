@@ -41,7 +41,9 @@ export async function PageHero({
                 <span>/</span>
               </>
             )}
-            <span aria-current="page"><L en={title} /></span>
+            <span aria-current="page">
+              <L en={title} />
+            </span>
           </nav>
           <span className="eyebrow">{eyebrow}</span>
           <h1>

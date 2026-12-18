@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { Button, Icon, L, LanguageLink } from '@hms/ui';
-import { demoPublic, hospitalName, type PublicEntry } from '../lib/live';
+import { hospitalName, type PublicEntry } from '../lib/live';
 import { siteUrl, portalUrl } from '../lib/config';
 import { healthCard, bodySections, healthDate } from '../lib/health-presentation';
 import { HealthCard, HealthExplorer, HealthPicture, HealthContents } from './health-explorer';
@@ -199,7 +199,7 @@ export async function HealthArticlePage({
   language: 'en' | 'hi';
 }) {
   const card = await healthCard(entry, entries),
-    editorial = demoPublic ? entry.editorial : undefined;
+    editorial = entry.editorial;
   const sections =
     editorial?.sections || bodySections(language === 'hi' ? entry.bodyHi || entry.body : entry.body);
   const contentLanguage = language === 'hi' && entry.bodyHi ? 'hi' : 'en';

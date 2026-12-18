@@ -1,13 +1,13 @@
 import 'server-only';
 import { cache } from 'react';
 import { brand, hospitalDisplayText } from '@hms/ui';
-import { policyDrafts, type PolicyDocument } from '@hms/types';
-import { resolveContentMode, publishablePhone } from './content-mode';
+import { policyDrafts, HOSPITAL_BRANCH_CODE, type PolicyDocument } from '@hms/types';
 import { publishedCatalog } from './published-catalog';
 import type { HealthEditorial } from './health-articles';
-export const contentMode = resolveContentMode(process.env);
-export const demoPublic = contentMode === 'development';
-export const publicLive = !demoPublic;
+export function publishablePhone(value: string | undefined): boolean {
+  const normalized = value?.replace(/[\s()-]/g, '');
+  return !!normalized && /^\+?[1-9]\d{9,14}$/.test(normalized) && !/0{8}/.test(normalized);
+}
 export const hospitalName = brand.officialName;
 export const hospitalDescription =
   'Find your doctor, plan an outpatient visit and stay connected to your care.';
@@ -19,7 +19,17 @@ export const hospitalAddress = '',
 export const indexLive = false;
 export type PublicEntry = {
   mediaAssetId?: string;
-  website?: { featured?: boolean; displayOrder?: number; visible?: boolean; seoTitleHi?: string; seoDescriptionHi?: string; ogTitle?: string; ogTitleHi?: string; ogDescription?: string; ogDescriptionHi?: string };
+  website?: {
+    featured?: boolean;
+    displayOrder?: number;
+    visible?: boolean;
+    seoTitleHi?: string;
+    seoDescriptionHi?: string;
+    ogTitle?: string;
+    ogTitleHi?: string;
+    ogDescription?: string;
+    ogDescriptionHi?: string;
+  };
   editorial?: HealthEditorial;
   mediaSlot?: string;
   mediaPath?: string;
@@ -126,14 +136,12 @@ export async function publicRPC<T>(name: string, params: Record<string, string>)
   }
 }
 const org = () => ({ p_slug: process.env.HMS_ORGANIZATION_SLUG || '' });
-const scope = () => ({ ...org(), p_branch: process.env.HMS_BRANCH_CODE || '' });
+const scope = () => ({ ...org(), p_branch: HOSPITAL_BRANCH_CODE });
 const stagingUnblocked =
   process.env.NODE_ENV !== 'production' ||
-  process.env.HMS_STAGING_DEMO === 'true' ||
   process.env.VERCEL_ENV === 'preview' ||
   process.env.VERCEL_GIT_COMMIT_REF === 'staging';
 export const publicCatalog = cache(async (): Promise<Catalog | null> => {
-  if (demoPublic) return (await import('./showcase')).showcaseCatalog;
   if (!(await publicSettings()).launchReady) return null;
   const catalog = await publicRPC<Catalog>('hms_catalog', scope());
   // The RPC already requires active, published, verified branch doctors. Never
@@ -161,14 +169,12 @@ const publishedContent = cache(async () => {
   return (await publicRPC<PublicEntry[]>('hms_public_content', org())) || [];
 });
 export const publicContent = cache(async () => {
-  if (demoPublic) return (await import('./showcase')).showcaseContent;
   return (await publishedContent()).filter((e) => e.category !== 'media-community');
 });
 export const publicMediaEntries = cache(async () =>
-  demoPublic ? [] : (await publishedContent()).filter((e) => e.category === 'media-community'),
+  (await publishedContent()).filter((e) => e.category === 'media-community'),
 );
 export const publicSettings = cache(async (): Promise<HospitalPublicSettings> => {
-  if (demoPublic) return (await import('./showcase')).showcaseSettings;
   const settings = await publicRPC<HospitalPublicSettings>('hms_public_settings', scope());
   if (!settings?.launchReady) {
     if (!stagingUnblocked) return {};
@@ -194,8 +200,9 @@ export const publicPolicies = cache(async () => {
   if (rows.length > 0 || !stagingUnblocked) return rows;
   return Object.values(policyDrafts);
 });
+/** Only the production deployment with a published launch setting is indexable; staging/previews never are. */
 export async function canIndex() {
-  return !demoPublic && process.env.HMS_ALLOW_INDEXING === 'true' && !!(await publicSettings()).launchReady;
+  return !stagingUnblocked && !!(await publicSettings()).launchReady;
 }
 export const contentPath = (c: PublicEntry) =>
   c.category === 'media-community'

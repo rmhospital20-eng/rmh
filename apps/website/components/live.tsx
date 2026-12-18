@@ -1,14 +1,7 @@
 import { PageHero } from './page-hero';
 import { ApprovedMedia } from './approved-media';
 import { brand, Button, Icon, Notice, L, LanguageLink } from '@hms/ui';
-import {
-  publicCatalog,
-  publicContent,
-  publicSettings,
-  contentPath,
-  demoPublic,
-  type PublicEntry,
-} from '../lib/live';
+import { publicCatalog, publicContent, publicSettings, contentPath, type PublicEntry } from '../lib/live';
 import { DoctorDirectory } from './directory';
 import { ContactExperience } from './contact-experience';
 import { PatientSupport } from './patient-support';
@@ -118,7 +111,19 @@ export async function LiveHome() {
       catalog={catalog}
       entries={entries}
       settings={settings}
-      faq={<FAQ entries={entries.filter((e) => e.kind === 'faq' && (!entries.some(item => item.kind === 'faq' && item.website?.featured) || e.website?.featured)).slice(0, 4)} includeDefault={demoPublic} />}
+      faq={
+        <FAQ
+          entries={entries
+            .filter(
+              (e) =>
+                e.kind === 'faq' &&
+                (!entries.some((item) => item.kind === 'faq' && item.website?.featured) ||
+                  e.website?.featured),
+            )
+            .slice(0, 4)}
+          includeDefault={false}
+        />
+      }
     />
   );
 }
@@ -137,7 +142,7 @@ export async function LivePage({
   if (
     ['patient-information', 'booking-guide'].includes(section) &&
     !slug &&
-    (demoPublic || !entries.some((e) => e.kind === 'page' && e.slug === section))
+    !entries.some((e) => e.kind === 'page' && e.slug === section)
   )
     return <PatientSupport booking={section === 'booking-guide'} />;
   if (section === 'about' && !slug)
@@ -318,7 +323,7 @@ export async function LivePage({
                   ? `service-${entry.slug}`
                   : entry?.kind === 'landing'
                     ? `announcement-${entry.slug}`
-                  : `${section}-content`
+                    : `${section}-content`
             }
             className="content-photo"
           />
@@ -326,11 +331,9 @@ export async function LivePage({
             <div className="article-byline">
               <p>
                 {entry.author} ·{' '}
-                {!demoPublic && (
-                  <>
-                    <L en="Clinically reviewed by" /> {entry.reviewer}
-                  </>
-                )}
+                <>
+                  <L en="Clinically reviewed by" /> {entry.reviewer}
+                </>
               </p>
               {(entry.publishedAt || entry.lastReviewed) && (
                 <p>

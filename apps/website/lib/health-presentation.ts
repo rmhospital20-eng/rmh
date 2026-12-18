@@ -1,7 +1,7 @@
 import 'server-only';
 import { access } from 'node:fs/promises';
 import path from 'node:path';
-import { demoPublic, type PublicEntry } from './live';
+import type { PublicEntry } from './live';
 import type { HealthSection } from './health-articles';
 
 export type HealthCardData = {
@@ -21,20 +21,17 @@ export type HealthCardData = {
   pending: boolean;
 };
 export async function healthCard(entry: PublicEntry, allEntries: PublicEntry[]): Promise<HealthCardData> {
-  const editorial = demoPublic ? entry.editorial : undefined;
   const media = allEntries.find((e) => e.mediaSlot === `article-${entry.slug}` && e.mediaPath && e.mediaAlt);
-  const illustration = demoPublic
-    ? (await import('./showcase')).showcaseMedia[`article-${entry.slug}`]
-    : undefined;
-  let image = editorial?.image || media?.mediaPath || illustration?.src;
-  const imageAlt = editorial?.imageAlt || media?.mediaAlt || illustration?.alt || '';
+  let image = media?.mediaPath;
+  const imageAlt = media?.mediaAlt || '';
   if (image) {
     const root = path.resolve(process.cwd(), 'public'),
       file = path.resolve(root, '.' + image);
     if (!image.startsWith('/') || !file.startsWith(root + path.sep)) image = undefined;
     else {
       try {
-        if (!(media?.mediaAssetId && image === `/media/approved/${media.mediaAssetId}.webp`)) await access(file);
+        if (!(media?.mediaAssetId && image === `/media/approved/${media.mediaAssetId}.webp`))
+          await access(file);
       } catch {
         image = undefined;
       }
@@ -48,14 +45,13 @@ export async function healthCard(entry: PublicEntry, allEntries: PublicEntry[]):
     summary: entry.summary || '',
     summaryHi: entry.summaryHi,
     category: entry.category || 'Patient information',
-    season: editorial?.season || 'Year-round',
-    tags: editorial?.tags || [],
+    season: 'Year-round',
+    tags: [],
     image,
     imageAlt,
-    imageAltHi: editorial?.imageAltHi,
     minutes: Math.max(2, Math.ceil(words / 200)),
-    updated: editorial?.updated || entry.lastReviewed || entry.publishedAt,
-    pending: !!editorial || !entry.reviewer || !entry.lastReviewed,
+    updated: entry.lastReviewed || entry.publishedAt,
+    pending: !entry.reviewer || !entry.lastReviewed,
   };
 }
 export function bodySections(body: string): HealthSection[] {

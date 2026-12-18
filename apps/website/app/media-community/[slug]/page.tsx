@@ -17,10 +17,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       openGraph: { title: 'Media & Community', images: [] },
       twitter: { card: 'summary', images: [] },
     };
-  const entry = (await publicMediaEntries()).find(e => e.slug === slug);
+  const entry = (await publicMediaEntries()).find((e) => e.slug === slug);
   const path = `/media-community/${slug}`,
     title = (lang === 'hi' ? entry?.website?.seoTitleHi : entry?.seoTitle) || story.title[lang],
-    description = (lang === 'hi' ? entry?.website?.seoDescriptionHi : entry?.seoDescription) || story.summary[lang],
+    description =
+      (lang === 'hi' ? entry?.website?.seoDescriptionHi : entry?.seoDescription) || story.summary[lang],
     index = await canIndex();
   return {
     title,
@@ -32,7 +33,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     },
     openGraph: {
       title: (lang === 'hi' ? entry?.website?.ogTitleHi : entry?.website?.ogTitle) || title,
-      description: (lang === 'hi' ? entry?.website?.ogDescriptionHi : entry?.website?.ogDescription) || description,
+      description:
+        (lang === 'hi' ? entry?.website?.ogDescriptionHi : entry?.website?.ogDescription) || description,
       type: 'article',
       url: `/${lang}${path}`,
       locale: lang === 'hi' ? 'hi_IN' : 'en_IN',
@@ -69,7 +71,11 @@ export default async function Story({ params }: Props) {
   return (
     <MediaStoryPage
       story={story}
-      related={stories.filter((s) => s.slug !== slug && (!story.relatedSlugs?.length || story.relatedSlugs.includes(s.slug))).slice(0, 3)}
+      related={stories
+        .filter(
+          (s) => s.slug !== slug && (!story.relatedSlugs?.length || story.relatedSlugs.includes(s.slug)),
+        )
+        .slice(0, 3)}
       origin={shareOrigin}
     />
   );

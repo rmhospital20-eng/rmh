@@ -1,12 +1,12 @@
 import { Button, L } from '@hms/ui';
 import { PageHero } from './page-hero';
 import { bookingGuidance, visitGuidance } from '../lib/patient-guidance';
-import { publicCatalog, publicSettings, demoPublic } from '../lib/live';
+import { publicCatalog, publicSettings } from '../lib/live';
 import { patientActions } from '../lib/patient-actions';
 import { portalUrl } from '../lib/config';
 export async function PatientSupport({ booking = false }: { booking?: boolean }) {
   const [settings, catalog] = await Promise.all([publicSettings(), publicCatalog()]);
-  const actions = patientActions(catalog, settings, demoPublic);
+  const actions = patientActions(catalog, settings);
   const blocks = booking ? bookingGuidance : visitGuidance;
   return (
     <>

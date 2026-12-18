@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { Button, Field, Notice, L, Icon, hospitalConversion, useLanguage } from '@hms/ui';
 import { Captcha } from './captcha';
-export function CallbackForm({ demo, portalUrl }: { demo: boolean; portalUrl: string }) {
+export function CallbackForm({ portalUrl }: { portalUrl: string }) {
   const language = useLanguage(),
     lock = useRef(false);
   const [name, setName] = useState(''),
@@ -14,12 +14,6 @@ export function CallbackForm({ demo, portalUrl }: { demo: boolean; portalUrl: st
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState(''),
     [ok, setOk] = useState(false);
-  if (demo)
-    return (
-      <p>
-        <L en="Contact the hospital for callback enquiries." hi="कॉलबैक के लिए अस्पताल से संपर्क करें।" />
-      </p>
-    );
   return (
     <form
       className="callback-form callback-card"
@@ -31,24 +25,18 @@ export function CallbackForm({ demo, portalUrl }: { demo: boolean; portalUrl: st
         setMsg('');
         setOk(false);
         try {
-          if (!demo) {
-            const r = await fetch(portalUrl.replace(/\/$/, '') + '/api/public/inquiry', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ name, phone, category, consent, token }),
-              credentials: 'omit',
-              cache: 'no-store',
-            });
-            const result = await r.json();
-            if (!r.ok) throw new Error(result.error || 'Unable to submit');
-            hospitalConversion('callback_requested', language);
-          }
+          const r = await fetch(portalUrl.replace(/\/$/, '') + '/api/public/inquiry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, phone, category, consent, token }),
+            credentials: 'omit',
+            cache: 'no-store',
+          });
+          const result = await r.json();
+          if (!r.ok) throw new Error(result.error || 'Unable to submit');
+          hospitalConversion('callback_requested', language);
           setOk(true);
-          setMsg(
-            demo
-              ? 'Preview request recorded locally. No message was sent.'
-              : 'Request received. Reception can contact you during working hours.',
-          );
+          setMsg('Request received. Reception can contact you during working hours.');
           setName('');
           setPhone('+91');
           setConsent(false);
@@ -130,12 +118,10 @@ export function CallbackForm({ demo, portalUrl }: { demo: boolean; portalUrl: st
           <L en="." hi=" को स्वीकार करता/करती हूँ।" />
         </span>
       </label>
-      {!demo && (
-        <div className="callback-verification">
-          <Captcha onToken={setToken} resetKey={reset} />
-        </div>
-      )}
-      <Button type="submit" disabled={busy || !consent || (!demo && !token)} icon="phone">
+      <div className="callback-verification">
+        <Captcha onToken={setToken} resetKey={reset} />
+      </div>
+      <Button type="submit" disabled={busy || !consent || !token} icon="phone">
         <L
           en={busy ? 'Sending request…' : 'Request callback'}
           hi={busy ? 'अनुरोध भेज रहे हैं…' : 'कॉलबैक का अनुरोध करें'}

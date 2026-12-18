@@ -1,11 +1,7 @@
 import type { Catalog, HospitalPublicSettings } from './live';
 /** Display gates complement, and never replace, the existing booking server checks. */
-export function patientActions(
-  catalog: Catalog | null,
-  settings: HospitalPublicSettings,
-  development: boolean,
-) {
-  const access = !development && settings.launchReady === true && settings.preview !== true;
+export function patientActions(catalog: Catalog | null, settings: HospitalPublicSettings) {
+  const access = settings.launchReady === true && settings.preview !== true;
   return {
     access,
     book:

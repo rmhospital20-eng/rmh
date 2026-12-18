@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveContentMode } from './lib/content-mode';
 /** Stable language URLs; the public website remains separate from the portal/PWA. */
 export function proxy(request: NextRequest) {
   const imageRequest = request.nextUrl.pathname === '/_next/image';
@@ -9,12 +8,12 @@ export function proxy(request: NextRequest) {
   } catch {
     /* Malformed paths are handled by the router. */
   }
-  // Development media must never enter the persistent Next image optimizer cache.
-  if (imageRequest && (assetPath.startsWith('/api/development-media') || /^\/media\/approved\/[0-9a-f-]{36}\.webp$/i.test(assetPath))) {
+  // Runtime approved media must never enter the persistent Next image optimizer cache.
+  if (imageRequest && /^\/media\/approved\/[0-9a-f-]{36}\.webp$/i.test(assetPath)) {
     return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
   if (assetPath.startsWith('/images/') || imageRequest) {
-    if (assetPath.startsWith('/images/') && resolveContentMode(process.env) !== 'development') {
+    if (assetPath.startsWith('/images/')) {
       return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     }
     return NextResponse.next();
