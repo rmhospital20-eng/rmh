@@ -3642,13 +3642,14 @@ ul.queue-summary {
   min-height: 36px;
   padding: 6px 9px;
 }
-.calendar-week,
+/* div only: the appointment calendar root (a section) also carries .calendar-week for its week view. */
+div.calendar-week,
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
-.calendar-week {
+div.calendar-week {
   text-align: center;
   color: #526c78;
   font-size: 0.8rem;
