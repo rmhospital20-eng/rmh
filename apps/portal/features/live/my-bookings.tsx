@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Brand, Button, Notice, L } from '@hms/ui';
+import { Brand, Button, Notice, L, brand } from '@hms/ui';
 import { api, message, type BookingRecord } from './client';
 import { BookingRecords } from './booking-records';
 export function MyBookings({ websiteUrl }: { websiteUrl: string }) {
@@ -23,7 +23,7 @@ export function MyBookings({ websiteUrl }: { websiteUrl: string }) {
       <a className="back-link" href="/patient">
         <L en={'Patient records & preferences'} />
       </a>
-      <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
+      <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || brand.officialName} href={websiteUrl} />
       <div className="live-card-head">
         <h1>
           <L en="My appointments" />

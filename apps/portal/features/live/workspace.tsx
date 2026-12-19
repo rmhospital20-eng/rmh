@@ -1,7 +1,7 @@
 'use client';
 import { WebsiteManagement } from '../website';
 import { useEffect, useRef, useState } from 'react';
-import { Brand, Button, Field, Notice, Badge, Icon, Empty, L } from '@hms/ui';
+import { Brand, Button, Field, Notice, Badge, Icon, Empty, L, brand } from '@hms/ui';
 import { api, localDay, when, rupees, human, message } from './client';
 import { v2 } from './v2-client';
 import type { StaffContext } from '../../lib/server/supabase';
@@ -375,7 +375,7 @@ export function LiveWorkspace({
     <div className="live-shell">
       <aside className="live-sidebar">
         <Brand
-          name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'}
+          name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || brand.officialName}
           href={websiteUrl}
           sub="HMS workspace"
         />

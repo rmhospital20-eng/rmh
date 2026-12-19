@@ -1,7 +1,7 @@
 'use client';
 import { LoginVisual } from '../../components/login-visual';
 import { useState } from 'react';
-import { Brand, Button, Field, Notice, L } from '@hms/ui';
+import { Brand, Button, Field, Notice, L, brand } from '@hms/ui';
 import { api, message } from './client';
 import { Captcha } from './captcha';
 function confirmReason(reason?: string) {
@@ -76,7 +76,11 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
   return (
     <main id="main" className="login-shell">
       <div className="login-art">
-        <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} tone="white" />
+        <Brand
+          name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || brand.officialName}
+          href={websiteUrl}
+          tone="white"
+        />
         <div className="login-message">
           <span className="eyebrow">
             <L en="Secure workforce portal" />
@@ -102,7 +106,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
           }}
         >
           <div className="mobile-login-brand">
-            <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || 'Hospital'} href={websiteUrl} />
+            <Brand name={process.env.NEXT_PUBLIC_HOSPITAL_NAME || brand.officialName} href={websiteUrl} />
           </div>
           <span className="eyebrow">
             <L en={'Secure staff sign-in'} />
