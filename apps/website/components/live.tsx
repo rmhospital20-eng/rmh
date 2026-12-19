@@ -312,7 +312,11 @@ export async function LivePage({
     .slice(0, 3);
   return (
     <>
-      <PageHero title={title} description={entry?.summary || fallback?.description} parts={parts} />
+      <PageHero
+        title={title}
+        description={(language === 'hi' && entry?.summaryHi) || entry?.summary || fallback?.description}
+        parts={parts}
+      />
       <div className="site-container site-section detail-grid">
         <article className="surface detail-card public-copy">
           <ApprovedMedia
@@ -329,15 +333,10 @@ export async function LivePage({
           />
           {entry?.kind === 'article' && (
             <div className="article-byline">
-              <p>
-                {entry.author} ·{' '}
-                <>
-                  <L en="Clinically reviewed by" /> {entry.reviewer}
-                </>
-              </p>
+              <p>{entry.author}</p>
               {(entry.publishedAt || entry.lastReviewed) && (
                 <p>
-                  <L en="Published" /> {entry.publishedAt?.slice(0, 10)} · <L en="Last reviewed" />{' '}
+                  <L en="Published" /> {entry.publishedAt?.slice(0, 10)} · <L en="Last updated" />{' '}
                   {entry.lastReviewed}
                 </p>
               )}

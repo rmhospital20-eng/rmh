@@ -6,6 +6,8 @@ export async function WhatsAppContact({ inline = false }: { inline?: boolean } =
   const hi = (await headers()).get('x-hms-language') === 'hi';
   const phone = (settings.whatsapp || '').replace(/^\+/, '');
   const valid = /^[1-9]\d{7,14}$/.test(phone);
+  // The floating button only exists for a real number; it never links to another page instead.
+  if (!inline && !valid) return null;
   return (
     <a
       className={inline ? 'whatsapp-inline' : 'whatsapp-float'}

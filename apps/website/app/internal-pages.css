@@ -271,3 +271,14 @@ main [id] {
     position: static;
   }
 }
+
+.about-copy h2 {
+  margin: 2rem 0 0.5rem;
+}
+.about-copy p {
+  margin: 0 0 1rem;
+  line-height: 1.7;
+}
+.about-copy > p:last-of-type {
+  margin-top: 1.75rem;
+}

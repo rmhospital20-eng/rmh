@@ -279,17 +279,10 @@ export async function HealthArticlePage({
           <span>{card.minutes} min read</span>
           {card.updated && (
             <span>
-              {card.pending ? 'Updated' : 'Reviewed'}{' '}
-              <time dateTime={card.updated}>{healthDate(card.updated)}</time>
+              Updated <time dateTime={card.updated}>{healthDate(card.updated)}</time>
             </span>
           )}
         </div>
-        {!card.pending && (
-          <p className="health-review-label reviewed">
-            <Icon name="shield" size={16} />
-            Clinical review: {entry.reviewer}
-          </p>
-        )}
         {language === 'hi' && !entry.bodyHi && (
           <p className="health-language-note" lang="hi">
             यह लेख अंग्रेज़ी में पढ़ें।

@@ -202,11 +202,6 @@ export async function Homepage({
             <p>
               <HospitalCopy en={about?.summary || ''} hi={about?.summaryHi} />
             </p>
-            {about?.body && (
-              <p className="home-about-philosophy">
-                <L en={about.body} hi={about.bodyHi} />
-              </p>
-            )}
           </div>
         </section>
       )}

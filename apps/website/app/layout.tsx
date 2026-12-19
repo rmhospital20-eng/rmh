@@ -13,6 +13,7 @@ import './homepage.css';
 import './carousel-refinements.css';
 import './internal-pages.css';
 import { WebsiteHeader, WebsiteFooter } from '../components/chrome';
+import { WhatsAppContact } from '../components/whatsapp';
 import { siteUrl } from '../lib/config';
 import { brand, faviconLinks, LanguageProvider } from '@hms/ui';
 const baseMetadata: Metadata = {
@@ -85,6 +86,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
               <WebsiteHeader />
               <main id="main">{children}</main>
               <WebsiteFooter />
+              <WhatsAppContact />
             </>
           )}
         </LanguageProvider>
