@@ -1,9 +1,10 @@
 // Explicit repository-content import: validated DRAFTS only, into the CMS review workflow.
 // - Dry run (default) validates and writes review/website-phase7/draft-import-plan.json. No database writes.
-// - --apply-local saves the drafts through the real hms_website_content_save RPC as the synthetic content
-//   manager of the guarded disposable stack (tests/db/guard.cjs refuses every other target).
-// Nothing is submitted, approved or published here: review and release stay with other people, and no image
-// asset is imported (no authorised doctor portrait exists in the repository; uploads go through the portal).
+// - --apply-local registers the health-guide illustrations as pending assets and saves every document as a draft
+//   through the real RPCs, as the synthetic content manager of the guarded disposable stack
+//   (tests/db/guard.cjs refuses every other target).
+// - --publish-local additionally runs asset review/release and content submit/approve/publish with three different
+//   synthetic users, recorded as owner-approved. No doctor or premises photo is imported: none is authorised.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { blankWebsiteDocument, blankWebsiteMedia } = require('../packages/types/website.ts');
@@ -139,7 +140,18 @@ const page = (slug, src, block, title, titleHi, order, extra = {}) => {
 };
 const pages = [
   page('home-hero', bilingual.home, 'introduction', bilingual.home.heading.en, bilingual.home.heading.hi, 0),
-  page('about', bilingual.about, 'introduction', bilingual.about.heading.en, bilingual.about.heading.hi, 1),
+  {
+    ...page(
+      'about',
+      bilingual.about,
+      'introduction',
+      bilingual.about.heading.en,
+      bilingual.about.heading.hi,
+      1,
+    ),
+    body: require('./data/website-content.cjs').aboutBody().en,
+    bodyHi: require('./data/website-content.cjs').aboutBody().hi,
+  },
 ];
 // The biography is a draft for the verified doctor record only; it is skipped when no eligible doctor exists.
 const doctorSlug = 'dr-ambedkar-ranjan';
@@ -153,72 +165,221 @@ const doctorDraft = (doctorId) =>
     0,
     { doctorId },
   );
-const documents = [...pages, ...stories];
+const extra = require('./data/website-content.cjs');
+const facilities = extra.facilityDocuments();
+const services = extra.serviceDocuments(null); // departmentId is resolved against the target database when applying
+const health = extra.healthArticles();
+const articles = health.map((h) => h.document);
+const documents = [...pages, ...facilities, ...services, ...articles, ...stories];
+for (const d of documents) assert.deepEqual(websiteIssues(d), [], d.slug);
 assert.ok(
   !/SRC-|RM-PR-|sha256|assetRefs|productionApproved|requiresOwnerApproval|permissionStatus|Internal review note|[A-Z]:[\\/]/.test(
     JSON.stringify(documents),
   ),
 );
+const args = new Set(process.argv.slice(2));
+const apply = args.has('--apply-local');
+const publish = args.has('--publish-local');
 const plan = {
-  reviewedOn: '2026-12-02',
-  mode: process.argv.includes('--apply-local') ? 'guarded-disposable-stack' : 'dry-run',
+  reviewedOn: '2026-12-19',
+  mode: apply ? 'guarded-disposable-stack' : 'dry-run',
   documents,
-  conditionalDocuments: ['doctor-' + doctorSlug],
-  assetBytesImported: false,
-  publicationRequested: false,
+  conditionalDocuments: ['principal-doctor', 'doctor-' + doctorSlug],
+  images: health.map((h) => ({ slug: h.image.slug, alt: h.image.alt, altHi: h.image.altHi })),
+  publicationRequested: publish,
 };
 fs.mkdirSync('review/website-phase7', { recursive: true });
 fs.writeFileSync('review/website-phase7/draft-import-plan.json', JSON.stringify(plan, null, 2) + '\n');
-if (!process.argv.includes('--apply-local')) {
+if (!apply) {
   console.log(
-    `DRY RUN: ${documents.length} validated public-field-only drafts (+1 doctor biography when the verified doctor exists). No database or storage writes.`,
+    `DRY RUN: ${documents.length} validated public-field-only drafts and ${health.length} images (+ principal-doctor pointer and biography when the verified doctor exists). No database or storage writes.`,
   );
   process.exit(0);
 }
 (async () => {
+  const { randomUUID } = require('node:crypto');
   const L = require('../tests/db/lib.cjs');
   L.stackEnv(); // runs the full disposable-stack guard; throws for anything else
   const fx = L.loadState();
   const org = fx.org1.id;
   const branch = fx.branches.main.id;
+  // Three different people, as the governed workflow requires: author, reviewer, publisher.
   const editor = await L.signInAal2(fx.users.content1);
-  const dash = await L.rpc(editor, 'hms_website_dashboard', { p_org: org, p_branch: branch });
-  if (!dash.ok) throw new Error('dashboard: ' + dash.message);
-  const doctor = dash.data.doctors.find((d) => d.slug === doctorSlug);
-  const queue = [...documents];
+  const reviewer = await L.signInAal2(fx.users.doctorB);
+  const publisher = await L.signInAal2(fx.users.admin1);
+  const call = (client, name, extraArgs) =>
+    L.rpc(client, name, { p_org: org, p_branch: branch, ...extraArgs });
+  const dash = async () => {
+    const r = await call(editor, 'hms_website_dashboard', {});
+    if (!r.ok) throw new Error('dashboard: ' + r.message);
+    return r.data;
+  };
   const results = [];
-  if (doctor) queue.push(doctorDraft(doctor.id));
+  const note = (r) => results.push(r);
+  const start = await dash();
+  const doctor = start.doctors.find((d) => d.slug === doctorSlug);
+  const department = start.departments.find((d) => /^general medicine$/i.test(d.name));
+
+  // 1. Images: derive, store privately, register as pending assets (same steps as the portal upload route).
+  const sharp = require('../apps/portal/node_modules/sharp');
+  const { createHash } = require('node:crypto');
+  const svc = L.serviceClient();
+  const assetIds = {};
+  for (const { image } of health) {
+    let asset = (await dash()).assets.find((a) => a.name === image.name);
+    if (!asset) {
+      const out = await sharp(fs.readFileSync(image.file), { limitInputPixels: 32000000, failOn: 'warning' })
+        .rotate()
+        .webp({ quality: 92 })
+        .toBuffer({ resolveWithObject: true });
+      const id = randomUUID();
+      const up = await svc.storage.from('hms-website-media').upload(`${org}/${id}.webp`, out.data, {
+        contentType: 'image/webp',
+        upsert: false,
+        cacheControl: '0',
+      });
+      if (up.error) throw new Error('storage: ' + up.error.message);
+      const reg = await L.rpc(svc, 'hms_website_asset_register', {
+        p_org: org,
+        p_branch: branch,
+        p_actor: fx.users.content1.id,
+        p_id: id,
+        p_data: {
+          name: image.name,
+          category: 'Health library images',
+          alt: image.alt,
+          altHi: image.altHi,
+          source: image.source,
+          width: out.info.width,
+          height: out.info.height,
+          bytes: out.data.byteLength,
+          digest: createHash('sha256').update(out.data).digest('hex'),
+        },
+      });
+      if (!reg.ok) throw new Error('asset ' + image.slug + ': ' + reg.message);
+      asset = { id };
+      note({ slug: 'asset:' + image.slug, action: 'registered-pending' });
+    }
+    assetIds[image.slug] = asset.id;
+  }
+
+  // 2. Drafts.
+  const queue = [...documents].map((d) => {
+    if (d.kind === 'article') return { ...d, assetId: assetIds[d.slug] };
+    if (d.slug === 'general-medicine' && department) return { ...d, departmentId: department.id };
+    return d;
+  });
+  if (doctor) queue.push(extra.principalPointer(doctorSlug), doctorDraft(doctor.id));
   else
-    results.push({
+    note({
       slug: 'doctor-' + doctorSlug,
       action: 'skipped',
       reason: 'no eligible published, verified doctor with this slug in this branch',
     });
   for (const document of queue) {
-    const existing = dash.data.items.find(
+    const existing = (await dash()).items.find(
       (i) => i.document.slug === document.slug && i.document.kind === document.kind,
     );
     if (existing) {
-      results.push({
-        slug: document.slug,
-        id: existing.id,
-        action: 'skipped-existing',
-        status: existing.status,
+      const canon = (v) =>
+        JSON.stringify(v, (_k, x) =>
+          x && typeof x === 'object' && !Array.isArray(x)
+            ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)))
+            : x,
+        );
+      if (existing.status !== 'published' || canon(existing.document) === canon(document)) {
+        note({ slug: document.slug, id: existing.id, action: 'skipped-existing', status: existing.status });
+        continue;
+      }
+      // Published text changed in the repository: save it as a new revision (the live version stays until published).
+      const revised = await call(editor, 'hms_website_content_save', {
+        p_id: existing.id,
+        p_version: existing.version,
+        p_document: document,
       });
+      note(
+        revised.ok
+          ? { slug: document.slug, id: existing.id, action: 'new-revision', status: 'draft' }
+          : { slug: document.slug, action: 'failed', reason: revised.message },
+      );
       continue;
     }
-    const saved = await L.rpc(editor, 'hms_website_content_save', {
-      p_org: org,
-      p_branch: branch,
+    const saved = await call(editor, 'hms_website_content_save', {
       p_id: null,
       p_version: 0,
       p_document: document,
     });
-    results.push(
+    note(
       saved.ok
         ? { slug: document.slug, id: saved.data.id, action: 'created-draft', status: 'draft' }
         : { slug: document.slug, action: 'failed', reason: saved.message },
     );
+  }
+
+  // 3. Optional: the real review/release/publish flow, with the owner as approver (recorded as such).
+  if (publish) {
+    const reference = 'Approved by the hospital owner in the local preview';
+    for (const { image } of health) {
+      for (let step = 0; step < 3; step++) {
+        const a = (await dash()).assets.find((x) => x.id === assetIds[image.slug]);
+        if (a.status === 'approved') break;
+        const [who, action, p_review] =
+          a.status === 'pending'
+            ? [
+                reviewer,
+                'review',
+                { reference, permissions: true, privacy: true, consent: true, institutional: true },
+              ]
+            : [publisher, 'release', {}];
+        const r = await call(who, 'hms_website_asset_transition', {
+          p_id: a.id,
+          p_version: a.version,
+          p_action: action,
+          p_review,
+        });
+        if (!r.ok) {
+          note({ slug: 'asset:' + image.slug, action: 'failed', reason: action + ': ' + r.message });
+          break;
+        }
+      }
+    }
+    const review = {
+      reference,
+      editorial: true,
+      translation: true,
+      permissions: true,
+      privacy: true,
+      consent: true,
+      institutional: true,
+      availability: true,
+      embedding: true,
+      resolveProvisional: true,
+    };
+    for (const document of queue) {
+      for (let step = 0; step < 3; step++) {
+        const item = (await dash()).items.find(
+          (i) => i.document.slug === document.slug && i.document.kind === document.kind,
+        );
+        if (!item || item.status === 'published') break;
+        const [who, action, p_review] =
+          item.status === 'draft'
+            ? [editor, 'submit', {}]
+            : item.status === 'medical_review'
+              ? [reviewer, 'approve', review]
+              : [publisher, 'publish', {}];
+        const r = await call(who, 'hms_website_content_transition', {
+          p_id: item.id,
+          p_version: item.version,
+          p_action: action,
+          p_review,
+        });
+        if (!r.ok) {
+          note({ slug: document.slug, action: 'failed', reason: action + ': ' + r.message });
+          break;
+        }
+        if (action === 'publish') note({ slug: document.slug, action: 'published' });
+      }
+    }
   }
   const resultsPath = 'review/website-phase7/draft-import-results.json';
   const history = fs.existsSync(resultsPath)
@@ -237,7 +398,10 @@ if (!process.argv.includes('--apply-local')) {
       2,
     ) + '\n',
   );
-  console.log(JSON.stringify(results, null, 1));
+  const tally = {};
+  for (const r of results) tally[r.action] = (tally[r.action] || 0) + 1;
+  console.log(JSON.stringify(tally));
+  for (const r of results.filter((x) => x.action === 'failed')) console.log('FAILED', r.slug, r.reason);
   if (results.some((r) => r.action === 'failed')) process.exit(1);
 })().catch((error) => {
   console.error(String(error.message || error));
