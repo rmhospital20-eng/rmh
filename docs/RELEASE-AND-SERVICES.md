@@ -38,6 +38,7 @@ Branch protection (GitHub rulesets, manual): on `staging` and `main` require a p
 ### Promoting staging to production
 
 > **Pre-launch checklist (before final staging sign-off & production promotion):**
+> - Work through [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md): it lists every setting, content item, photo, environment variable and provider key an owner must supply.
 > - There is no demo mode: `hms-website-stg` and `hms-portal-stg` always use live Supabase auth and **TOTP authenticator (`aal2` MFA)** are verified end-to-end before launch. The database (`hms_private.staff_permission`, `hms_private.staff_session_ok`, `hms_staff_context`) still enforces `aal2` in live mode.
 > - Complete the [website identity/content verification register](#website-identity-and-content-pre-release-verification) below. Website content Phase 1 prepares review material; it does not approve publication or production promotion. Keep optional unapproved media withheld.
 

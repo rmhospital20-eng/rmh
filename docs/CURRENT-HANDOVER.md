@@ -32,3 +32,4 @@ Offline source-component Chromium harness 30/30 (6 screens, 5 language/viewport 
 - No error tracking or log aggregation exists yet (deliberately deferred). Production errors are only visible in Vercel logs. Choose a vendor, add PHI scrubbing, and keep its DSN a normal optional credential.
 - No demo mode or feature env flags exist any more. Availability follows credentials, the database launch settings and roles. A single hospital branch (`HOSPITAL_BRANCH_CODE` = `MAIN` in `@hms/types`) is assumed.
 - `pnpm test:db` and the live Playwright suite need the disposable local Supabase stack and were not re-run after the demo/branch removal; run them before release.
+- Every place that needs real hospital details, content, photos, env vars and provider keys before launch is listed in [PRODUCTION-CHECKLIST.md](PRODUCTION-CHECKLIST.md).
