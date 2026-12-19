@@ -70,6 +70,7 @@ export function DoctorDirectory({
               <div className="directory-portrait">
                 <Image
                   src={d.portraitSrc}
+                  unoptimized
                   alt={language === 'hi' ? `${d.nameHi || d.name} की तस्वीर` : `Portrait of ${d.name}`}
                   fill
                   sizes="(max-width: 760px) 100vw, 33vw"

@@ -160,6 +160,13 @@ export const publicCatalog = cache(async (): Promise<Catalog | null> => {
         bio: translation?.body || doctor.bio,
         nameHi: translation?.titleHi || undefined,
         bioHi: translation?.bodyHi || undefined,
+        // Only an independently released CMS asset in this doctor's own slot can become a card portrait.
+        portraitSrc:
+          translation?.mediaSlot === `doctor-${doctor.slug}` &&
+          translation.mediaAssetId &&
+          translation.mediaPath === `/media/approved/${translation.mediaAssetId}.webp`
+            ? translation.mediaPath
+            : undefined,
       };
     }),
   };

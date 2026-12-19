@@ -1,4 +1,9 @@
-// Explicit, local-only repository preparation import. No web endpoint, deployment or automatic seeding.
+// Explicit repository-content import: validated DRAFTS only, into the CMS review workflow.
+// - Dry run (default) validates and writes review/website-phase7/draft-import-plan.json. No database writes.
+// - --apply-local saves the drafts through the real hms_website_content_save RPC as the synthetic content
+//   manager of the guarded disposable stack (tests/db/guard.cjs refuses every other target).
+// Nothing is submitted, approved or published here: review and release stay with other people, and no image
+// asset is imported (no authorised doctor portrait exists in the repository; uploads go through the portal).
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { blankWebsiteDocument, blankWebsiteMedia } = require('../packages/types/website.ts');
@@ -11,7 +16,7 @@ const canonical = [
 ];
 const inventory = JSON.parse(fs.readFileSync('docs/website-content/media-inventory.json', 'utf8'));
 const pair = (en, hi) => ({ en, hi });
-const documents = canonical.map((slug, index) => {
+const stories = canonical.map((slug, index) => {
   const source = inventory.stories.find((s) => s.slug === slug);
   assert.ok(source, 'Missing canonical dossier');
   const summary = pair(
@@ -108,56 +113,133 @@ const documents = canonical.map((slug, index) => {
   assert.deepEqual(websiteIssues(d), [], slug);
   return d;
 });
+// Public-field-only pages from the bilingual preparation package. Reviewer notes, source codes, "proposed" and
+// "pending verification" wording stay in the package; only the owner-confirmed identity sentences move across.
+const bilingual = JSON.parse(fs.readFileSync('docs/website-content/bilingual-content.json', 'utf8')).pages;
+const page = (slug, src, block, title, titleHi, order, extra = {}) => {
+  const text = src.blocks[block];
+  const d = {
+    ...blankWebsiteDocument('page'),
+    slug,
+    title,
+    titleHi,
+    summary: text.en,
+    summaryHi: text.hi,
+    body: text.en,
+    bodyHi: text.hi,
+    seoTitle: src.seoTitle.en,
+    seoTitleHi: src.seoTitle.hi,
+    seoDescription: src.metaDescription.en,
+    seoDescriptionHi: src.metaDescription.hi,
+    displayOrder: order,
+    ...extra,
+  };
+  assert.deepEqual(websiteIssues(d), [], slug);
+  return d;
+};
+const pages = [
+  page('home-hero', bilingual.home, 'introduction', bilingual.home.heading.en, bilingual.home.heading.hi, 0),
+  page('about', bilingual.about, 'introduction', bilingual.about.heading.en, bilingual.about.heading.hi, 1),
+];
+// The biography is a draft for the verified doctor record only; it is skipped when no eligible doctor exists.
+const doctorSlug = 'dr-ambedkar-ranjan';
+const doctorDraft = (doctorId) =>
+  page(
+    'doctor-' + doctorSlug,
+    bilingual.doctor,
+    'shortBiography',
+    bilingual.doctor.heading.en,
+    bilingual.doctor.heading.hi,
+    0,
+    { doctorId },
+  );
+const documents = [...pages, ...stories];
 assert.ok(
-  !/SRC-|RM-PR-|sha256|assetRefs|productionApproved|requiresOwnerApproval|permissionStatus|[A-Z]:[\\/]/.test(
+  !/SRC-|RM-PR-|sha256|assetRefs|productionApproved|requiresOwnerApproval|permissionStatus|Internal review note|[A-Z]:[\\/]/.test(
     JSON.stringify(documents),
   ),
 );
 const plan = {
   reviewedOn: '2026-12-02',
-  mode: process.argv.includes('--apply-local') ? 'explicit-owned-local-database' : 'dry-run',
+  mode: process.argv.includes('--apply-local') ? 'guarded-disposable-stack' : 'dry-run',
   documents,
+  conditionalDocuments: ['doctor-' + doctorSlug],
   assetBytesImported: false,
-  doctorMapped: false,
   publicationRequested: false,
 };
 fs.mkdirSync('review/website-phase7', { recursive: true });
 fs.writeFileSync('review/website-phase7/draft-import-plan.json', JSON.stringify(plan, null, 2) + '\n');
 if (!process.argv.includes('--apply-local')) {
-  console.log('DRY RUN: four validated public-field-only drafts. No database or storage writes.');
+  console.log(
+    `DRY RUN: ${documents.length} validated public-field-only drafts (+1 doctor biography when the verified doctor exists). No database or storage writes.`,
+  );
   process.exit(0);
 }
-const { rpc } = require('./website-cms-db.cjs'); // This adapter refuses every target except the marked owned temporary cluster.
-const results = [];
-for (const document of documents) {
-  const existing = rpc('editor', 'hms_website_dashboard').items.find(
-    (i) => i.document.slug === document.slug && i.document.kind === document.kind,
-  );
-  if (existing) {
+(async () => {
+  const L = require('../tests/db/lib.cjs');
+  L.stackEnv(); // runs the full disposable-stack guard; throws for anything else
+  const fx = L.loadState();
+  const org = fx.org1.id;
+  const branch = fx.branches.main.id;
+  const editor = await L.signInAal2(fx.users.content1);
+  const dash = await L.rpc(editor, 'hms_website_dashboard', { p_org: org, p_branch: branch });
+  if (!dash.ok) throw new Error('dashboard: ' + dash.message);
+  const doctor = dash.data.doctors.find((d) => d.slug === doctorSlug);
+  const queue = [...documents];
+  const results = [];
+  if (doctor) queue.push(doctorDraft(doctor.id));
+  else
     results.push({
-      slug: document.slug,
-      id: existing.id,
-      action: 'skipped-existing',
-      status: existing.status,
+      slug: 'doctor-' + doctorSlug,
+      action: 'skipped',
+      reason: 'no eligible published, verified doctor with this slug in this branch',
     });
-    continue;
+  for (const document of queue) {
+    const existing = dash.data.items.find(
+      (i) => i.document.slug === document.slug && i.document.kind === document.kind,
+    );
+    if (existing) {
+      results.push({
+        slug: document.slug,
+        id: existing.id,
+        action: 'skipped-existing',
+        status: existing.status,
+      });
+      continue;
+    }
+    const saved = await L.rpc(editor, 'hms_website_content_save', {
+      p_org: org,
+      p_branch: branch,
+      p_id: null,
+      p_version: 0,
+      p_document: document,
+    });
+    results.push(
+      saved.ok
+        ? { slug: document.slug, id: saved.data.id, action: 'created-draft', status: 'draft' }
+        : { slug: document.slug, action: 'failed', reason: saved.message },
+    );
   }
-  const saved = rpc('editor', 'hms_website_content_save', { p_id: null, p_version: 0, p_document: document });
-  results.push({ slug: document.slug, id: saved.id, action: 'created-draft', status: 'draft' });
-}
-const resultsPath = 'review/website-phase7/draft-import-results.json';
-const history = fs.existsSync(resultsPath) ? JSON.parse(fs.readFileSync(resultsPath, 'utf8')).runs || [] : [];
-fs.writeFileSync(
-  resultsPath,
-  JSON.stringify(
-    {
-      ...plan,
-      documents: undefined,
-      results,
-      runs: [...history, { at: new Date().toISOString(), results }].slice(-10),
-    },
-    null,
-    2,
-  ) + '\n',
-);
-console.log(JSON.stringify(results));
+  const resultsPath = 'review/website-phase7/draft-import-results.json';
+  const history = fs.existsSync(resultsPath)
+    ? JSON.parse(fs.readFileSync(resultsPath, 'utf8')).runs || []
+    : [];
+  fs.writeFileSync(
+    resultsPath,
+    JSON.stringify(
+      {
+        ...plan,
+        documents: undefined,
+        results,
+        runs: [...history, { at: new Date().toISOString(), results }].slice(-10),
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log(JSON.stringify(results, null, 1));
+  if (results.some((r) => r.action === 'failed')) process.exit(1);
+})().catch((error) => {
+  console.error(String(error.message || error));
+  process.exit(1);
+});
