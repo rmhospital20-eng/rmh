@@ -25,6 +25,11 @@ Derived from the repo at clone time (2026-11-25, commit `abd58ff`). Re-check pat
 4. **SQL** — `public.hms_*` RPCs (SECURITY DEFINER, call `hms_private.*` helpers) are the final boundary. Browser roles have no table grants; RLS enabled on every `hms.*` table; draft SELECT policies exist for appointments, patients, encounters, invoices, audit_logs.
 5. **Storage** — private bucket `hms-private-documents`; downloads via 60-second signed URL minted with the service role **after** `hms_v3_document_access`.
 
+## Database policy switch that changes the security posture
+`hms.security_policy.mfa_required` (migration `202612200046`, default `true`, owner-only, audited as `policy.mfa_required_changed`). When `false`, `hms_private.staff_session_ok`, `session_ok_for`, `user_onboarding_active`, the `*recent_mfa` step-up checks and `hms_staff_context` accept a live password-only session of an active, onboarded member. Org/membership/role/permission/assignment checks are unchanged. Local preview only; confirm `true` before launch. New-staff onboarding still enrols and approves an authenticator.
+
+`hms.security_policy.separate_duties` (migration `202612200047`, default `true`, owner-only, audited as `policy.separate_duties_changed`) controls whether website content, assets, hospital settings and policies need three different people (author, `cms.review`, `cms.publish`). When `false` the person-distinctness conditions in `hms_website_content_transition`, `hms_website_asset_transition`, `hms_product_settings` and `hms_product_policy_transition` are skipped; permissions are still required. Refund/reversal approval is separate and unchanged.
+
 ## Env switches that change the security posture
 `RAZORPAY_KEY_ID` prefix (`rzp_live_` accepted only when `productionDeployment()` is true); `NEXT_PUBLIC_PORTAL_URL` (CSRF origin; wrong value blocks or over-allows POSTs). Feature env flags (callback, notify, reconciliation, auto-refund, indexing, real-payments) were removed: availability follows credentials and DB launch settings.
 

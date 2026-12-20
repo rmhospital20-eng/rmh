@@ -23,3 +23,6 @@ tests/db/.state/
 
 # Local review screenshots, logs, and reports
 review/
+
+# Local test credentials (synthetic, disposable stack only)
+testcred.md

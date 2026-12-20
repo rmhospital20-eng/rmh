@@ -81,9 +81,9 @@ Principles that shape everything else:
 
 - **Two apps, one database.** The website is public and read-only: no secrets, no clinical data. The portal holds every server secret and every write path. The apps never import each other; they only share `packages/*` and the database.
 - **The database is the final authority.** Browser roles have no table grants. All access goes through `public.hms_*` RPCs that check the caller's role, permission, assignment, branch and MFA level inside Postgres, with RLS on every `hms.*` table. The route handlers add input validation and origin checks but are not the only line of defence.
-- **Published projections only for the public.** The website reads `hms_public_content`, `hms_public_settings`, `hms_public_policies` and `hms_catalog`. Content is invisible until it has been authored, reviewed and published by different people.
+- **Published projections only for the public.** The website reads `hms_public_content`, `hms_public_settings`, `hms_public_policies` and `hms_catalog`. Content is invisible until it has been authored, reviewed and published (by different people unless the hospital's `separate_duties` policy is off).
 - **No demo mode, no feature env flags, single branch.** Availability follows credentials, the hospital's database launch settings and the user's role. The hospital has one branch, fixed as `MAIN` in `@hms/types`.
-- **Append-only, backward-compatible migrations** (currently 45) so the database can ship on its own lane.
+- **Append-only, backward-compatible migrations** (currently 47) so the database can ship on its own lane.
 
 ## 3. Repository layout
 
@@ -102,7 +102,7 @@ packages/ui/             Brand, locale/bilingual strings, shared styles and comp
 packages/types/          Shared contracts (roles, website content, policies, public media)
 packages/validation/     Shared zod validation (incl. website content rules)
 packages/core|config|database/   Notes and small domain modules (notifications, payments)
-supabase/migrations/     45 ordered, append-only migrations
+supabase/migrations/     47 ordered, append-only migrations
 supabase/setup/          01 provision hospital, 02 attest staff, 03 incident suspend
 supabase/tests/          SQL verification scripts (verify_*.sql)
 tests/                   Playwright specs, contract and static-security tests, DB suites (tests/db)
@@ -121,7 +121,7 @@ There are two kinds of principal: **patients** (no workforce membership) and **w
 | --------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
 | Visitor   | none                                                                             | Website; may request a callback (Turnstile)  |
 | Patient   | Mobile number + SMS OTP (with CAPTCHA); optional email                           | `/book`, `/my-bookings`, `/patient`          |
-| Staff     | Invited by an administrator; email + password, then **TOTP authenticator (AAL2)** | `/staff`, `/doctor` or `/admin` by role      |
+| Staff     | Invited by an administrator; email + password, then **TOTP authenticator (AAL2)** unless the hospital's `mfa_required` policy is off (local preview only) | `/staff`, `/doctor` or `/admin` by role      |
 | System    | `CRON_SECRET` bearer, Razorpay webhook signature, scanner token                  | Machine endpoints only                       |
 
 ### Roles and what they can do
@@ -143,7 +143,7 @@ Permission keys below are the live contents of `hms.role_permissions` (the autho
 Important consequences:
 
 - **Super admin has no implicit clinical rights.** Clinical records require a care assignment, so administrators cannot read charts by virtue of their role.
-- **Separation of duties for public content.** Website content, policies and media follow author (`cms.manage`, content manager), reviewer (`cms.review`, doctor) and publisher (`cms.publish`, super admin). The three must be different people; the database enforces this.
+- **Separation of duties for public content.** Website content, policies and media follow author (`cms.manage`, content manager), reviewer (`cms.review`, doctor) and publisher (`cms.publish`, super admin). By default the three must be different people and the database enforces this. The hospital policy `hms.security_policy.separate_duties` (migration 047, owner-only, audited) can relax that to allow one person to hold more than one step; each step still needs its own permission.
 - **Doctors see assigned patients only.** History search needs an exact MRN, an active assignment and the same branch.
 - The same person may hold several roles, but the portal page gates are per area: `/doctor` needs `doctor`; `/staff` needs receptionist, billing, nurse or content manager; `/admin` needs `super_admin`.
 
@@ -230,7 +230,7 @@ Defence in depth, from the edge to the database:
 1. **Edge** (`apps/portal/proxy.ts`): session refresh, `Cache-Control: private, no-store` on private pages. It is not an authorization layer.
 2. **Page** (server components): role and membership checks, then redirect to `/login`.
 3. **Route handlers**: origin check on writes, zod validation, authenticated Supabase client, then RPC. Only the Razorpay webhook is exempt from the origin check, and it requires a valid HMAC signature.
-4. **SQL (final boundary)**: `hms_*` RPCs with explicit `GRANT EXECUTE`, role/permission/assignment/branch/AAL2 checks, RLS on every table, append-only and immutable clinical and audit data, no browser table grants.
+4. **SQL (final boundary)**: `hms_*` RPCs with explicit `GRANT EXECUTE`, role/permission/assignment/branch checks and AAL2 (authenticator) while `hms.security_policy.mfa_required` is on, RLS on every table, append-only and immutable clinical and audit data, no browser table grants.
 5. **Storage**: private buckets; document downloads use a 60-second signed URL minted only after an access check, and every access is audited.
 
 Other rules: the website never gets server secrets; `rzp_live_` keys are accepted only on the production deployment; staging sends no real notifications and holds only synthetic data; the disposable-stack guard in `tests/db/guard.cjs` refuses to run destructive tests against anything but the local test stack.

@@ -27,6 +27,14 @@ Offline source-component Chromium harness 30/30 (6 screens, 5 language/viewport 
 5. Test reception handover without clinical access, doctor assigned/unassigned and wrong branch timeline; old notes and issued Rx immutable. Reject oversize, wrong magic bytes, failed scan, unconfigured scanner; check file access/audit. Test full history paging and existing MRN reuse.
 6. Validate curated Hindi on real Android/iOS/desktop, screen reader, keyboard focus in cancellation dialog, actual portal install and generic offline fallback. Review medical content and all policy translations before publishing.
 
+## Authenticator switch
+
+Migration 046 adds `hms.security_policy.mfa_required` (default `true`). The local preview sets it to `false` (`scripts/seed-local-preview.cjs`) so staff sign in with email and password. It is not reachable from the portal or the browser; only the database owner can change it and every change is written to `hms.security_events`. Inviting new staff still enrols and approves an authenticator. Suite: `tests/db/19-mfa-policy-switch.test.cjs`. The older `pnpm test:db` suites call `hms_v5_book_self`, which migration 037 locked down, so most of them fail at scenario setup and need updating before release.
+
+## Separation of duties switch
+
+Migration 047 adds `hms.security_policy.separate_duties` (default `true`). When `false`, the same person may author, review and publish the same website content, media asset, hospital settings or policy version, provided they hold each step's permission (`cms.manage`, `cms.review`, `cms.publish`). Only the "different person" condition is relaxed. Owner-only, audited as `policy.separate_duties_changed`; the local preview sets it to `false`. Not changed: refund and payment-reversal approval still needs a different person. Suite: `tests/db/20-separation-of-duties-switch.test.cjs`.
+
 ## Open items (architecture audit)
 
 - No error tracking or log aggregation exists yet (deliberately deferred). Production errors are only visible in Vercel logs. Choose a vendor, add PHI scrubbing, and keep its DSN a normal optional credential.

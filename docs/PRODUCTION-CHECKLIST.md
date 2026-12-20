@@ -25,9 +25,10 @@ reviewer is a stand-in account, "RM Hospital review desk").
 
 | Done | Item | Where | Who |
 | --- | --- | --- | --- |
-| [ ] | Apply migrations 001-045 in order (append-only, never edit) | `supabase/migrations`, then run `supabase/tests/verify_*.sql` | Dev |
+| [ ] | Apply migrations 001-047 in order (append-only, never edit) | `supabase/migrations`, then run `supabase/tests/verify_*.sql` | Dev |
 | [ ] | Create the hospital organization, branch `MAIN`, super admin, doctor, reception: replace every `REPLACE_*` value | `supabase/setup/01_provision_hospital.sql` | Admin |
 | [ ] | Attest staff, enrol TOTP authenticator for every staff account | `supabase/setup/02_attest_staff.sql`, portal login | Admin |
+| [ ] | Confirm the authenticator requirement is ON: `select organization_id, mfa_required from hms.security_policy;` must show `true` (or no row) for the hospital. It is off only in the local preview (`seed-local-preview.cjs`). | Supabase SQL editor | Dev |
 | [ ] | Confirm private storage bucket `hms-website-media` exists and is not public | Supabase dashboard > Storage | Dev |
 | [ ] | Auth: real SMS provider for patient OTP, CAPTCHA, rate limits, redirect URLs for the real domains | Supabase dashboard > Authentication | Dev |
 | [ ] | Backups/point-in-time recovery on for production | Supabase dashboard | Dev |
@@ -88,7 +89,7 @@ Portal > **Admin > Doctor profiles** and **Scheduling & capacity**.
 ## 5. Website content (Website Management in the portal)
 
 The importer produced these drafts. In production, open each, read it, edit if needed, then submit, have a second person
-approve, and a third publish. Content manager, reviewer (doctor) and publisher (super admin) must be different people.
+approve, and a third publish. By default the content manager, reviewer (doctor) and publisher (super admin) must be different people. If the hospital is too small for that, the database owner can set `hms.security_policy.separate_duties = false` (migration 047); each step still needs its own permission.
 
 | Done | Content | Slug / where | Check |
 | --- | --- | --- | --- |
