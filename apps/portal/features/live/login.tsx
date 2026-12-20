@@ -58,6 +58,11 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
         }
         // Being onboarded and the hospital does not require an authenticator: straight to the confirmation code.
         if (login.mfaRequired === false) {
+          // Onboarding is already complete but there is still no access here: not a code problem.
+          if (login.onboardingState === 'active')
+            throw new Error(
+              'Your account is active but has no access to this hospital workspace. Contact the administrator.',
+            );
           setStage(login.onboardingState === 'confirmed' ? 'waiting' : 'confirm');
           setCode('');
           return;
