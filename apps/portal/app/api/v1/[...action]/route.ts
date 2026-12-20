@@ -317,7 +317,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
       // When the hospital's security policy does not require an authenticator, the password session already has
       // staff access and the login screen skips the code step. The database decides this, never the browser.
       const ctx = await staffContext(client).catch(() => null);
-      return reply(ctx ? { signedIn: true, ...ctx } : { signedIn: true });
+      if (ctx) return reply({ signedIn: true, ...ctx });
+      // No staff access yet. If this person is being onboarded and the hospital does not require an authenticator,
+      // the screen goes straight to the confirmation code. Anything unknown means "required" (fail closed).
+      const status = await rpc<{ state?: string; mfaRequired?: boolean } | null>(
+        client,
+        'hms_v5_onboarding_status',
+        {},
+      ).catch(() => null);
+      return reply({
+        signedIn: true,
+        mfaRequired: status?.mfaRequired !== false,
+        onboardingState: status?.state ?? null,
+      });
     }
     if (action === 'auth/logout') {
       await client.auth.signOut({ scope: 'local' });

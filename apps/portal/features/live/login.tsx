@@ -40,8 +40,12 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
     setBusy(true);
     setError('');
     try {
-      if (!factor) {
-        const login = await api<{ roles?: string[] }>('auth/login', {
+      if (!factor && !stage) {
+        const login = await api<{
+          roles?: string[];
+          mfaRequired?: boolean;
+          onboardingState?: string | null;
+        }>('auth/login', {
           email,
           password,
           captchaToken: captcha,
@@ -52,13 +56,19 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
           window.location.replace(homeFor(login.roles));
           return;
         }
+        // Being onboarded and the hospital does not require an authenticator: straight to the confirmation code.
+        if (login.mfaRequired === false) {
+          setStage(login.onboardingState === 'confirmed' ? 'waiting' : 'confirm');
+          setCode('');
+          return;
+        }
         setFactor(await api('auth/mfa', {}));
       } else if (stage === 'confirm') {
         const result = await api<{ ok: boolean; reason?: string }>('auth/onboarding-confirm', { code });
         if (!result.ok) throw new Error(confirmReason(result.reason));
         setStage('waiting');
         setCode('');
-      } else {
+      } else if (factor) {
         const context = await api<{ roles?: string[]; staff?: boolean }>('auth/mfa-verify', {
           factorId: factor.factorId,
           code,
@@ -79,6 +89,8 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
       setReset((v) => v + 1);
     }
   }
+  // After the password step the form shows a code box: an authenticator code, or the confirmation code for new staff.
+  const codeStep = !!factor || stage !== '';
   return (
     <main id="main" className="login-shell">
       <div className="login-art">
@@ -127,7 +139,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
                   ? 'Enter the code from your authenticator app to continue.'
                   : 'Use your hospital-issued account to access your workspace.'}
           </p>
-          {!factor ? (
+          {!codeStep ? (
             <>
               <Field label="Work email">
                 <input
@@ -196,7 +208,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
             </>
           ) : (
             <>
-              {factor.secret && !stage && (
+              {factor?.secret && !stage && (
                 <Notice>
                   First-time MFA setup: in an authenticator app, add a time-based account using this setup
                   key. Keep it private. <code className="setup-secret">{factor.secret}</code>
@@ -228,7 +240,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
             <Button
               type="submit"
               disabled={
-                busy || (!factor && !captcha) || (!!factor && code.length !== (stage === 'confirm' ? 8 : 6))
+                busy || (!codeStep && !captcha) || (codeStep && code.length !== (stage === 'confirm' ? 8 : 6))
               }
             >
               {busy
@@ -240,7 +252,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
                     : 'Sign in'}
             </Button>
           )}
-          {factor && (
+          {codeStep && (
             <Button
               variant="secondary"
               disabled={busy}

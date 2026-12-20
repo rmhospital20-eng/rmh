@@ -121,7 +121,7 @@ There are two kinds of principal: **patients** (no workforce membership) and **w
 | --------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
 | Visitor   | none                                                                             | Website; may request a callback (Turnstile)  |
 | Patient   | Mobile number + SMS OTP (with CAPTCHA); optional email                           | `/book`, `/my-bookings`, `/patient`          |
-| Staff     | Invited by an administrator; email + password, then **TOTP authenticator (AAL2)** unless the hospital's `mfa_required` policy is off (local preview only) | `/staff`, `/doctor` or `/admin` by role      |
+| Staff     | Invited by an administrator; email + password, then **TOTP authenticator (AAL2)** unless the hospital's `mfa_required` policy is off (local preview, and staging while the authenticator is not built into the rollout; with it off, new staff are onboarded with the confirmation code only, migration 048) | `/staff`, `/doctor` or `/admin` by role      |
 | System    | `CRON_SECRET` bearer, Razorpay webhook signature, scanner token                  | Machine endpoints only                       |
 
 ### Roles and what they can do

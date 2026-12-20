@@ -25,7 +25,7 @@ reviewer is a stand-in account, "RM Hospital review desk").
 
 | Done | Item | Where | Who |
 | --- | --- | --- | --- |
-| [ ] | Apply migrations 001-047 in order (append-only, never edit) | `supabase/migrations`, then run `supabase/tests/verify_*.sql` | Dev |
+| [ ] | Apply migrations 001-048 in order (append-only, never edit) | `supabase/migrations`, then run `supabase/tests/verify_*.sql` | Dev |
 | [ ] | Create the hospital organization, branch `MAIN`, super admin, doctor, reception: replace every `REPLACE_*` value | `supabase/setup/01_provision_hospital.sql` | Admin |
 | [ ] | Attest staff, enrol TOTP authenticator for every staff account | `supabase/setup/02_attest_staff.sql`, portal login | Admin |
 | [ ] | Confirm the authenticator requirement is ON: `select organization_id, mfa_required from hms.security_policy;` must show `true` (or no row) for the hospital. It is off only in the local preview (`seed-local-preview.cjs`). | Supabase SQL editor | Dev |
