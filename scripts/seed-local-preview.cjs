@@ -81,6 +81,9 @@ sql += `UPDATE hms.doctors SET display_name='Dr. Ambedkar Ranjan',public_slug='d
  registration_number=NULL,fee_paise=50000,profile_verified=true,published=true,active=true WHERE organization_id=${q(org)} AND public_slug IN ('qa-doctora','dr-ambedkar-ranjan');\n`;
 sql += `UPDATE hms.doctors SET published=false WHERE organization_id=${q(org)} AND public_slug='qa-doctorb';\n`;
 sql += `UPDATE hms.departments SET name='General Medicine' WHERE organization_id=${q(org)} AND name ILIKE 'General medicine';\n`;
+// Local preview only: staff sign in with email and password (no authenticator) and one person may review and publish
+// website content. Production keeps both defaults (authenticator required, different people required).
+sql += `INSERT INTO hms.security_policy(organization_id,mfa_required,separate_duties) VALUES (${q(org)},false,false) ON CONFLICT (organization_id) DO UPDATE SET mfa_required=false,separate_duties=false,updated_at=now();\n`;
 sql += 'COMMIT;\n';
 
 L.script(sql);
