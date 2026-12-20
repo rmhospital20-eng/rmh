@@ -314,7 +314,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         options: { captchaToken: input.captchaToken },
       });
       if (error) throw new Error('LOGIN_FAILED');
-      return reply({ signedIn: true });
+      // When the hospital's security policy does not require an authenticator, the password session already has
+      // staff access and the login screen skips the code step. The database decides this, never the browser.
+      const ctx = await staffContext(client).catch(() => null);
+      return reply(ctx ? { signedIn: true, ...ctx } : { signedIn: true });
     }
     if (action === 'auth/logout') {
       await client.auth.signOut({ scope: 'local' });

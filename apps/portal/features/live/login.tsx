@@ -21,6 +21,9 @@ function confirmReason(reason?: string) {
       return 'Your identity has not been verified by an administrator yet.';
   }
 }
+function homeFor(roles: string[]) {
+  return roles.includes('super_admin') ? '/admin' : roles.includes('doctor') ? '/doctor' : '/staff';
+}
 export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
@@ -38,8 +41,17 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
     setError('');
     try {
       if (!factor) {
-        await api('auth/login', { email, password, captchaToken: captcha });
+        const login = await api<{ roles?: string[] }>('auth/login', {
+          email,
+          password,
+          captchaToken: captcha,
+        });
         setPassword('');
+        // Authenticator not required by the hospital's security policy: the session already has staff access.
+        if (login.roles) {
+          window.location.replace(homeFor(login.roles));
+          return;
+        }
         setFactor(await api('auth/mfa', {}));
       } else if (stage === 'confirm') {
         const result = await api<{ ok: boolean; reason?: string }>('auth/onboarding-confirm', { code });
@@ -57,13 +69,7 @@ export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
           setCode('');
           return;
         }
-        window.location.replace(
-          context.roles.includes('super_admin')
-            ? '/admin'
-            : context.roles.includes('doctor')
-              ? '/doctor'
-              : '/staff',
-        );
+        window.location.replace(homeFor(context.roles));
       }
     } catch (e) {
       setError(message(e));
