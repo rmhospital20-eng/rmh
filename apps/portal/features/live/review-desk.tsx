@@ -4,6 +4,7 @@ import { Button, Field, Notice, Badge, L } from '@hms/ui';
 import { when, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel } from './shared';
+import { Pager, usePaged } from './pager';
 /* ------------------------------------------------------------------------------------------------ review desk */
 export type Review = {
   id: string;
@@ -30,6 +31,8 @@ export function ReviewDesk() {
     [follow, setFollow] = useState<Followup[]>([]),
     [note, setNote] = useState<Record<string, string>>({});
   const a = useAction();
+  const pagedReviews = usePaged(reviews);
+  const pagedFollow = usePaged(follow);
   const load = async () => {
     const [r, f] = await Promise.all([
       v2<Review[]>('patients/duplicates').catch(() => [] as Review[]),
@@ -53,7 +56,7 @@ export function ReviewDesk() {
           </Notice>
         )}
         <div className="ops-items">
-          {follow.map((f) => (
+          {pagedFollow.rows.map((f) => (
             <div key={f.id} className="ops-item">
               <strong>{f.name}</strong> <span className="muted">{f.mrn}</span>
               <p>
@@ -92,6 +95,7 @@ export function ReviewDesk() {
               )}
             </div>
           ))}
+          <Pager {...pagedFollow.pager} />
         </div>
       </Panel>
       <Panel title="Possible duplicate patients">
@@ -104,7 +108,7 @@ export function ReviewDesk() {
           </Notice>
         )}
         <div className="ops-items">
-          {reviews.map((r) => (
+          {pagedReviews.rows.map((r) => (
             <div key={r.id} className="ops-item">
               <strong>{r.name}</strong> <span className="muted">{r.mrn}</span>
               <p>Similar to: {(r.candidates || []).map((c) => `${c.name} (${c.mrn})`).join(', ') || '—'}</p>
@@ -131,6 +135,7 @@ export function ReviewDesk() {
               )}
             </div>
           ))}
+          <Pager {...pagedReviews.pager} />
         </div>
       </Panel>
       {a.feedback}

@@ -5,6 +5,7 @@ import { policyDrafts, type PolicyDocument, type PolicyKind } from '@hms/types';
 import { v2 } from './v2-client';
 import { api, when, human } from './client';
 import { Panel, useAction } from './shared';
+import { Pager, usePaged } from './pager';
 import { websiteUrl } from '../../lib/config';
 
 type PolicyRow = {
@@ -428,6 +429,10 @@ export function DoctorManagement() {
     [q, setQ] = useState('');
   const a = useAction(),
     refresh = async () => setData(await v2<Directory>('product/doctors'));
+  const matches = data.doctors.filter((d) =>
+    (d.display_name + ' ' + d.specialty).toLowerCase().includes(q.toLowerCase()),
+  );
+  const pagedDoctors = usePaged(matches, q);
   useEffect(() => {
     void a.run(refresh);
   }, []);
@@ -446,48 +451,47 @@ export function DoctorManagement() {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} />
         </Field>
         <div className="ops-items">
-          {data.doctors
-            .filter((d) => (d.display_name + ' ' + d.specialty).toLowerCase().includes(q.toLowerCase()))
-            .map((d) => (
-              <div className="ops-item" key={d.id}>
-                <strong>{d.display_name}</strong> · {d.specialty}{' '}
-                <Badge>{d.active ? (d.published ? 'Published' : 'Unpublished') : 'Inactive'}</Badge>
-                <div className="live-actions">
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setId(d.id);
-                      setDraft({
-                        membershipId: d.membership_id,
-                        departmentId: d.department_id || '',
-                        name: d.display_name,
-                        slug: d.public_slug,
-                        specialty: d.specialty,
-                        feePaise: Number(d.fee_paise),
-                        bio: d.bio || '',
-                        registration: d.registration_number || '',
-                        qualifications: d.qualifications || '',
-                        languages: d.languages || '',
-                        interests: d.clinical_interests || '',
-                        experience: d.experience || '',
-                        verified: d.profile_verified,
-                        published: d.published,
-                        active: d.active,
-                      });
-                      setPreview(false);
-                    }}
-                  >
-                    <L en={'Edit profile'} />
+          {pagedDoctors.rows.map((d) => (
+            <div className="ops-item" key={d.id}>
+              <strong>{d.display_name}</strong> · {d.specialty}{' '}
+              <Badge>{d.active ? (d.published ? 'Published' : 'Unpublished') : 'Inactive'}</Badge>
+              <div className="live-actions">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setId(d.id);
+                    setDraft({
+                      membershipId: d.membership_id,
+                      departmentId: d.department_id || '',
+                      name: d.display_name,
+                      slug: d.public_slug,
+                      specialty: d.specialty,
+                      feePaise: Number(d.fee_paise),
+                      bio: d.bio || '',
+                      registration: d.registration_number || '',
+                      qualifications: d.qualifications || '',
+                      languages: d.languages || '',
+                      interests: d.clinical_interests || '',
+                      experience: d.experience || '',
+                      verified: d.profile_verified,
+                      published: d.published,
+                      active: d.active,
+                    });
+                    setPreview(false);
+                  }}
+                >
+                  <L en={'Edit profile'} />
+                </Button>
+                {d.published && (
+                  <Button href={`${websiteUrl}/doctors/${d.public_slug}`} variant="secondary">
+                    <L en={'Public profile'} />
                   </Button>
-                  {d.published && (
-                    <Button href={`${websiteUrl}/doctors/${d.public_slug}`} variant="secondary">
-                      <L en={'Public profile'} />
-                    </Button>
-                  )}
-                </div>
+                )}
               </div>
-            ))}
+            </div>
+          ))}
         </div>
+        <Pager {...pagedDoctors.pager} />
         <Button
           variant="secondary"
           onClick={() => {
@@ -632,6 +636,7 @@ export function DisplayCredentials() {
     [secret, setSecret] = useState('');
   const a = useAction(),
     refresh = async () => setRows(await v2<typeof rows>('product/displays'));
+  const paged = usePaged(rows);
   useEffect(() => {
     void a.run(refresh);
   }, []);
@@ -673,7 +678,7 @@ export function DisplayCredentials() {
       <Button href="/display" variant="secondary">
         <L en={'Open display pairing'} />
       </Button>
-      {rows.map((r) => (
+      {paged.rows.map((r) => (
         <div className="ops-item" key={r.id}>
           <strong>{r.label}</strong> · {r.revokedAt ? 'Revoked' : `Expires ${when(r.expiresAt)}`}
           {!r.revokedAt && (
@@ -692,6 +697,7 @@ export function DisplayCredentials() {
           )}
         </div>
       ))}
+      <Pager {...paged.pager} />
     </Panel>
   );
 }

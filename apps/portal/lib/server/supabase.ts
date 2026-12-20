@@ -77,6 +77,8 @@ export type StaffContext = {
   name: string;
   roles: string[];
   permissions: string[];
+  // Whether the hospital requires an authenticator. Display only (the database decides access); absent means required.
+  mfaRequired?: boolean;
 };
 export async function staffContext(client: Awaited<ReturnType<typeof sessionClient>>) {
   await currentUser(client);

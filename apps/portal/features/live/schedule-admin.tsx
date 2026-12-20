@@ -5,6 +5,7 @@ import { localDay, when } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel } from './shared';
 import { Overview, weekdays } from './opd-shared';
+import { Pager, usePaged } from './pager';
 /* ------------------------------------------------------------------------------------------------ scheduling admin */
 export function ScheduleAdmin() {
   const [o, setO] = useState<Overview | null>(null),
@@ -24,6 +25,10 @@ export function ScheduleAdmin() {
       { id: string; reference: string; patient: string; startsAt: string; doctor: string }[]
     >([]);
   const a = useAction();
+  const pagedDoctors = usePaged(o?.doctors ?? []),
+    pagedRooms = usePaged(rooms),
+    pagedHolidays = usePaged(o?.holidays ?? []),
+    pagedConflicts = usePaged(conflicts);
   const load = async () => {
     const r = await v2<Overview>('schedule/overview');
     setPol(await v2('schedule/policy'));
@@ -154,7 +159,7 @@ export function ScheduleAdmin() {
       </Panel>
       <Panel title="Doctors: capacity and breaks">
         <div className="ops-items">
-          {o.doctors.map((d) => (
+          {pagedDoctors.rows.map((d) => (
             <div key={d.id} className="ops-item">
               <strong>{d.name}</strong>{' '}
               <Badge tone={d.availableNow ? 'green' : 'neutral'}>
@@ -224,6 +229,7 @@ export function ScheduleAdmin() {
             </div>
           ))}
         </div>
+        <Pager {...pagedDoctors.pager} />
         <form
           className="stack"
           onSubmit={(e) => {
@@ -299,12 +305,13 @@ export function ScheduleAdmin() {
             <L en="Resolve these visits (reschedule or cancel) with the patient, then try again." />
           </p>
           <div className="ops-items">
-            {conflicts.map((c) => (
+            {pagedConflicts.rows.map((c) => (
               <div key={c.id} className="ops-item">
                 <strong>{c.patient}</strong> · {c.doctor} · {when(c.startsAt)} · {c.reference}
               </div>
             ))}
           </div>
+          <Pager {...pagedConflicts.pager} />
         </Panel>
       )}
       <Panel title="Queue, late arrivals and follow-ups">
@@ -385,7 +392,7 @@ export function ScheduleAdmin() {
       </Panel>
       <Panel title="Doctor rooms (waiting-room display)">
         <div className="ops-items">
-          {rooms.map((r) => (
+          {pagedRooms.rows.map((r) => (
             <div key={r.doctorId} className="queue-controls">
               <strong>{r.name}</strong>
               <Field label="Room label">
@@ -413,13 +420,14 @@ export function ScheduleAdmin() {
             </div>
           ))}
         </div>
+        <Pager {...pagedRooms.pager} />
       </Panel>
       <Panel title="Hospital holidays">
         <p>
           <L en="A holiday switches off unbooked slots. If visits are already booked that day, the change is refused and you must move or cancel them first." />
         </p>
         <div className="ops-items">
-          {o.holidays.map((h) => (
+          {pagedHolidays.rows.map((h) => (
             <div key={h.id} className="ops-item">
               {h.date} · {h.label}{' '}
               <Button
@@ -439,6 +447,7 @@ export function ScheduleAdmin() {
             </Notice>
           )}
         </div>
+        <Pager {...pagedHolidays.pager} />
         <form
           className="queue-controls"
           onSubmit={(e) => {

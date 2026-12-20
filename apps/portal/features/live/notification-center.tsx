@@ -4,6 +4,8 @@ import { Button, Field, Notice, Badge, L } from '@hms/ui';
 import { when, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel, Tabs, lastDays } from './shared';
+import { Pager, usePaged } from './pager';
+import { ask } from '../../components/confirm';
 /* ----------------------------------------------------------------------------------------------- notification centre */
 export type Tpl = { key: string; language: 'en' | 'hi'; subject: string; body: string; active: boolean };
 export type Job = {
@@ -30,6 +32,8 @@ export function NotificationCenter() {
     [range, setRange] = useState(lastDays(30)),
     [edit, setEdit] = useState<Tpl | null>(null);
   const a = useAction();
+  const pagedJobs = usePaged(jobs, state),
+    pagedTpl = usePaged(tpl);
   const loadJobs = async () =>
     setJobs(await v2<Job[]>('notifications/history' + (state ? '?state=' + state : '')));
   useEffect(() => {
@@ -79,7 +83,7 @@ export function NotificationCenter() {
             </Notice>
           )}
           <div className="ops-items">
-            {jobs.map((j) => (
+            {pagedJobs.rows.map((j) => (
               <div key={j.id} className="ops-item">
                 <strong>{human(j.template)}</strong> · {j.channel} · {j.reference}
                 <p>
@@ -108,7 +112,11 @@ export function NotificationCenter() {
                         void a.run(async () => {
                           if (
                             j.lastError === 'delivery_unknown' &&
-                            !confirm('This message may already have reached the patient. Send again?')
+                            !(await ask({
+                              title: 'Send again',
+                              message: 'This message may already have reached the patient. Send again?',
+                              confirmLabel: 'Send again',
+                            }))
                           )
                             return;
                           await v2('notifications/retry', {
@@ -125,13 +133,14 @@ export function NotificationCenter() {
               </div>
             ))}
           </div>
+          <Pager {...pagedJobs.pager} />
           {a.feedback}
         </Panel>
       )}
       {tab === 'templates' && (
         <Panel title="Message templates">
           <div className="ops-items">
-            {tpl.map((t) => (
+            {pagedTpl.rows.map((t) => (
               <div key={t.key + t.language} className="ops-item">
                 <strong>{human(t.key)}</strong> · {t.language === 'hi' ? 'हिन्दी' : 'English'}{' '}
                 {!t.active && (
@@ -146,6 +155,7 @@ export function NotificationCenter() {
               </div>
             ))}
           </div>
+          <Pager {...pagedTpl.pager} />
           {edit && (
             <form
               className="stack"

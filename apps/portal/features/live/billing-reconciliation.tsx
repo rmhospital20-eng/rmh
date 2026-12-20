@@ -5,6 +5,7 @@ import { localDay, when, rupees, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel } from './shared';
 import { toPaise } from './billing-shared';
+import { Pager, usePaged } from './pager';
 export type Issue = {
   id: string;
   kind: string;
@@ -52,6 +53,9 @@ export function Reconciliation() {
     [xfers, setXfers] = useState<Transfer[]>([]),
     [note, setNote] = useState<Record<string, string>>({});
   const a = useAction();
+  const pagedXfers = usePaged(xfers);
+  const pagedRevs = usePaged(revs);
+  const pagedIssues = usePaged(issues);
   const load = async () => {
     const [i, r, t] = await Promise.all([
       v2<Issue[]>('billing/issues'),
@@ -86,7 +90,7 @@ export function Reconciliation() {
           </Notice>
         )}
         <div className="ops-items">
-          {issues.map((i) => (
+          {pagedIssues.rows.map((i) => (
             <div key={i.id} className="ops-item">
               <strong>{human(i.kind)}</strong> {i.amountPaise !== null && rupees(i.amountPaise)} ·{' '}
               {i.invoiceNumber} {i.reference && `· ${i.reference}`}
@@ -145,6 +149,7 @@ export function Reconciliation() {
               )}
             </div>
           ))}
+          <Pager {...pagedIssues.pager} />
         </div>
       </Panel>
       <Panel title="Payment reversals">
@@ -154,7 +159,7 @@ export function Reconciliation() {
           </Notice>
         )}
         <div className="ops-items">
-          {revs.map((r) => (
+          {pagedRevs.rows.map((r) => (
             <div key={r.id} className="ops-item">
               <strong>{rupees(r.amountPaise)}</strong> · {human(r.method)} {r.reference} · {r.invoiceNumber}
               <p>
@@ -202,6 +207,7 @@ export function Reconciliation() {
               )}
             </div>
           ))}
+          <Pager {...pagedRevs.pager} />
         </div>
       </Panel>
       <Panel title="Paid visit transfers">
@@ -211,7 +217,7 @@ export function Reconciliation() {
           </Notice>
         )}
         <div className="ops-items">
-          {xfers.map((t) => (
+          {pagedXfers.rows.map((t) => (
             <div key={t.id} className="ops-item">
               <strong>{t.patient}</strong> · {t.reference} · {t.fromDoctor} → {t.toDoctor}
               <p>
@@ -262,6 +268,7 @@ export function Reconciliation() {
               )}
             </div>
           ))}
+          <Pager {...pagedXfers.pager} />
         </div>
       </Panel>
       {a.feedback}
@@ -300,6 +307,7 @@ export function CashClosing() {
     [opening, setOpening] = useState(''),
     [why, setWhy] = useState('');
   const a = useAction();
+  const pagedHist = usePaged(hist);
   const load = async () => {
     setP(await v2<CashPreview>('billing/cash?date=' + date));
     setHist(await v2<Closing[]>('billing/cash/history'));
@@ -446,7 +454,7 @@ export function CashClosing() {
               </tr>
             </thead>
             <tbody>
-              {hist.map((h) => (
+              {pagedHist.rows.map((h) => (
                 <tr key={h.id}>
                   <td>{h.businessDate}</td>
                   <td className="n">{rupees(h.expectedPaise)}</td>
@@ -461,6 +469,7 @@ export function CashClosing() {
             </tbody>
           </table>
         </div>
+        <Pager {...pagedHist.pager} />
       </Panel>
     </div>
   );

@@ -5,6 +5,7 @@ import { v3, type CancellationPolicy } from './v3-client';
 import { v2 } from './v2-client';
 import { message, when, human } from './client';
 import { PolicyExplanation } from './manage-booking';
+import { ask } from '../../components/confirm';
 type RxItem = {
   medicine: string;
   dose: string;
@@ -338,8 +339,15 @@ export function PatientTimeline() {
                     {p.canVerify && !p.verifiedAt && (
                       <Button
                         disabled={w.busy}
-                        onClick={() => {
-                          if (confirm('Confirm only after checking the original prescription.')) verify(p);
+                        onClick={async () => {
+                          if (
+                            await ask({
+                              title: 'Verify copy',
+                              message: 'Confirm only after checking the original prescription.',
+                              confirmLabel: 'Verify',
+                            })
+                          )
+                            verify(p);
                         }}
                       >
                         <L en="Verify copy" />

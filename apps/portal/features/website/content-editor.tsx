@@ -6,6 +6,7 @@ import { websiteIssues, websiteImageSlots } from '@hms/validation/website';
 import { AssetSelect, ReviewChecklist } from './fields';
 import { MediaEditor } from './media-editor';
 import { PrivateWebsitePreview } from './private-preview';
+import { ask } from '../../components/confirm';
 export function WebsiteContentEditor({
   row,
   document: d,
@@ -345,8 +346,14 @@ export function WebsiteContentEditor({
         {row?.status === 'approved' && has('cms.publish') && (
           <Button
             disabled={busy || dirty}
-            onClick={() => {
-              if (window.confirm('Publish this saved, independently approved revision?'))
+            onClick={async () => {
+              if (
+                await ask({
+                  title: 'Publish revision',
+                  message: 'Publish this saved, independently approved revision?',
+                  confirmLabel: 'Publish',
+                })
+              )
                 transition('publish', {});
             }}
           >
@@ -357,8 +364,15 @@ export function WebsiteContentEditor({
           <Button
             variant="secondary"
             disabled={busy || dirty}
-            onClick={() => {
-              if (window.confirm('Unpublish this content? The revision history is preserved.'))
+            onClick={async () => {
+              if (
+                await ask({
+                  title: 'Unpublish content',
+                  message: 'Unpublish this content? The revision history is preserved.',
+                  confirmLabel: 'Unpublish',
+                  tone: 'danger',
+                })
+              )
                 transition('unpublish', {});
             }}
           >
@@ -369,8 +383,16 @@ export function WebsiteContentEditor({
           <Button
             variant="secondary"
             disabled={busy || dirty}
-            onClick={() => {
-              if (window.confirm('Archive this item?')) transition('archive', {});
+            onClick={async () => {
+              if (
+                await ask({
+                  title: 'Archive item',
+                  message: 'Archive this item?',
+                  confirmLabel: 'Archive',
+                  tone: 'danger',
+                })
+              )
+                transition('archive', {});
             }}
           >
             Archive

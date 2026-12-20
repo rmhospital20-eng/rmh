@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Pager, usePaged } from '../live/pager';
 import { Badge, Button, Field, L, Notice } from '@hms/ui';
 import {
   blankWebsiteDocument,
@@ -14,6 +15,7 @@ import { v2 } from '../live/v2-client';
 import { useAction } from '../live/shared';
 import { WebsiteContentEditor } from './content-editor';
 import { AssetLibrary } from './asset-library';
+import { ask } from '../../components/confirm';
 const blankData: WebsiteDashboard = { items: [], assets: [], doctors: [], departments: [], activity: [] };
 const sections = [
   ['overview', 'Overview', 'अवलोकन'],
@@ -145,8 +147,7 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
     [section, setSection] = useState('overview');
   const [query, setQuery] = useState(''),
     [status, setStatus] = useState(''),
-    [kind, setKind] = useState(''),
-    [page, setPage] = useState(1);
+    [kind, setKind] = useState('');
   const [row, setRow] = useState<WebsiteContentRow | null>(null),
     [document, setDocument] = useState<WebsiteDocument | null>(null),
     [dirty, setDirty] = useState(false);
@@ -186,30 +187,37 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  const leave = () => !dirty || window.confirm('Discard unsaved website content changes?');
-  const open = (item: WebsiteContentRow) => {
-    if (!leave()) return;
+  const leave = async () =>
+    !dirty ||
+    ask({
+      title: 'Discard changes',
+      message: 'Discard unsaved website content changes?',
+      confirmLabel: 'Discard',
+      cancelLabel: 'Keep editing',
+      tone: 'danger',
+    });
+  const open = async (item: WebsiteContentRow) => {
+    if (!(await leave())) return;
     setRow(item);
     setDocument(normalizeWebsiteDocument(item.document, data));
     setDirty(false);
   };
-  const create = (kind: WebsiteKind = 'page', preset: Partial<WebsiteDocument> = {}) => {
+  const create = async (kind: WebsiteKind = 'page', preset: Partial<WebsiteDocument> = {}) => {
     const existing =
       preset.slug &&
       data.items.find((item) => item.document.slug === preset.slug && item.document.kind === kind);
     if (existing) return open(existing);
-    if (!leave()) return;
+    if (!(await leave())) return;
     setRow(null);
     setDocument({ ...blankWebsiteDocument(kind), ...preset });
     setDirty(false);
   };
-  const move = (next: string) => {
-    if (!leave()) return;
+  const move = async (next: string) => {
+    if (!(await leave())) return;
     setSection(next);
     setDocument(null);
     setRow(null);
     setDirty(false);
-    setPage(1);
     setQuery('');
     setKind('');
     setStatus('');
@@ -268,7 +276,7 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
         .toLocaleLowerCase()
         .includes(query.trim().toLocaleLowerCase()),
   );
-  const pageCount = Math.max(1, Math.ceil(visible.length / 12));
+  const pagedContent = usePaged(visible, `${section}|${query}|${status}|${kind}`);
   const presets: Record<string, [string, string][]> = {
     homepage: [
       ['home-hero', 'Hero heading and supporting text'],
@@ -286,13 +294,9 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
   return (
     <div className="website-management">
       <header className="website-management-heading">
-        <div>
-          <p className="eyebrow">Public website administration</p>
-          <h1>
-            <L en="Website Management" hi="वेबसाइट प्रबंधन" />
-          </h1>
-          <p>Manage real content records through the existing review and publication workflow.</p>
-        </div>
+        <p className="ws-hint">
+          Manage real content records through the existing review and publication workflow.
+        </p>
         <Button
           variant="secondary"
           disabled={a.busy}
@@ -529,23 +533,10 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
                     </header>
                     <div className="form-grid">
                       <Field label="Search website content">
-                        <input
-                          type="search"
-                          value={query}
-                          onChange={(e) => {
-                            setQuery(e.target.value);
-                            setPage(1);
-                          }}
-                        />
+                        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
                       </Field>
                       <Field label="Content status">
-                        <select
-                          value={status}
-                          onChange={(e) => {
-                            setStatus(e.target.value);
-                            setPage(1);
-                          }}
-                        >
+                        <select value={status} onChange={(e) => setStatus(e.target.value)}>
                           <option value="">All statuses</option>
                           {['draft', 'medical_review', 'approved', 'published', 'archived'].map((s) => (
                             <option key={s}>{s}</option>
@@ -553,13 +544,7 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
                         </select>
                       </Field>
                       <Field label="Content type">
-                        <select
-                          value={kind}
-                          onChange={(e) => {
-                            setKind(e.target.value);
-                            setPage(1);
-                          }}
-                        >
+                        <select value={kind} onChange={(e) => setKind(e.target.value)}>
                           <option value="">All types</option>
                           {['page', 'service', 'article', 'faq', 'landing'].map((k) => (
                             <option key={k}>{k}</option>
@@ -582,55 +567,33 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
                             </tr>
                           </thead>
                           <tbody>
-                            {visible
-                              .slice((Math.min(page, pageCount) - 1) * 12, Math.min(page, pageCount) * 12)
-                              .map((item) => (
-                                <tr key={item.id}>
-                                  <td>
-                                    <strong>{item.document.title}</strong>
-                                    <small>
-                                      {item.document.kind} · {item.document.slug}
-                                    </small>
-                                  </td>
-                                  <td>
-                                    <Badge>{item.status}</Badge> #{item.revision}
-                                  </td>
-                                  <td>{item.translationStatus.replaceAll('_', ' ')}</td>
-                                  <td>
-                                    {item.publishedRevision ? `#${item.publishedRevision}` : 'Not published'}
-                                  </td>
-                                  <td>
-                                    <Button variant="secondary" onClick={() => open(item)}>
-                                      Open / preview
-                                    </Button>
-                                  </td>
-                                </tr>
-                              ))}
+                            {pagedContent.rows.map((item) => (
+                              <tr key={item.id}>
+                                <td>
+                                  <strong>{item.document.title}</strong>
+                                  <small>
+                                    {item.document.kind} · {item.document.slug}
+                                  </small>
+                                </td>
+                                <td>
+                                  <Badge>{item.status}</Badge> #{item.revision}
+                                </td>
+                                <td>{item.translationStatus.replaceAll('_', ' ')}</td>
+                                <td>
+                                  {item.publishedRevision ? `#${item.publishedRevision}` : 'Not published'}
+                                </td>
+                                <td>
+                                  <Button variant="secondary" onClick={() => open(item)}>
+                                    Open / preview
+                                  </Button>
+                                </td>
+                              </tr>
+                            ))}
                           </tbody>
                         </table>
                       </div>
                     )}
-                    {pageCount > 1 && (
-                      <nav className="live-actions" aria-label="Content pages">
-                        <Button
-                          variant="secondary"
-                          disabled={page <= 1}
-                          onClick={() => setPage((p) => p - 1)}
-                        >
-                          Previous
-                        </Button>
-                        <span>
-                          Page {Math.min(page, pageCount)} of {pageCount}
-                        </span>
-                        <Button
-                          variant="secondary"
-                          disabled={page >= pageCount}
-                          onClick={() => setPage((p) => p + 1)}
-                        >
-                          Next
-                        </Button>
-                      </nav>
-                    )}
+                    <Pager {...pagedContent.pager} />
                   </section>
                   {document && (
                     <div ref={editor} className="website-editor-anchor">
@@ -648,8 +611,8 @@ export function WebsiteManagement({ permissions, role = 'admin' }: { permissions
                         }}
                         save={save}
                         transition={transition}
-                        close={() => {
-                          if (leave()) {
+                        close={async () => {
+                          if (await leave()) {
                             setDocument(null);
                             setDirty(false);
                           }

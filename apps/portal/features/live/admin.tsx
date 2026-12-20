@@ -3,6 +3,8 @@ import { L } from '@hms/ui';
 import { useEffect, useState, useRef } from 'react';
 import { Button, Field, Notice, Badge } from '@hms/ui';
 import { api, human, message, rupees } from './client';
+import { Pager, usePaged } from './pager';
+import { ask } from '../../components/confirm';
 type Entry = {
   id: string;
   kind: string;
@@ -32,6 +34,7 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
     [success, setSuccess] = useState(''),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const pagedItems = usePaged(items);
   const refresh = async () => setItems(await api<Entry[]>('staff/content'));
   useEffect(() => {
     void refresh().catch((e) => setError(message(e)));
@@ -161,7 +164,7 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
             <L en={'No content entries yet.'} />
           </p>
         )}
-        {items.map((item) => {
+        {pagedItems.rows.map((item) => {
           const transition = (status: string) =>
             void run(
               () => api('staff/content/transition', { id: item.id, status }),
@@ -214,8 +217,14 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
                   <>
                     <Button
                       disabled={busy}
-                      onClick={() => {
-                        if (confirm('Approve this medical content for public publication?'))
+                      onClick={async () => {
+                        if (
+                          await ask({
+                            title: 'Approve content',
+                            message: 'Approve this medical content for public publication?',
+                            confirmLabel: 'Approve',
+                          })
+                        )
                           transition('approved');
                       }}
                     >
@@ -229,8 +238,15 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
                 {item.status === 'approved' && has('cms.publish') && (
                   <Button
                     disabled={busy}
-                    onClick={() => {
-                      if (confirm('Publish this approved content publicly?')) transition('published');
+                    onClick={async () => {
+                      if (
+                        await ask({
+                          title: 'Publish content',
+                          message: 'Publish this approved content publicly?',
+                          confirmLabel: 'Publish',
+                        })
+                      )
+                        transition('published');
                     }}
                   >
                     <L en={'Publish'} />
@@ -250,6 +266,7 @@ export function LiveContent({ permissions }: { permissions: string[] }) {
             </article>
           );
         })}
+        <Pager {...pagedItems.pager} />
       </section>
     </div>
   );
@@ -462,8 +479,15 @@ export function LiveAdminSettings() {
                           <Button
                             variant="secondary"
                             disabled={busy}
-                            onClick={() => {
-                              if (confirm('Disable future empty slots? Existing bookings will remain.'))
+                            onClick={async () => {
+                              if (
+                                await ask({
+                                  title: 'Disable schedule',
+                                  message: 'Disable future empty slots? Existing bookings will remain.',
+                                  confirmLabel: 'Disable slots',
+                                  tone: 'danger',
+                                })
+                              )
                                 void run(
                                   () => api('staff/schedule/disable', { id: s.id }),
                                   'Schedule disabled. Existing bookings require review.',
@@ -521,6 +545,7 @@ export function LiveRefunds() {
     [success, setSuccess] = useState(''),
     [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const pagedRows = usePaged(rows);
   const refresh = async () => setRows(await api<RefundRow[]>('staff/refunds'));
   useEffect(() => {
     void refresh().catch((e) => setError(message(e)));
@@ -565,7 +590,7 @@ export function LiveRefunds() {
           <L en={'No refund or reconciliation records.'} />
         </p>
       )}
-      {rows.map((r) => (
+      {pagedRows.rows.map((r) => (
         <article className="surface live-panel stack" key={r.id}>
           <div className="live-card-head">
             <div>
@@ -600,11 +625,13 @@ export function LiveRefunds() {
               </Field>
               <Button
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
-                      `Approve a Razorpay refund of ${rupees(r.refund_amount_paise ?? r.amount_paise)} to the original payment method?`,
-                    )
+                    await ask({
+                      title: 'Approve refund',
+                      message: `Approve a Razorpay refund of ${rupees(r.refund_amount_paise ?? r.amount_paise)} to the original payment method?`,
+                      confirmLabel: 'Approve refund',
+                    })
                   )
                     void run(() =>
                       api('staff/refunds/create', {
@@ -649,6 +676,7 @@ export function LiveRefunds() {
           )}
         </article>
       ))}
+      <Pager {...pagedRows.pager} />
     </section>
   );
 }

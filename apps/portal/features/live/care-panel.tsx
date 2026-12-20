@@ -6,6 +6,8 @@ import { v2 } from './v2-client';
 import { ConsultationDesk, RxLifecycle, RxStatusBadge } from './consultation';
 import { DocumentsDesk } from './documents-desk';
 import { Item, Rx, Care, Apt, Doc, Invoice, blank, useAction, Panel } from './extended-shared';
+import { Dialog, IconAction } from './row-actions';
+import { ask } from '../../components/confirm';
 export function PrintPrescription({ rx }: { rx: Rx }) {
   return (
     <div className="ops-print">
@@ -82,9 +84,60 @@ export function PrintPrescription({ rx }: { rx: Rx }) {
     </div>
   );
 }
-export function InvoiceButton({ id }: { id: string }) {
+export function InvoiceButton({ id, compact = false }: { id: string; compact?: boolean }) {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const a = useAction();
+  const toggle = () =>
+    invoice ? setInvoice(null) : void a.run(async () => setInvoice(await v2<Invoice>('invoice?id=' + id)));
+  const sheet = (invoice: Invoice) => (
+    <div className="ops-print">
+      <h2>{brand.officialName}</h2>
+      <p>Invoice · {invoice.number}</p>
+      <p>
+        {invoice.reference} · {human(invoice.status)} · {when(invoice.issuedAt)}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <L en={'Item'} />
+            </th>
+            <th>
+              <L en={'Qty'} />
+            </th>
+            <th>
+              <L en={'Amount'} />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {invoice.items.map((r, i) => (
+            <tr key={i}>
+              <td>{r.description}</td>
+              <td>{r.quantity}</td>
+              <td>{rupees(r.totalPaise)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>Total: {rupees(invoice.totalPaise)}</h3>
+      <Button variant="secondary" onClick={() => window.print()}>
+        <L en={'Print / save as PDF'} />
+      </Button>
+    </div>
+  );
+  if (compact)
+    return (
+      <>
+        <IconAction icon="file" label="View invoice" disabled={a.busy} onClick={toggle} />
+        {a.feedback}
+        {invoice && (
+          <Dialog title="Invoice" onClose={() => setInvoice(null)}>
+            {sheet(invoice)}
+          </Dialog>
+        )}
+      </>
+    );
   return (
     <div className="stack">
       <Button
@@ -99,111 +152,95 @@ export function InvoiceButton({ id }: { id: string }) {
         {invoice ? 'Close invoice' : 'View invoice'}
       </Button>
       {a.feedback}
-      {invoice && (
-        <div className="ops-print">
-          <h2>{brand.officialName}</h2>
-          <p>Invoice · {invoice.number}</p>
-          <p>
-            {invoice.reference} · {human(invoice.status)} · {when(invoice.issuedAt)}
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  <L en={'Item'} />
-                </th>
-                <th>
-                  <L en={'Qty'} />
-                </th>
-                <th>
-                  <L en={'Amount'} />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoice.items.map((r, i) => (
-                <tr key={i}>
-                  <td>{r.description}</td>
-                  <td>{r.quantity}</td>
-                  <td>{rupees(r.totalPaise)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <h3>Total: {rupees(invoice.totalPaise)}</h3>
-          <Button variant="secondary" onClick={() => window.print()}>
-            <L en={'Print / save as PDF'} />
-          </Button>
-        </div>
-      )}
+      {invoice && sheet(invoice)}
     </div>
   );
 }
-export function MoveAppointment({ id, onDone }: { id: string; onDone: () => Promise<void> }) {
+export function MoveAppointment({
+  id,
+  onDone,
+  compact = false,
+}: {
+  id: string;
+  onDone: () => Promise<void>;
+  compact?: boolean;
+}) {
   const [open, setOpen] = useState(false),
     [date, setDate] = useState(localDay),
     [slots, setSlots] = useState<{ id: string; startsAt: string }[]>([]),
     [slot, setSlot] = useState('');
   const a = useAction();
+  const form = (
+    <div className="ops-item stack">
+      <Field label="New date">
+        <input
+          type="date"
+          min={localDay()}
+          value={date}
+          onChange={(e) => {
+            setDate(e.target.value);
+            setSlots([]);
+            setSlot('');
+          }}
+        />
+      </Field>
+      <Button
+        variant="secondary"
+        disabled={a.busy}
+        onClick={() =>
+          void a.run(async () => {
+            setSlot('');
+            setSlots(await v2(`move-slots?id=${id}&date=${date}`));
+          }, 'Available times loaded.')
+        }
+      >
+        <L en={'Find times'} />
+      </Button>
+      <Field label="Same doctor, new time">
+        <select value={slot} onChange={(e) => setSlot(e.target.value)}>
+          <option value="">
+            <L en={'Select time'} />
+          </option>
+          {slots.map((s) => (
+            <option key={s.id} value={s.id}>
+              {when(s.startsAt)}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Button
+        disabled={a.busy || !slot}
+        onClick={() =>
+          void a.run(async () => {
+            await v2('reschedule', { id, slotId: slot });
+            await onDone();
+            setSlot('');
+            setSlots([]);
+          }, 'Appointment moved. Existing invoice retained.')
+        }
+      >
+        <L en={'Confirm new time'} />
+      </Button>
+      {a.feedback}
+    </div>
+  );
+  if (compact)
+    return (
+      <>
+        <IconAction icon="calendar" label="Reschedule" pressed={open} onClick={() => setOpen((v) => !v)} />
+        {open && (
+          <Dialog title="Reschedule visit" onClose={() => setOpen(false)}>
+            {form}
+          </Dialog>
+        )}
+      </>
+    );
   return (
     <div className="stack">
       <Button variant="secondary" onClick={() => setOpen((v) => !v)}>
         {open ? 'Close rescheduling' : 'Reschedule'}
       </Button>
-      {open && (
-        <div className="ops-item stack">
-          <Field label="New date">
-            <input
-              type="date"
-              min={localDay()}
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setSlots([]);
-                setSlot('');
-              }}
-            />
-          </Field>
-          <Button
-            variant="secondary"
-            disabled={a.busy}
-            onClick={() =>
-              void a.run(async () => {
-                setSlot('');
-                setSlots(await v2(`move-slots?id=${id}&date=${date}`));
-              }, 'Available times loaded.')
-            }
-          >
-            <L en={'Find times'} />
-          </Button>
-          <Field label="Same doctor, new time">
-            <select value={slot} onChange={(e) => setSlot(e.target.value)}>
-              <option value="">
-                <L en={'Select time'} />
-              </option>
-              {slots.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {when(s.startsAt)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Button
-            disabled={a.busy || !slot}
-            onClick={() =>
-              void a.run(async () => {
-                await v2('reschedule', { id, slotId: slot });
-                await onDone();
-                setSlot('');
-                setSlots([]);
-              }, 'Appointment moved. Existing invoice retained.')
-            }
-          >
-            <L en={'Confirm new time'} />
-          </Button>
-          {a.feedback}
-        </div>
-      )}
+      {open && form}
     </div>
   );
 }
@@ -614,7 +651,15 @@ export function CarePanel() {
                       variant="ghost"
                       onClick={() =>
                         void a.run(async () => {
-                          if (!confirm('Discard this saved draft?')) return;
+                          if (
+                            !(await ask({
+                              title: 'Discard draft',
+                              message: 'Discard this saved draft?',
+                              confirmLabel: 'Discard',
+                              tone: 'danger',
+                            }))
+                          )
+                            return;
                           await v2('rxdraft/discard', { id });
                           draftVersion.current = 0;
                           setHasDraft(false);
@@ -645,7 +690,14 @@ export function CarePanel() {
                   }
                   onClick={() =>
                     void a.run(async () => {
-                      if (!confirm('Issue this prescription? It cannot be overwritten.')) return;
+                      if (
+                        !(await ask({
+                          title: 'Issue prescription',
+                          message: 'Issue this prescription? It cannot be overwritten.',
+                          confirmLabel: 'Issue',
+                        }))
+                      )
+                        return;
                       const rx = await v2<Rx>('care/prescription', {
                         id,
                         items,

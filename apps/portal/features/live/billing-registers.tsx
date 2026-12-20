@@ -6,6 +6,7 @@ import { v2 } from './v2-client';
 import { useAction, Panel, downloadCsv, lastDays } from './shared';
 import { Found, methods } from './billing-shared';
 import { PrintData, PrintDocument } from './billing-print';
+import { Pager, usePaged } from './pager';
 /* ----------------------------------------------------------------------------------------------- desk tabs */
 export type Dash = Record<string, number | string | boolean>;
 export function DashboardTab({ open }: { open: (id: string) => void }) {
@@ -148,6 +149,7 @@ export function Outstanding({ open }: { open: (id: string) => void }) {
     }[]
   >([]);
   const a = useAction();
+  const pagedRows = usePaged(rows);
   useEffect(() => {
     void a.run(async () => setRows(await v2('billing/outstanding')));
   }, []);
@@ -159,7 +161,7 @@ export function Outstanding({ open }: { open: (id: string) => void }) {
         </Notice>
       )}
       <div className="ops-items">
-        {rows.map((r) => (
+        {pagedRows.rows.map((r) => (
           <div key={r.appointmentId} className="ops-item">
             <strong>{r.patient}</strong> <span className="muted">{r.mrn}</span> · {r.invoiceNumber}
             <p>
@@ -176,6 +178,7 @@ export function Outstanding({ open }: { open: (id: string) => void }) {
             </Button>
           </div>
         ))}
+        <Pager {...pagedRows.pager} />
       </div>
       {a.feedback}
     </Panel>
@@ -186,6 +189,7 @@ export function Registers() {
     [range, setRange] = useState(lastDays(30)),
     [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const a = useAction();
+  const pagedRows = usePaged(rows);
   const load = () =>
     a.run(async () => setRows(await v2(`billing/register?kind=${kind}&from=${range.from}&to=${range.to}`)));
   useEffect(() => {
@@ -274,7 +278,7 @@ export function Registers() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
+              {pagedRows.rows.map((r, i) => (
                 <tr key={String(r.id ?? i)}>
                   {cols.map((c) => (
                     <td key={c} className={c.endsWith('Paise') ? 'n' : ''}>
@@ -287,6 +291,7 @@ export function Registers() {
           </table>
         </div>
       )}
+      <Pager {...pagedRows.pager} />
       {a.feedback}
     </Panel>
   );
@@ -316,6 +321,7 @@ export function Refunds() {
     [ref, setRef] = useState<Record<string, string>>({}),
     [doc, setDoc] = useState<PrintData | null>(null);
   const a = useAction();
+  const pagedRows = usePaged(rows);
   const load = async () => setRows(await v2<RefundRow[]>('billing/refunds'));
   useEffect(() => {
     void a.run(load);
@@ -341,7 +347,7 @@ export function Refunds() {
         </Notice>
       )}
       <div className="ops-items">
-        {rows.map((r) => (
+        {pagedRows.rows.map((r) => (
           <div key={r.id} className="ops-item">
             <strong>{rupees(r.amountPaise)}</strong> · {human(r.kind)} · {r.invoiceNumber} · {r.reference}
             <p>
@@ -502,6 +508,7 @@ export function Refunds() {
             </div>
           </div>
         ))}
+        <Pager {...pagedRows.pager} />
       </div>
       {a.feedback}
     </Panel>

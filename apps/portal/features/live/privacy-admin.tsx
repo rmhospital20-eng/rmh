@@ -4,6 +4,7 @@ import { Button, Field, Notice, Badge, L } from '@hms/ui';
 import { when, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel, Tabs, downloadJson } from './shared';
+import { Pager, usePaged } from './pager';
 /* ----------------------------------------------------------------------------------------------- privacy: administration */
 export type Req = {
   id: string;
@@ -56,6 +57,8 @@ export function PrivacyAdmin() {
     [p, setP] = useState({ dataClass: 'audit_logs', years: '', action: 'review', basis: '' }),
     [h, setH] = useState({ mrn: '', reason: '', reference: '' });
   const a = useAction();
+  const pagedReqs = usePaged(reqs),
+    pagedHolds = usePaged(ret?.holds ?? []);
   const load = async () => {
     const [r, t] = await Promise.all([v2<Req[]>('privacy/requests'), v2<Retention>('privacy/retention')]);
     setReqs(r);
@@ -97,7 +100,7 @@ export function PrivacyAdmin() {
             </Notice>
           )}
           <div className="ops-items">
-            {reqs.map((r) => (
+            {pagedReqs.rows.map((r) => (
               <div key={r.id} className="ops-item">
                 <strong>{human(r.kind)}</strong> · {r.mrn} {r.name && <>· {r.name}</>}{' '}
                 <Badge tone={r.status === 'completed' ? 'green' : r.status === 'rejected' ? 'red' : 'amber'}>
@@ -184,6 +187,7 @@ export function PrivacyAdmin() {
               </div>
             ))}
           </div>
+          <Pager {...pagedReqs.pager} />
           {a.feedback}
         </Panel>
       )}
@@ -300,7 +304,7 @@ export function PrivacyAdmin() {
             />
           </Notice>
           <div className="ops-items">
-            {ret?.holds.map((x) => (
+            {pagedHolds.rows.map((x) => (
               <div key={x.id} className="ops-item">
                 <strong>{x.mrn}</strong> · {x.reason} {x.reference && <>· {x.reference}</>}{' '}
                 <Badge tone={x.releasedAt ? 'neutral' : 'amber'}>
@@ -329,6 +333,7 @@ export function PrivacyAdmin() {
               </div>
             ))}
           </div>
+          <Pager {...pagedHolds.pager} />
           <form
             className="form-row"
             onSubmit={(e) => {

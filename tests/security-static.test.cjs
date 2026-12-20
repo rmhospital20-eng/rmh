@@ -171,3 +171,25 @@ test('service-only document creation, notification and reconciliation', () => {
   );
   assert.match(sql('202611240011_clinical_records.sql'), /hms_private\.v3_clinical_access/);
 });
+test('the portal never uses the browser confirm, prompt or alert dialogs', () => {
+  const { readdirSync, statSync } = require('node:fs');
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name.startsWith('.next')) continue; // build output
+      const path = `${dir}/${name}`;
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.(tsx?|jsx?)$/.test(name)) files.push(path);
+    }
+  };
+  walk('apps/portal');
+  const banned = /(^|[^\w.])(window\.)?(confirm|prompt|alert)\(/m;
+  const offenders = files.filter((f) => {
+    if (f.endsWith('components/confirm.tsx')) return false; // its own doc comment and confirm() helper
+    return readFileSync(f, 'utf8')
+      .split('\n')
+      .some((line) => !line.trim().startsWith('*') && !line.trim().startsWith('//') && banned.test(line));
+  });
+  // Use ask() / askReason() from apps/portal/components/confirm.tsx so dialogs match the portal.
+  assert.deepEqual(offenders, []);
+});

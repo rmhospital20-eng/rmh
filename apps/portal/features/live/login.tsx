@@ -22,7 +22,11 @@ function confirmReason(reason?: string) {
   }
 }
 function homeFor(roles: string[]) {
-  return roles.includes('super_admin') ? '/admin' : roles.includes('doctor') ? '/doctor' : '/staff';
+  return roles.includes('super_admin')
+    ? '/admin/overview'
+    : roles.includes('doctor')
+      ? '/doctor/overview'
+      : '/staff/overview';
 }
 export function LiveLogin({ websiteUrl }: { websiteUrl: string }) {
   const [email, setEmail] = useState(''),

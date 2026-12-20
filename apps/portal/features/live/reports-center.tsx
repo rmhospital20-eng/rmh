@@ -4,8 +4,52 @@ import { Button, Field, Notice, L } from '@hms/ui';
 import { rupees, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel, Tabs, downloadCsv, lastDays } from './shared';
+import { Pager, usePaged } from './pager';
 /* ----------------------------------------------------------------------------------------------- reports */
 export type Json = Record<string, unknown>;
+/** One report table, paged. Download CSV (beside it) always exports every row. */
+function ReportTable({
+  rows,
+  name,
+  money,
+}: {
+  rows: Json[];
+  name: string;
+  money: (k: string, v: unknown) => unknown;
+}) {
+  const paged = usePaged(rows);
+  return rows.length ? (
+    <>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              {Object.keys(rows[0]).map((c) => (
+                <th key={c}>{human(c.replace(/([A-Z])/g, '_$1').toLowerCase())}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {paged.rows.map((r, i) => (
+              <tr key={name + i}>
+                {Object.entries(r).map(([c, v]) => (
+                  <td key={c} className={c.toLowerCase().includes('paise') ? 'n' : ''}>
+                    {v === null ? '—' : String(money(c, v))}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Pager {...paged.pager} />
+    </>
+  ) : (
+    <Notice>
+      <L en={'Nothing in this range.'} />
+    </Notice>
+  );
+}
 export function Stat({ k, v }: { k: string; v: unknown }) {
   return (
     <li>
@@ -33,35 +77,6 @@ export function ReportsCenter({ role }: { role: 'staff' | 'admin' | 'doctor' }) 
   const obj = (k: string) => (data?.[k] || {}) as Json;
   const arr = (k: string) => (data?.[k] || []) as Json[];
   const money = (k: string, v: unknown) => (k.toLowerCase().includes('paise') ? rupees(Number(v)) : v);
-  const table = (rows: Json[], name: string) =>
-    rows.length ? (
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              {Object.keys(rows[0]).map((c) => (
-                <th key={c}>{human(c.replace(/([A-Z])/g, '_$1').toLowerCase())}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={name + i}>
-                {Object.entries(r).map(([c, v]) => (
-                  <td key={c} className={c.toLowerCase().includes('paise') ? 'n' : ''}>
-                    {v === null ? '—' : String(money(c, v))}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ) : (
-      <Notice>
-        <L en={'Nothing in this range.'} />
-      </Notice>
-    );
   const csv = (name: string, rows: Json[]) => (
     <Button
       variant="ghost"
@@ -113,12 +128,12 @@ export function ReportsCenter({ role }: { role: 'staff' | 'admin' | 'doctor' }) 
           <h3>
             <L en="By doctor" />
           </h3>
-          {table(arr('doctors'), 'doc')}
+          <ReportTable rows={arr('doctors')} name="doc" money={money} />
           {csv('opd-doctors', arr('doctors'))}
           <h3>
             <L en="By day" />
           </h3>
-          {table(arr('daily'), 'day')}
+          <ReportTable rows={arr('daily')} name="day" money={money} />
           {csv('opd-daily', arr('daily'))}
         </Panel>
       )}
@@ -148,17 +163,17 @@ export function ReportsCenter({ role }: { role: 'staff' | 'admin' | 'doctor' }) 
           <h3>
             <L en="By payment method" />
           </h3>
-          {table(arr('byMethod'), 'm')}
+          <ReportTable rows={arr('byMethod')} name="m" money={money} />
           {csv('finance-methods', arr('byMethod'))}
           <h3>
             <L en="By doctor" />
           </h3>
-          {table(arr('byDoctor'), 'd')}
+          <ReportTable rows={arr('byDoctor')} name="d" money={money} />
           {csv('finance-doctors', arr('byDoctor'))}
           <h3>
             <L en="Daily cash closings" />
           </h3>
-          {table(arr('closings'), 'c')}
+          <ReportTable rows={arr('closings')} name="c" money={money} />
           <h3>
             <L en="Reconciliation and registers" />
           </h3>
@@ -193,7 +208,7 @@ export function ReportsCenter({ role }: { role: 'staff' | 'admin' | 'doctor' }) 
           <h3>
             <L en="Staff activity" />
           </h3>
-          {table(arr('staffActivity'), 's')}
+          <ReportTable rows={arr('staffActivity')} name="s" money={money} />
           {csv('staff-activity', arr('staffActivity'))}
         </Panel>
       )}

@@ -13,13 +13,14 @@ import {
   RecordsCustodian,
 } from './product';
 import { useEffect, useState } from 'react';
-import { Brand, Button, Notice, Badge, Icon, L } from '@hms/ui';
-import { api, when, rupees, human } from './client';
+import { Brand, Button, Notice, Badge, L } from '@hms/ui';
+import { when, rupees, human } from './client';
 import { PatientTimeline, PrescriptionRegister, CancellationPolicySettings } from './patient-history';
 import { v2 } from './v2-client';
 import type { StaffContext } from '../../lib/server/supabase';
 import type { Role } from '@hms/types';
-import { extendedNav } from '../../lib/extended-nav';
+import { navFor } from '../../lib/workspace-nav';
+import { WorkspaceShell } from './shell';
 import { RxStatusBadge } from './consultation';
 import { OpdBoard } from './opd-board';
 import { ReceptionDesk } from './reception-desk';
@@ -32,15 +33,18 @@ import { NotificationCenter } from './notification-center';
 import { ReportsCenter } from './reports-center';
 import { Rx, useAction, Panel } from './extended-shared';
 import { PrintPrescription, Documents, CarePanel } from './care-panel';
-import { Leaves, Reports, Team, Notifications, Inquiries, PatientEdit } from './staff-admin';
+import { Leaves, Reports, Notifications, Inquiries, PatientEdit } from './staff-admin';
+import { Team } from './team-admin';
 export function ExtendedPanel({
   section,
   role = 'staff',
   permissions = [],
+  mfaRequired = true,
 }: {
   section: string;
   role?: Role;
   permissions?: string[];
+  mfaRequired?: boolean;
 }) {
   switch (section) {
     case 'hospital-structure':
@@ -108,7 +112,7 @@ export function ExtendedPanel({
     case 'analytics':
       return <Reports />;
     case 'team-management':
-      return <Team />;
+      return <Team mfaRequired={mfaRequired} />;
     case 'communications':
       return <Notifications />;
     case 'inquiries':
@@ -132,60 +136,29 @@ export function ExtendedWorkspace({
   role: Role;
   context?: StaffContext;
 }) {
-  const nav = extendedNav.filter(
-    (x) => x.roles.includes(role) && x.perms.some((p) => context?.permissions.includes(p)),
-  );
+  const nav = navFor(role, (p) => !!context?.permissions.includes(p));
+  const allowed = nav.some((n) => n.id === section);
   return (
-    <div className="live-shell">
-      <aside className="live-sidebar">
-        <Brand href="/login" sub="HMS workspace" />
-        <p className="eyebrow">{human(role)} workspace</p>
-        <nav aria-label="Workspace navigation">
-          <a href={'/' + role}>
-            <Icon name="grid" />
-            <L en="Overview" />
-          </a>
-          <a href={'/' + role + '/appointments'}>
-            <Icon name="calendar" />
-            <L en="Appointments" />
-          </a>
-          {nav.map((n) => (
-            <a key={n.id} className={n.id === section ? 'active' : ''} href={`/${role}/${n.id}`}>
-              <Icon name={n.icon} />
-              <L en={n.label} />
-            </a>
-          ))}
-        </nav>
-        <Button
-          variant="secondary"
-          onClick={async () => {
-            await api('auth/logout', {});
-            window.location.replace('/login');
-          }}
-        >
-          Sign out
-        </Button>
-      </aside>
-      <main id="main" className="live-main">
-        <header className="live-card-head">
-          <div>
-            <span className="eyebrow">Hospital operations</span>
-            <h1>
-              <L en={nav.find((n) => n.id === section)?.label || 'Restricted module'} />
-            </h1>
-            <p>{context?.name || 'Rajnish Memorial Hospital'}</p>
-          </div>
-          <Badge tone="teal">MFA verified</Badge>
-        </header>
-        {nav.some((n) => n.id === section) ? (
-          <ExtendedPanel section={section} role={role} permissions={context?.permissions} />
-        ) : (
-          <Notice tone="warning">
-            <L en={'Access not permitted.'} />
-          </Notice>
-        )}
-      </main>
-    </div>
+    <WorkspaceShell
+      role={role}
+      current={section}
+      nav={nav}
+      context={context}
+      title={allowed ? undefined : 'Restricted module'}
+    >
+      {allowed ? (
+        <ExtendedPanel
+          section={section}
+          role={role}
+          permissions={context?.permissions}
+          mfaRequired={context?.mfaRequired !== false}
+        />
+      ) : (
+        <Notice tone="warning">
+          <L en={'Access not permitted.'} />
+        </Notice>
+      )}
+    </WorkspaceShell>
   );
 }
 export function PatientRecords() {

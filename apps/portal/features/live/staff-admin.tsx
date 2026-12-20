@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Button, Field, Notice, Badge, L } from '@hms/ui';
-import { api, localDay, when, rupees, human, message } from './client';
+import { api, localDay, when, rupees, human } from './client';
 import { v2 } from './v2-client';
 import { useAction, Panel } from './extended-shared';
+import { Pager, usePaged } from './pager';
 export function Leaves() {
   const [data, setData] = useState<{
       doctors: { id: string; name: string }[];
@@ -17,6 +18,7 @@ export function Leaves() {
   useEffect(() => {
     void a.run(load);
   }, []);
+  const pagedLeaves = usePaged(data.leaves);
   const asIST = (s: string) => new Date(s + ':00+05:30').toISOString();
   return (
     <Panel title="Doctor leave calendar">
@@ -63,7 +65,7 @@ export function Leaves() {
           <L en={'Block availability'} />
         </Button>
       </form>
-      {data.leaves.map((l) => (
+      {pagedLeaves.rows.map((l) => (
         <div className="ops-item" key={l.id}>
           <strong>{l.doctor}</strong>
           <p>
@@ -71,6 +73,7 @@ export function Leaves() {
           </p>
         </div>
       ))}
+      <Pager {...pagedLeaves.pager} />
       {a.feedback}
     </Panel>
   );
@@ -95,6 +98,7 @@ export function Reports() {
   useEffect(() => {
     void a.run(load);
   }, []);
+  const pagedVisits = usePaged(data?.visits ?? []);
   const total = data?.collections.reduce((s, c) => s + Number(c.total), 0) || 0;
   const exportCSV = () => {
     if (!data) return;
@@ -141,7 +145,7 @@ export function Reports() {
             ))}
           </div>
           <Panel title="Appointment trends">
-            {data.visits.map((v) => (
+            {pagedVisits.rows.map((v) => (
               <div className="ops-item" key={v.day}>
                 <strong>{v.day}</strong>
                 <p>
@@ -154,6 +158,7 @@ export function Reports() {
                 />
               </div>
             ))}
+            <Pager {...pagedVisits.pager} />
             <Button variant="secondary" onClick={exportCSV}>
               <L en={'Export visits CSV'} />
             </Button>
@@ -180,347 +185,6 @@ export function Reports() {
     </>
   );
 }
-type OnboardingRow = {
-  id: string;
-  membershipId: string;
-  name: string;
-  state: 'invited' | 'identity_verified' | 'confirmed' | 'active' | 'suspended';
-  source: string;
-  plannedRole: string | null;
-  invitedBy: string | null;
-  inviteExpiresAt: string | null;
-  verifiedBy: string | null;
-};
-// Administrator side of the approved onboarding workflow. Every step is authorised and state-checked in the database;
-// this panel only presents the queue. The confirmation code is shown once, to the verifier, and is never stored in the page state beyond that.
-export function Onboarding() {
-  const [rows, setRows] = useState<OnboardingRow[]>([]),
-    [issued, setIssued] = useState<{ name: string; code: string } | null>(null),
-    [method, setMethod] = useState<'in_person' | 'second_channel'>('in_person'),
-    [note, setNote] = useState(''),
-    [loadError, setLoadError] = useState(''),
-    // A sensitive action that failed for a stale authenticator check: kept so it can be retried after an inline re-check.
-    [pending, setPending] = useState<null | (() => Promise<void>)>(null),
-    [totp, setTotp] = useState('');
-  const a = useAction();
-  const load = async () => setRows(await v2<OnboardingRow[]>('team/onboarding'));
-  useEffect(() => {
-    let live = true;
-    v2<OnboardingRow[]>('team/onboarding')
-      .then((r) => live && setRows(r))
-      .catch((e) => {
-        if (!live) return;
-        // A stale authenticator check on first load asks for a code here too (the retry then reloads the list).
-        if ((e as { code?: string }).code === 'STEP_UP_REQUIRED') {
-          setPending(() => async () => {});
-          setLoadError('Enter your current authenticator code below to load this list.');
-        } else setLoadError(message(e));
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-  const codeOf = (e: unknown) => (e as { code?: string }).code;
-  // Runs a sensitive action; on STEP_UP_REQUIRED it asks for a fresh authenticator code here instead of failing.
-  const guarded = (task: () => Promise<void>, success = '') =>
-    a.run(async () => {
-      try {
-        await task();
-      } catch (e) {
-        if (codeOf(e) === 'STEP_UP_REQUIRED') {
-          setPending(() => task);
-          throw new Error('Enter your current authenticator code below to continue.');
-        }
-        throw e;
-      }
-    }, success);
-  // A routine removal that would leave too few administrators can be repeated as an emergency suspension, after a confirmation.
-  const withEmergency = async (call: (emergency: boolean) => Promise<unknown>) => {
-    try {
-      await call(false);
-    } catch (e) {
-      if (
-        codeOf(e) === 'LAST_ADMIN_PROTECTED' &&
-        window.confirm(
-          'This would leave fewer than two administrators. Is this a suspected compromise that needs an emergency suspension?',
-        )
-      ) {
-        await call(true);
-      } else throw e;
-    }
-  };
-  return (
-    <Panel title="Staff onboarding and access">
-      <Notice>
-        <L
-          en={
-            'New staff get no access until a second administrator verifies their identity, the person enters the one-time code you give them in person, and an administrator (not the one who invited them) approves. Sensitive actions need an authenticator check within the last 10 minutes; sign in again if you are asked.'
-          }
-        />
-      </Notice>
-      {loadError && (
-        <div className="form-error" role="alert">
-          {loadError}
-        </div>
-      )}
-      {pending && (
-        <div className="ops-item stack">
-          <Field label="Authenticator code (6 digits) to confirm it is you">
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={totp}
-              onChange={(e) => setTotp(e.target.value.replace(/D/g, ''))}
-            />
-          </Field>
-          <Button
-            disabled={a.busy || totp.length !== 6}
-            onClick={() =>
-              void a.run(async () => {
-                const f = await api<{ factorId: string }>('auth/mfa', {});
-                await api('auth/mfa-verify', { factorId: f.factorId, code: totp });
-                setTotp('');
-                const retry = pending;
-                setPending(null);
-                setLoadError('');
-                await retry();
-                await load();
-              }, 'Verified. The action was completed.')
-            }
-          >
-            <L en={'Verify and continue'} />
-          </Button>
-        </div>
-      )}
-      {issued && (
-        <Notice>
-          Confirmation code for {issued.name}: <code className="setup-secret">{issued.code}</code>. Give it to
-          them in person or over a separate verified channel now; it is shown only once and expires in 15
-          minutes.
-        </Notice>
-      )}
-      <Field label="How you verified the person">
-        <select value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
-          <option value="in_person">
-            <L en={'In person, against hospital ID'} />
-          </option>
-          <option value="second_channel">
-            <L en={'Second verified channel'} />
-          </option>
-        </select>
-      </Field>
-      <Field label="Verification note (no ID numbers)">
-        <input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
-      </Field>
-      {rows.map((r) => (
-        <div className="ops-item stack" key={r.id}>
-          <strong>{r.name}</strong>
-          <span>
-            {human(r.state)}
-            {r.plannedRole ? ` · planned role: ${human(r.plannedRole)}` : ''}
-            {r.invitedBy ? ` · invited by ${r.invitedBy}` : ''}
-          </span>
-          {r.state === 'invited' && (
-            <Button
-              disabled={a.busy || note.trim().length < 3}
-              onClick={() =>
-                void guarded(async () => {
-                  const res = await v2<{ ok: boolean; code: string }>('team/onboarding/verify', {
-                    id: r.id,
-                    method,
-                    note,
-                  });
-                  setIssued({ name: r.name, code: res.code });
-                  setNote('');
-                  await load();
-                })
-              }
-            >
-              <L en={'Verify identity and issue code'} />
-            </Button>
-          )}
-          {r.state === 'identity_verified' && (
-            <span>
-              <L en={'Waiting for them to enter the code.'} />
-            </span>
-          )}
-          {r.state === 'confirmed' && (
-            <Button
-              disabled={a.busy}
-              onClick={() =>
-                void guarded(async () => {
-                  await v2('team/onboarding/approve', { id: r.id });
-                  await load();
-                }, 'Access approved.')
-              }
-            >
-              <L en={'Approve access'} />
-            </Button>
-          )}
-          {(r.state === 'active' || r.state === 'confirmed') && (
-            <Button
-              variant="secondary"
-              disabled={a.busy}
-              onClick={() =>
-                void guarded(async () => {
-                  const reason = window.prompt('Reason for deactivating this person (recorded):');
-                  if (!reason || reason.trim().length < 3) return;
-                  await withEmergency((emergency) =>
-                    v2('team/deactivate', { member: r.membershipId, reason, emergency }),
-                  );
-                  await load();
-                }, 'Deactivated. Their access stops on the next request.')
-              }
-            >
-              <L en={'Deactivate'} />
-            </Button>
-          )}
-          {r.state !== 'invited' && r.state !== 'identity_verified' && (
-            <Button
-              variant="secondary"
-              disabled={a.busy}
-              onClick={() =>
-                void guarded(async () => {
-                  const reason = window.prompt(
-                    'Reason for resetting this person’s authenticator (lost device, suspected misuse):',
-                  );
-                  if (!reason || reason.trim().length < 3) return;
-                  if (
-                    !window.confirm(
-                      'This removes their authenticator and sessions and restarts verification. Continue?',
-                    )
-                  )
-                    return;
-                  await withEmergency((emergency) =>
-                    v2('team/reonboard', { member: r.membershipId, reason, emergency }),
-                  );
-                  await load();
-                }, 'Authenticator reset. Verification must be completed again.')
-              }
-            >
-              <L en={'Reset authenticator'} />
-            </Button>
-          )}
-        </div>
-      ))}
-      {a.feedback}
-    </Panel>
-  );
-}
-// 'nurse' is intentionally not offered: the nurse workflow is deferred and the database refuses new nurse assignments.
-const roles = ['doctor', 'receptionist', 'billing', 'content_manager', 'super_admin'];
-export function Team() {
-  const [rows, setRows] = useState<
-      { id: string; name: string; active: boolean; self: boolean; roles: string[] }[]
-    >([]),
-    [name, setName] = useState(''),
-    [email, setEmail] = useState(''),
-    [role, setRole] = useState('receptionist');
-  const [onboardingVersion, setOnboardingVersion] = useState(0);
-  const a = useAction();
-  const load = async () => setRows(await v2('team'));
-  useEffect(() => {
-    void a.run(load);
-  }, []);
-  return (
-    <>
-      <Onboarding key={onboardingVersion} />
-      <Panel title="Invite a staff member">
-        <Notice>
-          <L
-            en={
-              'Invitations are for non-clinical staff. Doctor registration and profile verification remain administrator-provisioned.'
-            }
-          />
-        </Notice>
-        <form
-          className="stack"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void a.run(async () => {
-              await v2('team/invite', { name, email, role });
-              await load();
-              setOnboardingVersion((v) => v + 1); // the onboarding queue must show the new invitation
-              setName('');
-              setEmail('');
-            }, 'Invitation requested.');
-          }}
-        >
-          <Field label="Name">
-            <input required value={name} onChange={(e) => setName(e.target.value)} />
-          </Field>
-          <Field label="Work email">
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </Field>
-          <Field label="Initial role">
-            <select value={role} onChange={(e) => setRole(e.target.value)}>
-              {roles
-                .filter((r) => !['doctor', 'super_admin'].includes(r))
-                .map((r) => (
-                  <option key={r} value={r}>
-                    {human(r)}
-                  </option>
-                ))}
-            </select>
-          </Field>
-          <Button type="submit" disabled={a.busy}>
-            <L en="Invite staff" />
-          </Button>
-        </form>
-      </Panel>
-      <Panel title="Branch role assignments">
-        {rows.map((r) => (
-          <div className="ops-item stack" key={r.id}>
-            <strong>
-              {r.name} {r.self ? '(you)' : ''}
-            </strong>
-            {roles.map((role) => (
-              <label className="check-field" key={role}>
-                <input
-                  type="checkbox"
-                  disabled={r.self || !r.active || a.busy}
-                  checked={r.roles.includes(role)}
-                  onChange={(e) =>
-                    setRows((old) =>
-                      old.map((x) =>
-                        x.id !== r.id
-                          ? x
-                          : {
-                              ...x,
-                              roles: e.target.checked
-                                ? [...x.roles, role]
-                                : x.roles.filter((y) => y !== role),
-                            },
-                      ),
-                    )
-                  }
-                />
-                {human(role)}
-              </label>
-            ))}
-            {!r.self && (
-              <Button
-                variant="secondary"
-                disabled={a.busy || !r.active}
-                onClick={() =>
-                  void a.run(async () => {
-                    if (!confirm('Replace this member’s branch roles?')) return;
-                    await v2('team/roles', { member: r.id, roles: r.roles });
-                    await load();
-                  }, 'Roles saved.')
-                }
-              >
-                <L en="Save roles" />
-              </Button>
-            )}
-          </div>
-        ))}
-        {a.feedback}
-      </Panel>
-    </>
-  );
-}
 export function Notifications() {
   const [rows, setRows] = useState<
     {
@@ -534,6 +198,7 @@ export function Notifications() {
   >([]);
   const a = useAction();
   const load = async () => setRows(await v2('notifications'));
+  const paged = usePaged(rows);
   useEffect(() => {
     void a.run(load);
   }, []);
@@ -549,7 +214,7 @@ export function Notifications() {
       <Button variant="secondary" onClick={() => void a.run(load)}>
         <L en="Refresh jobs" />
       </Button>
-      {rows.map((r, i) => (
+      {paged.rows.map((r, i) => (
         <div className="ops-item live-card-head" key={i}>
           <div>
             <strong>{human(r.template_key)}</strong>
@@ -562,6 +227,7 @@ export function Notifications() {
           </Badge>
         </div>
       ))}
+      <Pager {...paged.pager} />
       {a.feedback}
     </Panel>
   );
@@ -572,6 +238,7 @@ export function Inquiries() {
   >([]);
   const a = useAction();
   const load = async () => setRows(await v2('inquiries'));
+  const paged = usePaged(rows);
   useEffect(() => {
     void a.run(load);
   }, []);
@@ -584,7 +251,7 @@ export function Inquiries() {
           }
         />
       </Notice>
-      {rows.map((r) => (
+      {paged.rows.map((r) => (
         <div className="ops-item stack" key={r.id}>
           <div className="live-card-head">
             <strong>{r.full_name}</strong>
@@ -613,6 +280,7 @@ export function Inquiries() {
           )}
         </div>
       ))}
+      <Pager {...paged.pager} />
       {!rows.length && (
         <Notice>
           <L en={'No inquiries.'} />

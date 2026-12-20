@@ -6,6 +6,8 @@ import type { WebsiteAsset } from '@hms/types/website';
 import { v2 } from '../live/v2-client';
 import { useAction } from '../live/shared';
 import { ReviewChecklist } from './fields';
+import { Pager, usePaged } from '../live/pager';
+import { ask } from '../../components/confirm';
 const categories = [
   'Hospital photographs',
   'Doctor portraits',
@@ -49,6 +51,7 @@ export function AssetLibrary({
       (!status || item.status === status) &&
       `${item.name} ${item.alt} ${item.altHi}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
   );
+  const pagedAssets = usePaged(visible, `${category}|${status}|${query}`);
   const action = (item: WebsiteAsset, action: string) =>
     void a.run(async () => {
       const checks = Object.fromEntries(
@@ -97,7 +100,7 @@ export function AssetLibrary({
       </div>
       {!visible.length && <p>No assets match this view. Upload an eligible publication image to begin.</p>}
       <div className="website-asset-grid">
-        {visible.map((item) => (
+        {pagedAssets.rows.map((item) => (
           <article className="surface website-asset-card" key={item.id}>
             <Image
               unoptimized
@@ -131,6 +134,7 @@ export function AssetLibrary({
           </article>
         ))}
       </div>
+      <Pager {...pagedAssets.pager} />
       {asset && (
         <section className="surface ops-panel stack">
           <h3>{asset.name}</h3>
@@ -223,11 +227,14 @@ export function AssetLibrary({
                 <Button
                   variant="secondary"
                   disabled={a.busy}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      window.confirm(
-                        `Revoke this asset and unpublish its ${asset.uses.length} published use(s)?`,
-                      )
+                      await ask({
+                        title: 'Revoke asset',
+                        message: `Revoke this asset and unpublish its ${asset.uses.length} published use(s)?`,
+                        confirmLabel: 'Revoke',
+                        tone: 'danger',
+                      })
                     )
                       action(asset, 'revoke');
                   }}
