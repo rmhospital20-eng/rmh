@@ -26,3 +26,6 @@ review/
 
 # Local test credentials (synthetic, disposable stack only)
 testcred.md
+
+# Local preview staff logins (synthetic, random password per run)
+scripts/.local-staff.json
