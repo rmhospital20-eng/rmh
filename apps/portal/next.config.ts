@@ -41,6 +41,18 @@ const config: NextConfig = {
           },
         ],
       },
+      {
+        // The in-app document viewer shows the private PDF in a frame of this same site. Declared after the rule above so it
+        // replaces its framing headers for this one route only; every other page and response still refuses framing.
+        source: '/api/v2/documents/file/:id',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+          },
+        ],
+      },
     ];
   },
 };

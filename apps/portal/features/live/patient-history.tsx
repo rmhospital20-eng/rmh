@@ -2,10 +2,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { Button, Field, Notice, Badge, L } from '@hms/ui';
 import { v3, type CancellationPolicy } from './v3-client';
-import { v2 } from './v2-client';
 import { message, when, human } from './client';
 import { PolicyExplanation } from './manage-booking';
 import { ask } from '../../components/confirm';
+import { ScanCapture, releaseScans, type ScanPage } from './scan-capture';
+import { ScanViewer } from './scan-viewer';
 type RxItem = {
   medicine: string;
   dose: string;
@@ -135,7 +136,8 @@ export function PatientTimeline() {
   const [mrn, setMrn] = useState(''),
     [data, setData] = useState<Timeline | null>(null),
     [searched, setSearched] = useState(false),
-    [offset, setOffset] = useState(0);
+    [offset, setOffset] = useState(0),
+    [viewing, setViewing] = useState('');
   const w = useWork();
   async function search(next = 0) {
     await w.run(async () => {
@@ -324,17 +326,14 @@ export function PatientTimeline() {
                   <div className="live-actions">
                     <Button
                       variant="secondary"
+                      icon="eye"
                       disabled={w.busy}
-                      onClick={() =>
-                        void w.run(async () => {
-                          const r = await v2<{ url: string }>(
-                            'documents/download?id=' + encodeURIComponent(p.id),
-                          );
-                          window.location.assign(r.url);
-                        })
-                      }
+                      onClick={() => setViewing(viewing === p.id ? '' : p.id)}
                     >
-                      <L en="View private copy" />
+                      <L
+                        en={viewing === p.id ? 'Hide private copy' : 'View private copy'}
+                        hi={viewing === p.id ? 'निजी प्रति छिपाएँ' : 'निजी प्रति देखें'}
+                      />
                     </Button>
                     {p.canVerify && !p.verifiedAt && (
                       <Button
@@ -354,6 +353,7 @@ export function PatientTimeline() {
                       </Button>
                     )}
                   </div>
+                  {viewing === p.id && <ScanViewer id={p.id} onClose={() => setViewing('')} />}
                 </div>
               ))}
             </article>
@@ -384,7 +384,8 @@ export function PrescriptionRegister() {
     [data, setData] = useState<Register | null>(null),
     [searched, setSearched] = useState(false),
     [visit, setVisit] = useState(''),
-    [file, setFile] = useState<File | null>(null);
+    [scans, setScans] = useState<ScanPage[]>([]),
+    [pdf, setPdf] = useState<File | null>(null);
   const w = useWork();
   async function load() {
     const result = await v3<Register | null>('prescription-register', { mrn });
@@ -398,10 +399,16 @@ export function PrescriptionRegister() {
         <L en="Prescription register" />
       </h2>
       <p>
-        <L en="Doctor-issued prescriptions are saved automatically. Reception can record handover or archive a scanned copy of a paper prescription." />
+        <L
+          en="Doctor-issued prescriptions are saved automatically. Reception can record handover or archive a scanned copy of a paper prescription."
+          hi="डॉक्टर द्वारा जारी पर्चे अपने-आप सहेजे जाते हैं। रिसेप्शन पर्चा सौंपने का रिकॉर्ड रख सकता है या कागज़ी पर्चे की स्कैन प्रति संग्रहित कर सकता है।"
+        />
       </p>
       <Notice>
-        <L en="Reception cannot read or modify medication instructions. A paper copy is not a new prescription and requires clinician verification." />
+        <L
+          en="Reception cannot read or modify medication instructions. A paper copy is not a new prescription and requires clinician verification."
+          hi="रिसेप्शन दवा के निर्देश न पढ़ सकता है, न बदल सकता है। कागज़ी प्रति नया पर्चा नहीं है और इसे चिकित्सक द्वारा सत्यापित किया जाना ज़रूरी है।"
+        />
       </Notice>
       <SearchBox
         value={mrn}
@@ -426,11 +433,11 @@ export function PrescriptionRegister() {
             <p>{data.mrn}</p>
           </div>
           <h3>
-            <L en="Issued prescriptions" />
+            <L en="Issued prescriptions" hi="जारी किए गए पर्चे" />
           </h3>
           {!data.prescriptions.length && (
             <Notice>
-              <L en="No signed prescriptions yet." />
+              <L en="No signed prescriptions yet." hi="अभी तक कोई हस्ताक्षरित पर्चा नहीं है।" />
             </Notice>
           )}
           {data.prescriptions.map((r) => (
@@ -470,20 +477,23 @@ export function PrescriptionRegister() {
             </div>
           ))}
           <h3>
-            <L en="Archive a paper prescription" />
+            <L en="Archive a paper prescription" hi="कागज़ी पर्चा संग्रहित करें" />
           </h3>
           <form
             className="history-card stack"
             onSubmit={(e) => {
               e.preventDefault();
               void w.run(async () => {
-                if (!visit || !file) return;
+                if (!visit || (!scans.length && !pdf)) return;
                 const form = new FormData();
                 form.set('appointment', visit);
-                form.set('file', file);
+                if (scans.length) scans.forEach((s, i) => form.append('pages', s.blob, `page-${i + 1}.jpg`));
+                else if (pdf) form.set('file', pdf);
                 await v3('prescription/paper', form);
                 await load();
-                setFile(null);
+                releaseScans(scans);
+                setScans([]);
+                setPdf(null);
               }, 'Copy archived; clinician review pending.');
             }}
           >
@@ -497,23 +507,52 @@ export function PrescriptionRegister() {
                 ))}
               </select>
             </Field>
-            <Field
-              label="Prescription copy (PDF, PNG or JPEG)"
-              hint="Max 4 MB. Secure malware scanning is mandatory."
-            >
-              <input
-                type="file"
-                accept="application/pdf,image/png,image/jpeg"
-                required
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
+            <div className="field" role="group" aria-labelledby="scan-capture-label">
+              <span id="scan-capture-label">
+                <L en="Scan the prescription (up to 5 pages)" hi="प्रिस्क्रिप्शन स्कैन करें (अधिकतम 5 पृष्ठ)" />
+              </span>
+              <ScanCapture
+                pages={scans}
+                disabled={w.busy}
+                onChange={(next) => {
+                  setScans(next);
+                  if (next.length) setPdf(null);
+                }}
               />
-            </Field>
+              <small>
+                <L
+                  en="Use the camera for each page. Photos are straightened and compressed on this device, then combined into one PDF. Secure malware scanning is mandatory."
+                  hi="हर पृष्ठ के लिए कैमरा उपयोग करें। फ़ोटो इसी डिवाइस पर सीधी और संपीड़ित होती हैं, फिर एक PDF में जोड़ी जाती हैं। सुरक्षित वायरस जाँच अनिवार्य है।"
+                />
+              </small>
+            </div>
+            {!scans.length && (
+              <label className="field">
+                <span>
+                  <L en="Or upload an existing PDF" hi="या पहले से बनी PDF अपलोड करें" />
+                </span>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => setPdf(e.target.files?.[0] || null)}
+                />
+                <small>
+                  <L en="Max 4 MB." hi="अधिकतम 4 MB।" />
+                </small>
+              </label>
+            )}
             <Button
               type="submit"
-              disabled={!visit || !file || file.size > 4 * 1024 * 1024 || w.busy}
+              disabled={
+                !visit ||
+                (!scans.length && !pdf) ||
+                (!!pdf && pdf.size > 4 * 1024 * 1024) ||
+                scans.reduce((sum, s) => sum + s.blob.size, 0) > 4 * 1024 * 1024 ||
+                w.busy
+              }
               icon="file"
             >
-              <L en="Archive private copy" />
+              <L en="Archive private copy" hi="निजी प्रति संग्रहित करें" />
             </Button>
           </form>
           {data.paper.map((p) => (

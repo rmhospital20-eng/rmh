@@ -14,6 +14,7 @@ import {
 import { opdGet, opdPost, patientPost } from '../../../../lib/server/opd';
 import { p3Get, p3Post, p3PatientGet, p3PatientPost } from '../../../../lib/server/phase3';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
+import { scanIsClean, uploadsEnabled } from '../../../../lib/server/scanner';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const out = (data: unknown, status = 200) =>
@@ -203,8 +204,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ acti
     if (product !== undefined) return out(product);
     const p3 = await p3Get(c, path, q, args);
     if (p3 !== undefined) return out(p3);
-    if (path === 'documents/status')
-      return out({ uploadsEnabled: !!process.env.HMS_PRIVATE_SCANNER_URL?.startsWith('https://') });
+    if (path === 'documents/status') return out({ uploadsEnabled: uploadsEnabled() });
     return out({ error: 'Not found' }, 404);
   } catch (e) {
     await recordDenial(e, denial);
@@ -274,32 +274,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
         (file.type === 'image/jpeg' && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255);
       if (!magic) throw new Error('INVALID_REQUEST');
-      // No scanning service = no upload. Uploads stay off until an approved PRIVATE scanner is configured: there is no
-      // bypass and no public scanning service. The scanner must return clean:true.
-      if (
-        !process.env.HMS_PRIVATE_SCANNER_URL?.startsWith('https://') ||
-        !process.env.HMS_PRIVATE_SCANNER_TOKEN
-      )
-        throw new Error('SCANNER_UNAVAILABLE');
-      const scanner = new URL(env('HMS_PRIVATE_SCANNER_URL'));
-      if (scanner.protocol !== 'https:') throw new Error('SCANNER_UNAVAILABLE');
-      let scan: Response;
-      try {
-        scan = await fetch(scanner, {
-          method: 'POST',
-          headers: {
-            Authorization: 'Bearer ' + env('HMS_PRIVATE_SCANNER_TOKEN'),
-            'Content-Type': 'application/octet-stream',
-          },
-          body: bytes,
-          signal: AbortSignal.timeout(20000),
-        });
-      } catch {
-        // A scanner that cannot be reached is an outage, never a pass.
-        throw new Error('SCANNER_UNAVAILABLE');
-      }
-      if (scan.status >= 500) throw new Error('SCANNER_UNAVAILABLE');
-      if (!scan.ok || (await scan.json().catch(() => ({}))).clean !== true)
+      // No scanning service = no upload (see lib/server/scanner.ts). The scanner must return clean:true.
+      if (!(await scanIsClean(bytes)))
         return out({ error: 'File did not pass security scanning.', code: 'SCAN_REJECTED' }, 422);
       const storagePath = `${access.org}/${access.patient}/${crypto.randomUUID()}`,
         service = serviceClient(),

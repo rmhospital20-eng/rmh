@@ -16,6 +16,7 @@
     "test:ui": "playwright test --ui",
     "test:contracts": "node --test tests/contracts.test.cjs",
     "test:security": "node --experimental-strip-types --test tests/security-static.test.cjs",
+    "test:scan": "node --conditions=react-server --import ./tests/support/ts-resolve.mjs --experimental-strip-types --test tests/scan-pdf.test.cjs tests/scan-prescription.test.cjs tests/scanner-gate.test.cjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

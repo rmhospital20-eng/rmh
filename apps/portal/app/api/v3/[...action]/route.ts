@@ -12,6 +12,8 @@ import {
 } from '../../../../lib/server/supabase';
 import { tryPolicyRefund } from '../../../../lib/server/policy-refunds';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
+import { scanIsClean } from '../../../../lib/server/scanner';
+import { scanPagesToPdf } from '../../../../lib/server/scan-prescription';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const id = z.string().uuid(),
@@ -29,6 +31,8 @@ const errors: Record<string, [number, string]> = {
   INVALID_STATUS: [409, 'This operation is not available for the current visit.'],
   CONFIGURATION_REQUIRED: [503, 'Service is not configured.'],
   SCAN_FAILED: [422, 'File did not pass security scanning.'],
+  SCAN_TOO_LARGE: [413, 'The scan is too large. Retake it with fewer pages or less background.'],
+  SCANNER_UNAVAILABLE: [503, 'Document upload is off until an approved private scanner is configured.'],
   STEP_UP_REQUIRED: [
     401,
     'Your last authenticator check is too old. Sign out, sign in again with your authenticator code, then retry.',
@@ -80,12 +84,25 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
       if (!size || size > 4.3 * 1024 * 1024) return out({ error: 'File too large' }, 413);
       const form = await req.formData(),
         appointment = id.parse(form.get('appointment')),
-        file = form.get('file');
+        pages = form.getAll('pages');
+      const grant = () =>
+        rpc<{ grant: string; org: string; patient: string }>(c, 'hms_v5_paper_grant', {
+          p_appointment: appointment,
+        });
+      // Camera pages are combined into one PDF. Authorisation comes first so that nobody without the permission can
+      // make the server decode images; from here the PDF takes the same scan, storage and review path as any upload.
+      let access: Awaited<ReturnType<typeof grant>> | undefined, file: FormDataEntryValue | null;
+      if (pages.length) {
+        if (form.has('file') || !pages.every((p): p is File => p instanceof File))
+          throw new Error('INVALID_REQUEST');
+        access = await grant();
+        file = new File([await scanPagesToPdf(pages as File[])], 'prescription-scan.pdf', {
+          type: 'application/pdf',
+        });
+      } else file = form.get('file');
       if (!(file instanceof File) || file.size < 1 || file.size > 4 * 1024 * 1024)
         throw new Error('INVALID_REQUEST');
-      const access = await rpc<{ grant: string; org: string; patient: string }>(c, 'hms_v5_paper_grant', {
-        p_appointment: appointment,
-      });
+      access ??= await grant();
       const bytes = new Uint8Array(await file.arrayBuffer());
       const valid =
         (file.type === 'application/pdf' && Buffer.from(bytes.subarray(0, 5)).toString() === '%PDF-') ||
@@ -93,18 +110,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           Buffer.from(bytes.subarray(0, 8)).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
         (file.type === 'image/jpeg' && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255);
       if (!valid) throw new Error('INVALID_REQUEST');
-      const scanner = new URL(env('HMS_PRIVATE_SCANNER_URL'));
-      if (scanner.protocol !== 'https:') throw new Error('CONFIGURATION_REQUIRED');
-      const scan = await fetch(scanner, {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + env('HMS_PRIVATE_SCANNER_TOKEN'),
-          'Content-Type': 'application/octet-stream',
-        },
-        body: bytes,
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!scan.ok || (await scan.json()).clean !== true) throw new Error('SCAN_FAILED');
+      if (!(await scanIsClean(bytes))) throw new Error('SCAN_FAILED');
       const storagePath = `${access.org}/${access.patient}/${crypto.randomUUID()}`,
         service = serviceClient(),
         bucket = service.storage.from('hms-private-documents'),

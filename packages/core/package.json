@@ -6,6 +6,7 @@
   "exports": {
     "./payments/crypto": "./payments/crypto.ts",
     "./payments/refund-presentation": "./payments/refund-presentation.ts",
-    "./notifications/outcome": "./notifications/outcome.ts"
+    "./notifications/outcome": "./notifications/outcome.ts",
+    "./documents/scan-pdf": "./documents/scan-pdf.ts"
   }
 }
