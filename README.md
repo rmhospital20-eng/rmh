@@ -33,7 +33,7 @@ RAJNISH MEMORIAL HOSPITAL (RM Hospital), Sasaram, Bihar: a public bilingual (Eng
 | Payments           | Razorpay (server-created orders, HMAC-verified webhook, refunds); test keys everywhere except production                                         |
 | Notifications      | Resend (email), Twilio (SMS), Meta WhatsApp Cloud API (approved templates only); each channel activates when its credentials exist              |
 | Anti-abuse         | Cloudflare Turnstile on callback form, OTP and recovery                                                                                         |
-| Documents          | Private Supabase bucket `hms-private-documents` (PDF/PNG/JPEG), malware scan before storage, 60-second signed URLs                              |
+| Documents          | Private Supabase bucket `hms-private-documents` (PDF/PNG/JPEG), malware scan before storage, 60-second signed URLs. Staff-scanned prescriptions can go to a private Backblaze B2 bucket instead (opt-in, `HMS_B2_*`, portal only); the portal streams them after its own access check |
 | Website media      | Private bucket `hms-website-media`; images converted to WebP with `sharp`, served only through a controlled route after approval                |
 | PWA                | Portal only: installable sign-in and staff workspaces (`/login`, `/doctor`, `/staff`, `/admin`), no clinical offline caching                     |
 | Tests              | Playwright (UI/access), Node test runner (contracts, static security), SQL verification scripts, DB suites against a disposable local Supabase |

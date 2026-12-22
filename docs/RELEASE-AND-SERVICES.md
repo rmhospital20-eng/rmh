@@ -98,6 +98,7 @@ These are checked by `pnpm test:contracts` on every PR and by the post-deploy sm
 | `HMS_NOTICE_*`, `HMS_CALLBACK_*`                                                                   | no      | yes    |
 | `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_*`         | **never** | yes  |
 | `CRON_SECRET`, `RESEND_API_KEY`, `TWILIO_*`, `WHATSAPP_*`, `HMS_NOTIFY_*`, `HMS_PRIVATE_SCANNER_*` | **never** | yes  |
+| `HMS_B2_*` (Backblaze B2 for staff-scanned prescriptions) | **never** | yes  |
 
 Staging uses its own Supabase project, Razorpay **test** keys, `HMS_NOTIFY_*=false` (no SMS/WhatsApp/email to anyone) and synthetic data. Never copy production patient data to staging.
 
