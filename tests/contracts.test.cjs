@@ -98,12 +98,13 @@ test('website and portal point at the same organization, branch and database', (
 });
 
 test('website holds no server secrets', () => {
-  const name = /SERVICE_ROLE|RAZORPAY|CRON_SECRET|TWILIO|RESEND|WHATSAPP_ACCESS|SCANNER|TURNSTILE_SECRET/i;
+  const name =
+    /SERVICE_ROLE|RAZORPAY|CRON_SECRET|TWILIO|RESEND|WHATSAPP_ACCESS|SCANNER|TURNSTILE_SECRET|HMS_B2_/i;
   for (const k of envKeys('apps/website/.env.local.example'))
     assert.doesNotMatch(k, name, `website env example has ${k}`);
   // Public copy may mention "Razorpay"; only environment-variable access is a leak.
   const envRef =
-    /process\.env\.[A-Z0-9_]*(SERVICE_ROLE|RAZORPAY|CRON_SECRET|TWILIO|RESEND|WHATSAPP_ACCESS|SCANNER|TURNSTILE_SECRET)/;
+    /process\.env\.[A-Z0-9_]*(SERVICE_ROLE|RAZORPAY|CRON_SECRET|TWILIO|RESEND|WHATSAPP_ACCESS|SCANNER|TURNSTILE_SECRET|HMS_B2_)/;
   for (const f of sources('apps/website')) assert.doesNotMatch(read(f), envRef, `${f} reads a server secret`);
 });
 test('each app deploys only when it or something it depends on changed', () => {

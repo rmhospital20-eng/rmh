@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { extractScanPages, MAX_SCAN_PAGES } from '@hms/core/documents/scan-pdf';
 import { currentUser, sessionClient, serviceClient, rpc } from '../../../../../../lib/server/supabase';
 import { recordDenial } from '../../../../../../lib/server/denials';
+import { b2Get, isB2Path } from '../../../../../../lib/server/document-store';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 /**
@@ -27,11 +28,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       c = await sessionClient();
     actor = (await currentUser(c)).id;
     const storagePath = await rpc<string>(c, 'hms_v3_document_access', { p_id: id });
-    const result = await serviceClient().storage.from('hms-private-documents').download(storagePath);
-    if (result.error || !result.data || result.data.size > 10485760)
-      return new Response(null, { status: 404, headers });
-    const buffer = await result.data.arrayBuffer(),
+    // The path says where the file lives (`b2-` = Backblaze B2); the access check above ran for either store.
+    let buffer: ArrayBuffer, type: string;
+    if (isB2Path(storagePath)) {
+      const hit = await b2Get(storagePath);
+      if (!hit || hit.bytes.length > 10485760) return new Response(null, { status: 404, headers });
+      buffer = hit.bytes.buffer;
+      type = hit.contentType;
+    } else {
+      const result = await serviceClient().storage.from('hms-private-documents').download(storagePath);
+      if (result.error || !result.data || result.data.size > 10485760)
+        return new Response(null, { status: 404, headers });
+      buffer = await result.data.arrayBuffer();
       type = result.data.type;
+    }
     const mime = ['application/pdf', 'image/jpeg', 'image/png'].includes(type)
       ? type
       : 'application/octet-stream';
@@ -77,6 +87,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       },
     });
   } catch (e) {
+    // A storage outage is not a denial: say so (503) instead of telling a clinician they lack access.
+    if (e instanceof Error && e.message === 'STORAGE_UNAVAILABLE')
+      return new Response(null, { status: 503, headers });
     await recordDenial(e, { requestId: randomUUID(), surface: 'v2', path: 'documents/file', actor });
     return new Response(null, { status: 403, headers });
   }

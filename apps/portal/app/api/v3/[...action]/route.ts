@@ -13,6 +13,7 @@ import {
 import { tryPolicyRefund } from '../../../../lib/server/policy-refunds';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
 import { scanIsClean } from '../../../../lib/server/scanner';
+import { b2State, b2Put, b2Delete } from '../../../../lib/server/document-store';
 import { scanPagesToPdf } from '../../../../lib/server/scan-prescription';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,7 @@ const errors: Record<string, [number, string]> = {
   SCAN_FAILED: [422, 'File did not pass security scanning.'],
   SCAN_TOO_LARGE: [413, 'The scan is too large. Retake it with fewer pages or less background.'],
   SCANNER_UNAVAILABLE: [503, 'Document upload is off until an approved private scanner is configured.'],
+  STORAGE_UNAVAILABLE: [503, 'Document storage is unavailable. Try again shortly.'],
   STEP_UP_REQUIRED: [
     401,
     'Your last authenticator check is too old. Sign out, sign in again with your authenticator code, then retry.',
@@ -111,15 +113,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
         (file.type === 'image/jpeg' && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255);
       if (!valid) throw new Error('INVALID_REQUEST');
       if (!(await scanIsClean(bytes))) throw new Error('SCAN_FAILED');
-      const storagePath = `${access.org}/${access.patient}/${crypto.randomUUID()}`,
+      // Where the scan lives is marked in its path: `b2-` means Backblaze B2, anything else the Supabase bucket. With B2
+      // keys set, a failed or misconfigured B2 refuses the upload; it never falls back to the other store.
+      const store = b2State();
+      if (store === 'misconfigured') throw new Error('STORAGE_UNAVAILABLE');
+      const storagePath = `${access.org}/${access.patient}/${store === 'on' ? 'b2-' : ''}${crypto.randomUUID()}`,
         service = serviceClient(),
-        bucket = service.storage.from('hms-private-documents'),
-        upload = await bucket.upload(storagePath, bytes, {
+        bucket = service.storage.from('hms-private-documents');
+      if (store === 'on') await b2Put(storagePath, bytes, file.type);
+      else {
+        const upload = await bucket.upload(storagePath, bytes, {
           contentType: file.type,
           upsert: false,
           cacheControl: '0',
         });
-      if (upload.error) throw new Error('UPLOAD_FAILED');
+        if (upload.error) throw new Error('UPLOAD_FAILED');
+      }
       try {
         return out({
           id: await rpc(service, 'hms_v5_paper_add', {
@@ -131,7 +140,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           }),
         });
       } catch (e) {
-        await bucket.remove([storagePath]);
+        if (store === 'on') await b2Delete(storagePath).catch(() => undefined);
+        else await bucket.remove([storagePath]);
         throw e;
       }
     }

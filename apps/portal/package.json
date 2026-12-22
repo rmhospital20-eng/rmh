@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1195.0",
     "@hms/core": "workspace:*",
     "@hms/types": "workspace:*",
     "@hms/ui": "workspace:*",
