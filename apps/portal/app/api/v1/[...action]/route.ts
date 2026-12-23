@@ -58,10 +58,6 @@ const errors: Record<string, [number, string]> = {
   ORDER_NOT_FOUND: [404, 'Payment order not found.'],
   NOT_FOUND: [404, 'Record not found.'],
   CONFIGURATION_REQUIRED: [503, 'Service is not configured.'],
-  PAYMENT_CONFIG_MISSING: [
-    409,
-    'Razorpay keys are not set on this server, so online payments cannot be enabled.',
-  ],
   PRIVACY_POLICY_REQUIRED: [409, 'Publish a privacy policy first (Policies page).'],
   CONTACT_HOSPITAL_FOR_CANCELLATION: [
     409,
@@ -539,14 +535,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     if (action === 'staff/settings') {
       const x = z.object({ booking: z.boolean(), online: z.boolean() }).parse(b);
-      if (x.online) {
-        try {
-          paymentConfig();
-          env('RAZORPAY_WEBHOOK_SECRET');
-        } catch {
-          throw new Error('PAYMENT_CONFIG_MISSING');
-        }
-      }
+      // Only people who manage settings may switch booking or payments (the database enforces this again).
+      if (!ctx.permissions.includes('settings.manage')) throw new Error('FORBIDDEN');
       return reply(
         await rpc(client, 'hms_admin_settings', { ...args, p_booking: x.booking, p_online: x.online }),
       );

@@ -249,6 +249,15 @@ test('admin can save booking settings with no notice configuration on the server
   assert.equal(r.status, 200, JSON.stringify(r.json));
 });
 
+test('reception cannot change booking or payment settings', async () => {
+  const r = await call('POST', '/api/v1/staff/settings', {
+    cookie: cookieJars.rec1,
+    body: { booking: false, online: false },
+  });
+  assert.equal(r.status, 403, JSON.stringify(r.json));
+  assert.equal(r.json.code, 'FORBIDDEN');
+});
+
 test('reception registration stamps the published privacy policy version on the consent record', async () => {
   const r = await call('POST', '/api/v1/staff/register', {
     cookie: cookieJars.rec1,
