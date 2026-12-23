@@ -11,12 +11,13 @@
 -- as a doctor, create that email yourself in Authentication > Users first (the script reuses it), then give it
 -- a password and attest it with 03_staging_qa_accounts.sql.
 --
--- Safety: it refuses to run unless the organisation slug below exists. That slug is the staging hospital, so a production
--- project (different slug) stops here instead of getting fake, verified doctors.
+-- Safety: it refuses to run unless the staging QA admin account (admin1@qa.example.test, made for 03_staging_qa_accounts.sql)
+-- exists in this project. Production never has it, so production stops here instead of getting fake, verified doctors.
+-- hospital_slug must be the hospital the STAGING PORTAL serves (HMS_ORGANIZATION_SLUG on hms-portal-stg).
 BEGIN;
 DO $$
 DECLARE
- hospital_slug text := 'rm-hospital-staging';
+ hospital_slug text := 'rm-hospital';
  -- email, display name, public slug, specialty, shift start, shift end
  docs text[][] := ARRAY[
   ['doctor.vikas@qa.example.test','Dr. Vikas','dr-vikas','General Medicine','09:00','13:00'],
@@ -24,8 +25,11 @@ DECLARE
  ];
  org uuid; branch uuid; tz text; dept uuid; u uuid; m uuid; doc uuid; i int; made int;
 BEGIN
+ IF NOT EXISTS(SELECT 1 FROM auth.users WHERE lower(email)='admin1@qa.example.test') THEN
+  RAISE EXCEPTION 'The staging QA accounts are not in this project, so this does not look like staging. Nothing was changed.';
+ END IF;
  SELECT id INTO org FROM hms.organizations WHERE slug=hospital_slug;
- IF org IS NULL THEN RAISE EXCEPTION 'Organisation % not found: this is not the staging hospital. Nothing was changed.',hospital_slug; END IF;
+ IF org IS NULL THEN RAISE EXCEPTION 'Organisation % not found. Nothing was changed.',hospital_slug; END IF;
  SELECT id,timezone INTO branch,tz FROM hms.branches WHERE organization_id=org AND code='MAIN';
  IF branch IS NULL THEN RAISE EXCEPTION 'The MAIN branch of % does not exist. Run 03_staging_qa_accounts.sql first.',hospital_slug; END IF;
 
@@ -63,6 +67,6 @@ COMMIT;
 -- Check afterwards (two rows; slots is about 6 days a week x 8 half-hours over the next 31 days):
 --   select d.display_name, d.specialty, d.published, d.profile_verified,
 --          (select count(*) from hms.appointment_slots s where s.doctor_id=d.id and s.starts_at>now()) slots
---   from hms.doctors d join hms.organizations o on o.id=d.organization_id and o.slug='rm-hospital-staging'
+--   from hms.doctors d join hms.organizations o on o.id=d.organization_id and o.slug='rm-hospital'
 --   where d.public_slug in ('dr-vikas','dr-ambedkar');
 -- The booking page also needs booking switched on (Admin > Settings) and the three policies published.
