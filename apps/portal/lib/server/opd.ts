@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { rpc, env, scope, type sessionClient } from './supabase';
+import { rpc, scope, type sessionClient } from './supabase';
+import { privacyNoticeVersion } from './notice';
 
 // Phase 2 (OPD, patient identity, queue, scheduling) routes, shared by the v2 handler. Every call goes through a
 // database function that performs its own authorisation; nothing here decides who may do what.
@@ -10,7 +11,6 @@ const id = z.string().uuid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const time = z.string().regex(/^\d{2}:\d{2}$/);
 const text = (max: number) => z.string().trim().max(max);
-const notice = () => env('HMS_NOTICE_VERSION');
 
 /** GET routes. Returns undefined when the path is not one of ours. */
 export async function opdGet(
@@ -70,7 +70,10 @@ export async function opdPost(c: Client, path: string, b: unknown, args: Args): 
     const { consent: _consent, ...x } = register.parse(b);
     void _consent;
     const clean = Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined && v !== ''));
-    return rpc(c, 'hms_v5_patient_register', { ...args, p_args: { ...clean, notice: notice() } });
+    return rpc(c, 'hms_v5_patient_register', {
+      ...args,
+      p_args: { ...clean, notice: await privacyNoticeVersion(c) },
+    });
   }
   if (path === 'patients/duplicates/close') {
     const x = z.object({ id }).parse(b);
@@ -91,7 +94,7 @@ export async function opdPost(c: Client, path: string, b: unknown, args: Args): 
       p_patient: x.patientId,
       p_doctor: x.doctorId,
       p_request: x.requestId ?? randomUUID(),
-      p_notice: notice(),
+      p_notice: await privacyNoticeVersion(c),
       p_check_in: x.checkIn,
     });
   }
@@ -133,7 +136,7 @@ export async function opdPost(c: Client, path: string, b: unknown, args: Args): 
       p_target: x.targetDoctorId,
       p_reason: x.reason,
       p_request: x.requestId ?? randomUUID(),
-      p_notice: notice(),
+      p_notice: await privacyNoticeVersion(c),
     });
   }
   if (path === 'followup/book') {
@@ -143,7 +146,7 @@ export async function opdPost(c: Client, path: string, b: unknown, args: Args): 
       p_from: x.fromId,
       p_slot: x.slotId,
       p_request: x.requestId ?? randomUUID(),
-      p_notice: notice(),
+      p_notice: await privacyNoticeVersion(c),
     });
   }
   if (path === 'schedule/settings') {

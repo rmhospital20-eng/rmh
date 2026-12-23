@@ -54,6 +54,7 @@ const errs: Record<string, string> = {
   DOCTOR_PROFILE_REQUIRED: 'Provision a doctor profile and branch first.',
   EXISTING_MEMBERSHIP: 'The identity already belongs to a team; review it manually.',
   CONFIGURATION_REQUIRED: 'This integration is not configured.',
+  PRIVACY_POLICY_REQUIRED: 'Publish a privacy policy first (Policies page).',
   STEP_UP_REQUIRED:
     'Your last authenticator check is too old. Sign out, sign in again with your authenticator code, then retry.',
   INVALID_STATE: 'This onboarding step is not available in the current state.',

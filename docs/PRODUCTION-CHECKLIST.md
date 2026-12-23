@@ -69,7 +69,6 @@ say legal approval is required. They must be reviewed by a lawyer, then publishe
 | [ ] | Privacy policy and privacy notice (English and Hindi) | Owner + legal |
 | [ ] | Terms and conditions | Owner + legal |
 | [ ] | Cancellation and refund policy, and Admin > **Cancellation policy** numbers (cut-off hours, late fee) | Owner + billing |
-| [ ] | Set `HMS_NOTICE_VERSION` and `HMS_NOTICE_URL` in the portal to the published privacy version and its public URL | Dev |
 | [ ] | Without all three policies published the whole site reports "not launch ready" | Admin |
 
 ## 4. Doctors and booking
@@ -136,7 +135,6 @@ and released by two other people, then attach in the matching content item.
 | [ ] | `NEXT_PUBLIC_PORTAL_URL`, `NEXT_PUBLIC_WEBSITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `HMS_ORGANIZATION_SLUG` | no | Same values as the website |
 | [ ] | `NEXT_PUBLIC_HOSPITAL_NAME` | no | Name in the portal header (falls back to RAJNISH MEMORIAL HOSPITAL) |
 | [ ] | `SUPABASE_SERVICE_ROLE_KEY` | **yes** | Server only |
-| [ ] | `HMS_NOTICE_VERSION`, `HMS_NOTICE_URL` | no | Published privacy version and URL |
 | [ ] | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `HMS_CALLBACK_TURNSTILE_SECRET` | secret on the second | Callback form and login captcha |
 | [ ] | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | **yes** | Payments. Use `rzp_test_` on staging, live keys only in production |
 | [ ] | `RESEND_API_KEY`, `HMS_FROM_EMAIL` | key secret | Email, sender must be a verified domain |

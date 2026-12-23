@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { rpc, scope, type sessionClient } from './supabase';
 import { paymentConfig, sendRefund } from './razorpay';
+import { privacyNoticeVersion } from './notice';
 
 // Phase 3 routes (billing, refunds, reconciliation, cash closing, paid transfers, documents, privacy, notifications, reports,
 // waiting-room display). Every call goes to a database function that performs its own authorisation; nothing here decides who
@@ -301,7 +302,7 @@ export async function p3Post(c: Client, path: string, b: unknown, args: Args): P
         p_appointment: x.appointmentId,
         p_target: x.targetDoctorId,
         p_reason: x.reason,
-        p_notice: process.env.HMS_NOTICE_VERSION,
+        p_notice: await privacyNoticeVersion(c),
       });
     }
     case 'billing/transfer/decide': {

@@ -3,8 +3,6 @@
   "globalPassThroughEnv": [
     "NEXT_PUBLIC_*",
     "HMS_ORGANIZATION_SLUG",
-    "HMS_NOTICE_VERSION",
-    "HMS_NOTICE_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
     "RAZORPAY_*",
     "CRON_SECRET",
@@ -24,7 +22,7 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"],
-      "env": ["NEXT_PUBLIC_*", "HMS_ORGANIZATION_SLUG", "HMS_NOTICE_VERSION", "HMS_NOTICE_URL"]
+      "env": ["NEXT_PUBLIC_*", "HMS_ORGANIZATION_SLUG"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],

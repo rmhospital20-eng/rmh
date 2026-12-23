@@ -4,6 +4,7 @@
 // hms schema first, so it only runs against the positively identified disposable stack (see guard.cjs).
 const { randomUUID } = require('node:crypto');
 const L = require('./lib.cjs');
+const { NOTICE } = require('./scenario.cjs');
 
 const ORG_SLUG = 'qa-hospital';
 const OTHER_SLUG = 'qa-other';
@@ -109,6 +110,11 @@ async function main() {
       insert into hms.doctor_schedules(organization_id,doctor_id,branch_id,weekday,start_local,end_local,slot_minutes)
         select '${org1}','${doc[key]}','${main}',d,'09:00','17:00',30 from generate_series(0,6) d;`;
   }
+  // Reception stamps the published privacy policy version on the consents it records (staff routes read it from here).
+  const adminId = users.admin1.id;
+  s += `
+    insert into hms.policy_versions(organization_id,kind,version,document,status,effective_from,created_by,edited_by,approved_by,approved_at,approval_reference,published_by,published_at)
+      values ('${org1}','privacy','${NOTICE}','{"title":"QA privacy notice (synthetic)"}','published',now()-interval '1 minute','${adminId}','${adminId}','${adminId}',now(),'QA synthetic fixture','${adminId}',now());`;
   L.script(s);
   // Slots for 6 local days (uses the application's own generator).
   L.sql(`select hms_private.generate_slots('${org1}','${main}',(now() at time zone 'Asia/Kolkata')::date,6)`);

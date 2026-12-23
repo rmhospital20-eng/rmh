@@ -95,7 +95,7 @@ These are checked by `pnpm test:contracts` on every PR and by the post-deploy sm
 | -------------------------------------------------------------------------------------------------- | ------- | ------ |
 | `NEXT_PUBLIC_*` (Supabase URL/publishable key, site URLs, hospital details, Turnstile **site** key) | yes     | yes    |
 | `HMS_ORGANIZATION_SLUG`                                                                            | yes     | yes    |
-| `HMS_NOTICE_*`, `HMS_CALLBACK_*`                                                                   | no      | yes    |
+| `HMS_CALLBACK_*`                                                                                   | no      | yes    |
 | `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_*`         | **never** | yes  |
 | `CRON_SECRET`, `RESEND_API_KEY`, `TWILIO_*`, `WHATSAPP_*`, `HMS_NOTIFY_*`, `HMS_PRIVATE_SCANNER_*` | **never** | yes  |
 | `HMS_B2_*` (Backblaze B2 for staff-scanned prescriptions) | **never** | yes  |

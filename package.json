@@ -18,6 +18,7 @@
     "test:security": "node --experimental-strip-types --test tests/security-static.test.cjs",
     "check:b2": "node --conditions=react-server --import ./tests/support/ts-resolve.mjs --experimental-strip-types scripts/check-b2.cjs",
     "test:scan": "node --conditions=react-server --import ./tests/support/ts-resolve.mjs --experimental-strip-types --test tests/scan-pdf.test.cjs tests/scan-prescription.test.cjs tests/scanner-gate.test.cjs tests/document-store.test.cjs",
+    "test:notice": "node --conditions=react-server --import ./tests/support/ts-resolve.mjs --experimental-strip-types --test tests/notice.test.cjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

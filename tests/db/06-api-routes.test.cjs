@@ -104,8 +104,6 @@ before(async () => {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: e.ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: e.SERVICE_ROLE_KEY,
     HMS_ORGANIZATION_SLUG: st.org1.slug,
-    HMS_NOTICE_VERSION: S.NOTICE,
-    HMS_NOTICE_URL: WEBSITE + '/privacy',
     RAZORPAY_KEY_ID: 'rzp_test_qa00000000',
     RAZORPAY_KEY_SECRET: 'qa-key-secret',
     RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET,
@@ -239,6 +237,28 @@ test('staff password-only (AAL1) session is forbidden; AAL2 reception is served 
   const ok = await call('GET', '/api/v1/staff/appointments', { cookie: cookieJars.rec1 });
   assert.equal(ok.status, 200);
   assert.ok(ok.json.some((a) => a.patient === 'QA Patient A'));
+});
+
+test('admin can save booking settings with no notice configuration on the server', async () => {
+  // The server is started without any HMS_NOTICE_* setting; saving must not depend on one. The values match the
+  // fixture (booking and online payments on), so no other test sees a changed setting.
+  const r = await call('POST', '/api/v1/staff/settings', {
+    cookie: cookieJars.admin1,
+    body: { booking: true, online: true },
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+});
+
+test('reception registration stamps the published privacy policy version on the consent record', async () => {
+  const r = await call('POST', '/api/v1/staff/register', {
+    cookie: cookieJars.rec1,
+    body: { name: 'QA Notice Stamp ' + randomBytes(3).toString('hex'), consent: true },
+  });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  const consent = L.rows(
+    `select notice_version from hms.consent_records where patient_id='${r.json}' and purpose='registration'`,
+  );
+  assert.deepEqual(consent, [{ notice_version: S.NOTICE }]);
 });
 
 test("IDOR over HTTP: patient B cannot read A's invoice, quote, move-slots or documents; staff roles are scoped", async () => {

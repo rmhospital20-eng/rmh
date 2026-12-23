@@ -103,8 +103,6 @@ if (process.argv.includes('--start')) {
     NEXT_PUBLIC_PORTAL_URL: 'http://localhost:3601',
     HMS_PRIVATE_SCANNER_URL: '',
     HMS_PRIVATE_SCANNER_TOKEN: '',
-    HMS_NOTICE_VERSION: 'synthetic-only',
-    HMS_NOTICE_URL: 'http://localhost:3600/policies/privacy',
   });
   if (portal && razorpay.RAZORPAY_KEY_ID && razorpay.RAZORPAY_KEY_SECRET) Object.assign(env, razorpay);
   if (portal && turnstileDummyKey) env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = turnstileDummyKey;

@@ -243,7 +243,7 @@ Names only; copy the `.env.local.example` file in each app and fill in values fr
 | ------------------------------------------------------------------------------------------------------- | :-----: | :----: |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `HMS_ORGANIZATION_SLUG`             |   yes   |  yes   |
 | `NEXT_PUBLIC_PORTAL_URL` / `NEXT_PUBLIC_WEBSITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                   |   yes   |  yes   |
-| `HMS_NOTICE_VERSION`, `HMS_NOTICE_URL`, `HMS_CALLBACK_TURNSTILE_SECRET`                                  |   no    |  yes   |
+| `HMS_CALLBACK_TURNSTILE_SECRET`                                                                         |   no    |  yes   |
 | `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID/KEY_SECRET/WEBHOOK_SECRET`, `CRON_SECRET`                  | **never** |  yes   |
 | `RESEND_API_KEY`, `HMS_FROM_EMAIL`, `TWILIO_*`, `WHATSAPP_*`, `HMS_WA_*`                                 | **never** |  yes   |
 | `HMS_PRIVATE_SCANNER_URL`, `HMS_PRIVATE_SCANNER_TOKEN`                                                   | **never** |  yes   |

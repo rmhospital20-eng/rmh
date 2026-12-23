@@ -21,6 +21,7 @@ import {
   paymentConfig,
 } from '../../../../lib/server/razorpay';
 import { recordDenial, type DenialContext } from '../../../../lib/server/denials';
+import { privacyNoticeVersion } from '../../../../lib/server/notice';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 const reply = (data: unknown, status = 200) =>
@@ -31,7 +32,6 @@ const uuid = z.string().uuid(),
   name = z.string().trim().min(2).max(100),
   token = z.string().min(1).max(4096),
   idstr = z.string().max(100);
-const notice = () => env('HMS_NOTICE_VERSION');
 const errors: Record<string, [number, string]> = {
   NOTICE_CHANGED: [409, 'A policy changed. Reload and review the current policy versions.'],
   POLICY_CHANGED: [409, 'The cancellation policy changed. Reload and review it.'],
@@ -58,6 +58,11 @@ const errors: Record<string, [number, string]> = {
   ORDER_NOT_FOUND: [404, 'Payment order not found.'],
   NOT_FOUND: [404, 'Record not found.'],
   CONFIGURATION_REQUIRED: [503, 'Service is not configured.'],
+  PAYMENT_CONFIG_MISSING: [
+    409,
+    'Razorpay keys are not set on this server, so online payments cannot be enabled.',
+  ],
+  PRIVACY_POLICY_REQUIRED: [409, 'Publish a privacy policy first (Policies page).'],
   CONTACT_HOSPITAL_FOR_CANCELLATION: [
     409,
     'Contact the hospital to cancel this booking and review any payment.',
@@ -432,7 +437,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           p_name: input.name,
           p_phone: input.phone ?? null,
           p_birth: input.birthDate ?? null,
-          p_notice: notice(),
+          p_notice: await privacyNoticeVersion(client),
         }),
       );
     }
@@ -445,7 +450,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
           p_slot: input.slotId,
           p_patient: input.patientId,
           p_request: input.requestId,
-          p_notice: notice(),
+          p_notice: await privacyNoticeVersion(client),
         }),
       );
     }
@@ -534,13 +539,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
     }
     if (action === 'staff/settings') {
       const x = z.object({ booking: z.boolean(), online: z.boolean() }).parse(b);
-      if (x.booking) {
-        env('HMS_NOTICE_URL');
-        env('HMS_NOTICE_VERSION');
-      }
       if (x.online) {
-        paymentConfig();
-        env('RAZORPAY_WEBHOOK_SECRET');
+        try {
+          paymentConfig();
+          env('RAZORPAY_WEBHOOK_SECRET');
+        } catch {
+          throw new Error('PAYMENT_CONFIG_MISSING');
+        }
       }
       return reply(
         await rpc(client, 'hms_admin_settings', { ...args, p_booking: x.booking, p_online: x.online }),
